@@ -647,6 +647,7 @@ export interface ChatWorkspaceProps {
 	onResumeAgent?: () => void | Promise<unknown>;
 	connectorsMenu?: (fullscreenSurface: HTMLElement | null) => ReactNode;
 	connectorDock?: ReactNode;
+	reviewDock?: ReactNode;
 	resumingAgent?: boolean;
 	resumeError?: string;
 	/** resumeError says another app still holds this chat. */
@@ -1099,6 +1100,7 @@ function ChatWorkspaceContent({
 	onResumeAgent,
 	connectorsMenu,
 	connectorDock,
+	reviewDock,
 	resumingAgent,
 	resumeError,
 	resumeOpenElsewhere,
@@ -3232,6 +3234,7 @@ function ChatWorkspaceContent({
 											{emptyChatHeading}
 										</h1>
 									) : null}
+									{reviewDock}
 									{connectorDock}
 									<McpServerBanner
 										key={draftScopeKey}
