@@ -92,14 +92,14 @@ func TestDeriveKanbanColumnSinglePR(t *testing.T) {
 			want: contract.KanbanReady,
 		},
 		{
-			name: "a provider approval is ready even when ao's pass has no verdict",
+			name: "an aggregate approval of an older head is in review",
 			pr: contract.KanbanPRFacts{
 				URL:          "pr/1",
 				Review:       contract.ReviewApproved,
 				Mergeability: contract.MergeBlocked,
 				ReviewRun:    contract.KanbanReviewRunFacts{Present: true},
 			},
-			want: contract.KanbanReady,
+			want: contract.KanbanNeedsReview,
 		},
 		{
 			name: "a running review pass is in review",
@@ -880,7 +880,7 @@ func TestDeriveKanbanPresentationSinglePR(t *testing.T) {
 		// Ready: how the pr landed, or what stands between it and the button.
 		{
 			name:       "a mergeable pr is mergeable",
-			pr:         contract.KanbanPRFacts{URL: "pr/1", Mergeability: contract.MergeMergeable, Review: contract.ReviewApproved},
+			pr:         contract.KanbanPRFacts{URL: "pr/1", Mergeability: contract.MergeMergeable, Review: contract.ReviewApproved, ExternalReview: contract.KanbanExternalReviewFacts{Approved: true}},
 			wantColumn: contract.KanbanReady,
 			want:       contract.DisplayMergeable,
 		},
@@ -910,14 +910,14 @@ func TestDeriveKanbanPresentationSinglePR(t *testing.T) {
 		{
 			name:       "a working worker outranks a mergeable pr",
 			session:    sessionAt(contract.ActivityActive),
-			pr:         contract.KanbanPRFacts{URL: "pr/1", Mergeability: contract.MergeMergeable, Review: contract.ReviewApproved},
+			pr:         contract.KanbanPRFacts{URL: "pr/1", Mergeability: contract.MergeMergeable, Review: contract.ReviewApproved, ExternalReview: contract.KanbanExternalReviewFacts{Approved: true}},
 			wantColumn: contract.KanbanReady,
 			want:       contract.DisplayWorking,
 		},
 		{
 			name:       "an exited worker outranks a mergeable pr",
 			session:    sessionAt(contract.ActivityExited),
-			pr:         contract.KanbanPRFacts{URL: "pr/1", Mergeability: contract.MergeMergeable, Review: contract.ReviewApproved},
+			pr:         contract.KanbanPRFacts{URL: "pr/1", Mergeability: contract.MergeMergeable, Review: contract.ReviewApproved, ExternalReview: contract.KanbanExternalReviewFacts{Approved: true}},
 			wantColumn: contract.KanbanReady,
 			want:       contract.DisplayExited,
 		},
@@ -942,7 +942,7 @@ func TestDeriveKanbanPresentationSinglePR(t *testing.T) {
 					LastActivityAt: time.Unix(0, 0),
 				},
 			},
-			pr:         contract.KanbanPRFacts{URL: "pr/1", Mergeability: contract.MergeMergeable, Review: contract.ReviewApproved},
+			pr:         contract.KanbanPRFacts{URL: "pr/1", Mergeability: contract.MergeMergeable, Review: contract.ReviewApproved, ExternalReview: contract.KanbanExternalReviewFacts{Approved: true}},
 			wantColumn: contract.KanbanReady,
 			want:       contract.DisplayNoSignal,
 		},
@@ -1102,7 +1102,7 @@ func TestDeriveKanbanPresentationLeastReadyPRSpeaks(t *testing.T) {
 		return contract.KanbanPRFacts{URL: url, Review: contract.ReviewRequired, Mergeability: contract.MergeBlocked, CI: contract.CIPassing, UpdatedAt: at}
 	}
 	mergeable := func(url string, at time.Time) contract.KanbanPRFacts {
-		return contract.KanbanPRFacts{URL: url, Review: contract.ReviewApproved, Mergeability: contract.MergeMergeable, CI: contract.CIPassing, UpdatedAt: at}
+		return contract.KanbanPRFacts{URL: url, Review: contract.ReviewApproved, ExternalReview: contract.KanbanExternalReviewFacts{Approved: true}, Mergeability: contract.MergeMergeable, CI: contract.CIPassing, UpdatedAt: at}
 	}
 	stacked := func(pr contract.KanbanPRFacts, parent int) contract.KanbanPRFacts {
 		pr.StackParent = parent
@@ -1320,7 +1320,7 @@ func TestDeriveKanbanPresentationResumedAfterPRsSettled(t *testing.T) {
 			session: prompted(contract.ActivityIdle, after),
 			prs: []contract.KanbanPRFacts{
 				{URL: "pr/1", Merged: true, SettledAt: merged},
-				{URL: "pr/2", Review: contract.ReviewApproved, Mergeability: contract.MergeMergeable},
+				{URL: "pr/2", Review: contract.ReviewApproved, ExternalReview: contract.KanbanExternalReviewFacts{Approved: true}, Mergeability: contract.MergeMergeable},
 			},
 			want: contract.KanbanPresentation{Column: contract.KanbanReady, DisplayStatus: contract.DisplayMergeable},
 		},

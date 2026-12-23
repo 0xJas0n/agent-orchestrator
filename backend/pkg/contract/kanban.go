@@ -174,9 +174,10 @@ func prKanbanColumnOnItsOwn(pr KanbanPRFacts) KanbanColumn {
 
 // approved reports an approval from anyone. AO posts its provider reviews as
 // comments, so its own verdict only counts through the pass on the current head.
+// The aggregate Review is not enough: GitHub keeps it approved after new commits.
 func approved(pr KanbanPRFacts) bool {
 	approvedByAO := pr.ReviewRun.Outcome && !pr.ReviewRun.ChangesRequested
-	return approvedByAO || pr.ExternalReview.Approved || pr.Review == ReviewApproved
+	return approvedByAO || pr.ExternalReview.Approved
 }
 
 func providerRequestsChanges(pr KanbanPRFacts) bool {
