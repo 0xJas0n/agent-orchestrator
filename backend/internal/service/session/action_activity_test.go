@@ -366,7 +366,7 @@ func TestAgentRenameOfSpawnedChildRecordsOnParentWithLink(t *testing.T) {
 }
 
 func TestActionErrorTextUsesAPIMessage(t *testing.T) {
-	if got := actionErrorText(ErrPRNotOpen); got != "PR is not open" {
+	if got := actionErrorText(ErrPRNotOpen); got != "MR is not open" {
 		t.Fatalf("error text = %q", got)
 	}
 	if got := actionErrorText(errors.New("plain failure")); got != "plain failure" {

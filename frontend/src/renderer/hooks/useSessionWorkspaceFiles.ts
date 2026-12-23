@@ -797,7 +797,7 @@ export async function fetchPRFileRevision(sessionId: string, number: number, sou
 	const { data, error } = await clientForSessionHost(hostId).GET("/api/v1/sessions/{sessionId}/pr/{prNumber}/file/revision", {
 		params: { path: { sessionId, prNumber: number }, query: { path, side, sourceUrl, commitSha } },
 	});
-	if (error || !data) throw apiErrorException(error, "Unable to load pull request file revision");
+	if (error || !data) throw apiErrorException(error, "Unable to load merge request file revision");
 	return data as WorkspaceFileRevision;
 }
 

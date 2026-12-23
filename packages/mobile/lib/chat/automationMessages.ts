@@ -553,8 +553,8 @@ export function forgeURL(url: string | undefined): string | undefined {
 }
 
 export const GIT_ACTION_LABELS: Record<GitAction, string> = {
-	createPR: "Create PR",
-	createDraftPR: "Create draft PR",
+	createPR: "Create MR",
+	createDraftPR: "Create draft MR",
 	commit: "Commit",
 	commitPush: "Commit & push",
 	push: "Push",

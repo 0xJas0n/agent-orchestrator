@@ -123,7 +123,7 @@ func (s *Service) resolveWorkspaceView(ctx context.Context, id domain.SessionID,
 func validateWorkspaceView(v WorkspaceView) error {
 	switch {
 	case v.Branch != "" && v.PRNumber != 0:
-		return apierr.Invalid("WORKSPACE_VIEW_AMBIGUOUS", "Choose a branch or a pull request, not both", nil)
+		return apierr.Invalid("WORKSPACE_VIEW_AMBIGUOUS", "Choose a branch or a merge request, not both", nil)
 	case v.PRNumber < 0:
 		return apierr.Invalid("INVALID_WORKSPACE_VIEW", "prNumber must be a positive integer", nil)
 	case v.SourceURL != "" && v.PRNumber == 0:

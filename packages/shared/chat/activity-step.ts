@@ -1151,30 +1151,30 @@ function ghStep(args: string[]): CommandStep {
 	if (area === "pr") {
 		switch (action) {
 			case "view":
-				return { done: "Read PR", live: "Reading PR", target: ref, icon: "pr" };
+				return { done: "Read MR", live: "Reading MR", target: ref, icon: "pr" };
 			case "diff":
-				return { done: "Viewed PR changes", live: "Viewing PR changes", target: ref, icon: "pr" };
+				return { done: "Viewed MR changes", live: "Viewing MR changes", target: ref, icon: "pr" };
 			case "list":
 			case "status":
-				return { done: "Listed pull requests", live: "Listing pull requests", icon: "pr" };
+				return { done: "Listed merge requests", live: "Listing merge requests", icon: "pr" };
 			case "create":
-				return { done: "Opened a pull request", live: "Opening a pull request", icon: "pr" };
+				return { done: "Opened a merge request", live: "Opening a merge request", icon: "pr" };
 			case "checks":
 				return { done: "Checked CI", live: "Checking CI", target: ref, icon: "check" };
 			case "review":
-				if (args.includes("--approve") || args.includes("-a")) return { done: "Approved PR", live: "Approving PR", target: ref, icon: "pr" };
+				if (args.includes("--approve") || args.includes("-a")) return { done: "Approved MR", live: "Approving MR", target: ref, icon: "pr" };
 				if (args.includes("--request-changes") || args.includes("-r")) {
-					return { done: "Requested changes on PR", live: "Requesting changes on PR", target: ref, icon: "pr" };
+					return { done: "Requested changes on MR", live: "Requesting changes on MR", target: ref, icon: "pr" };
 				}
-				return { done: "Commented on PR", live: "Commenting on PR", target: ref, icon: "pr" };
+				return { done: "Commented on MR", live: "Commenting on MR", target: ref, icon: "pr" };
 			case "comment":
-				return { done: "Commented on PR", live: "Commenting on PR", target: ref, icon: "pr" };
+				return { done: "Commented on MR", live: "Commenting on MR", target: ref, icon: "pr" };
 			case "merge":
-				return { done: "Merged PR", live: "Merging PR", target: ref, icon: "pr" };
+				return { done: "Merged MR", live: "Merging MR", target: ref, icon: "pr" };
 			case "checkout":
-				return { done: "Checked out PR", live: "Checking out PR", target: ref, icon: "pr" };
+				return { done: "Checked out MR", live: "Checking out MR", target: ref, icon: "pr" };
 			case "edit":
-				return { done: "Edited PR", live: "Editing PR", target: ref, icon: "pr" };
+				return { done: "Edited MR", live: "Editing MR", target: ref, icon: "pr" };
 		}
 	}
 	if (area === "issue") {
@@ -1496,7 +1496,7 @@ function aoStep(args: string[]): CommandStep {
 		case "session":
 			if (action === "claim-pr") {
 				const number = issueNumber(values[2]);
-				return { done: "Took over PR", live: "Taking over PR", target: number ? `#${number}` : undefined, icon: "pr" };
+				return { done: "Took over MR", live: "Taking over MR", target: number ? `#${number}` : undefined, icon: "pr" };
 			}
 			if (action === "ls" || action === "list") return { done: "Listed sessions", live: "Listing sessions", icon: "list" };
 			if (action === "kill") return { done: "Terminated", live: "Terminating", target: values[2], icon: "tool" };

@@ -1109,11 +1109,11 @@ func (r reviewPRRefresher) RefreshPR(ctx context.Context, workerID domain.Sessio
 	case errors.As(err, &owned):
 		return errors.Errorf("%w: %s belongs to active session %s", reviewcore.ErrPROwnedElsewhere, prURL, owned.Owner)
 	case errors.Is(err, sessionsvc.ErrPRNotFound):
-		return errors.Errorf("%w: pull request %s was not found on the provider", reviewcore.ErrNotFound, prURL)
+		return errors.Errorf("%w: merge request %s was not found on the provider", reviewcore.ErrNotFound, prURL)
 	case errors.Is(err, sessionsvc.ErrPRNotOpen):
-		return errors.Errorf("%w: pull request %s is not open", reviewcore.ErrInvalid, prURL)
+		return errors.Errorf("%w: merge request %s is not open", reviewcore.ErrInvalid, prURL)
 	case errors.Is(err, sessionsvc.ErrInvalidPRRef), errors.Is(err, sessionsvc.ErrProjectMismatch):
-		return errors.Errorf("%w: %s is not a pull request in this project's repository", reviewcore.ErrInvalid, prURL)
+		return errors.Errorf("%w: %s is not a merge request in this project's repository", reviewcore.ErrInvalid, prURL)
 	case errors.Is(err, sessionsvc.ErrSCMUnavailable):
 		return errors.Errorf("%w: Orchestrator could not fetch %s from the provider; try again shortly", reviewcore.ErrInvalid, prURL)
 	default:

@@ -24,7 +24,7 @@ describe("PRChipContent", () => {
 		expect(JSON.stringify(more[0].props.style)).toContain("#purple");
 	});
 
-	it("draws no +N for one pull request", () => {
+	it("draws no +N for one merge request", () => {
 		act(() => { renderer = create(<PRChipContent pr={pr(9137, "open")} />); });
 		expect(renderer!.root.findAll((n) => typeof n.props.children === "string" && n.props.children.startsWith(" +"))).toHaveLength(0);
 	});
@@ -39,7 +39,7 @@ describe("PRChipContent", () => {
 describe("prChipAccessibilityLabel", () => {
 	it("says what the +N counts", () => {
 		const badge = workerRowPullRequest({ prs: [pr(9137, "open"), pr(9125, "merged"), pr(9120, "merged"), pr(9101, "merged")] })!;
-		expect(prChipAccessibilityLabel(pr(9137, "open"), undefined, badge)).toMatch(/^Pull request 9137, .+, and 3 more merged$/);
-		expect(prChipAccessibilityLabel(pr(9137, "open"))).toMatch(/^Pull request 9137, [^,]+$/);
+		expect(prChipAccessibilityLabel(pr(9137, "open"), undefined, badge)).toMatch(/^Merge request 9137, .+, and 3 more merged$/);
+		expect(prChipAccessibilityLabel(pr(9137, "open"))).toMatch(/^Merge request 9137, [^,]+$/);
 	});
 });

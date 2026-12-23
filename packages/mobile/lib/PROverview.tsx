@@ -106,7 +106,7 @@ function ChecksBlock({ pr, loaded }: { pr: SessionPRSummary; loaded: boolean }) 
 			) : null}
 			{view.named.map((check, index) => <CheckRow key={keys[index]} check={check} />)}
 			{view.more ? <LinkRow label={`+${view.more.count} more`} onPress={view.more.url ? () => void openGitHub(view.more!.url!) : undefined} /> : null}
-			{view.failingOnly ? <Text maxFontSizeMultiplier={fontScaleCap.body} style={styles.note}>Only failing checks are listed for this PR.</Text> : null}
+			{view.failingOnly ? <Text maxFontSizeMultiplier={fontScaleCap.body} style={styles.note}>Only failing checks are listed for this MR.</Text> : null}
 		</View>
 	);
 }

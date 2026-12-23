@@ -804,7 +804,7 @@ export function InspectorPullRequestCardView({
 					href={pr.href}
 				>
 					{pullRequestIcon ?? <GitPullRequestIcon className="size-icon-sm shrink-0" />}
-					<span className="truncate">{pr.repositoryLabel ? `${pr.repositoryLabel} ` : ""}PR #{pr.number}</span>
+					<span className="truncate">{pr.repositoryLabel ? `${pr.repositoryLabel} ` : ""}MR #{pr.number}</span>
 					{externalIcon ?? <ArrowUpRightIcon className="size-icon-xs shrink-0" />}
 				</ExternalLink>
 				<span

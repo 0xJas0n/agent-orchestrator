@@ -610,7 +610,7 @@ func humanDecisionReason(code string) string {
 	case "missing_reviewer_harness":
 		return "No reviewer agent configured"
 	case "no_pr":
-		return "No open pull request to review"
+		return "No open merge request to review"
 	case "review_running":
 		return "A review is already running"
 	case "already_approved":
@@ -624,19 +624,19 @@ func humanDecisionReason(code string) string {
 	case "failed_same_sha_retry_limit":
 		return "Automatic review retry limit reached for the current commit"
 	case "draft_pr":
-		return "Pull request is a draft"
+		return "Merge request is a draft"
 	case "merged_pr":
-		return "Pull request is already merged"
+		return "Merge request is already merged"
 	case "closed_pr":
-		return "Pull request is closed"
+		return "Merge request is closed"
 	case "missing_head_sha":
-		return "Pull request head commit is not available yet"
+		return "Merge request head commit is not available yet"
 	case "eligible_pending_sweep":
 		return "Waiting for next auto-review check"
 	case "triggered":
 		return "Automatic review triggered"
 	case "planner_ineligible", "planner_up_to_date":
-		return "No eligible pull request changes to review"
+		return "No eligible merge request changes to review"
 	default:
 		return "Auto-review skipped (" + code + ")"
 	}

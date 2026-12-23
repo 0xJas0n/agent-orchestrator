@@ -68,7 +68,7 @@ const FEATURES: readonly FeatureDef[] = [
 		description: (t) => t("composerMenu.feature.review"),
 		icon: CheckWaves,
 		strokeWidth: GRID_24_STROKE,
-		wire: "Start Orchestrator's built-in review of this session's pull request.",
+		wire: "Start Orchestrator's built-in review of this session's merge request.",
 	},
 	{
 		id: "artifact",

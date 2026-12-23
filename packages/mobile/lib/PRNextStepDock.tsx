@@ -61,21 +61,21 @@ export function PRNextStepDock({ step, readiness, number, bottomInset, method, o
 			const queue = step.kind === "merge" && step.queue;
 			body = <>
 				{step.kind === "merge" && step.methodChoice ? <MethodPicker method={method} onMethod={onMethod} disabled={disabled || merging} /> : null}
-				<SwipeToMerge label={swipeLabel(method, queue)} busyLabel={queue ? "Adding to queue…" : "Merging…"} merged={merged} mergedLabel={`Merged PR #${number}`} busy={merging} disabled={disabled} onMerge={onMerge} onAccessibilityActivate={onAccessibilityMerge} />
+				<SwipeToMerge label={swipeLabel(method, queue)} busyLabel={queue ? "Adding to queue…" : "Merging…"} merged={merged} mergedLabel={`Merged MR #${number}`} busy={merging} disabled={disabled} onMerge={onMerge} onAccessibilityActivate={onAccessibilityMerge} />
 			</>;
 			break;
 		}
 		case "blocked":
-			body = <StatusBar glyph={blockGlyph(readiness.blockReason)} tone={readiness.tone} label={step.label} reason={step.reason} accessibilityLabel={`Can't merge PR #${number} yet: ${step.label}.`} />;
+			body = <StatusBar glyph={blockGlyph(readiness.blockReason)} tone={readiness.tone} label={step.label} reason={step.reason} accessibilityLabel={`Can't merge MR #${number} yet: ${step.label}.`} />;
 			break;
 		case "queued":
-			body = <StatusBar glyph="timer" tone="muted" label={step.label} reason={readiness.reason} accessibilityLabel={`PR #${number}: ${step.label}.`} trailing={step.canRemove
+			body = <StatusBar glyph="timer" tone="muted" label={step.label} reason={readiness.reason} accessibilityLabel={`MR #${number}: ${step.label}.`} trailing={step.canRemove
 				? <ReviewActionButton label="Remove" accessibilityLabel="Remove from queue" icon={symbols.close} tone="outlined" busy={busy === "dequeue"} disabled={disabled || Boolean(busy)} onPress={onDequeue} />
 				: null} />;
 			break;
 		case "state":
 			body = <Button
-				title={step.action === "ready" ? "Ready for review" : "Reopen pull request"}
+				title={step.action === "ready" ? "Ready for review" : "Reopen merge request"}
 				icon={step.action === "ready" ? "checkCircle" : "refresh"}
 				loading={busy === "state"}
 				disabled={disabled || Boolean(busy)}

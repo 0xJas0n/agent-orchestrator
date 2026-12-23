@@ -215,7 +215,7 @@ export function cloudReviewBackend(client: CloudClient, orgId: string, guest = f
 		sendToWorker: inCloudWords(async (sessionId, text) => { await client.sendMessage(orgId, sessionId, { text }); }),
 		sendRun: inCloudWords(async (sessionId, run) => { await client.sendReviewToWorker(orgId, sessionId, run.id); }),
 		merge: inCloudWords(async (sessionId, pr) => {
-			if (!pr.headSha) throw new Error(`PR #${pr.number} has no head commit yet; refresh and try again.`);
+			if (!pr.headSha) throw new Error(`MR #${pr.number} has no head commit yet; refresh and try again.`);
 			await client.mergePullRequest(orgId, sessionId, pr.number, pr.url, pr.headSha);
 			return { queued: false };
 		}),

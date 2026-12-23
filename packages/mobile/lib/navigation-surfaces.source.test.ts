@@ -29,7 +29,7 @@ describe("navigation surfaces", () => {
 	// for screen readers and opening its page the same way.
 	it("leaves the tab roots' titles and actions to the native header", () => {
 		const items = source("./BoardHeaderItems.tsx");
-		expect(items).toContain('accessibilityLabel="Pull Requests" onPress={() => router.navigate("/prs")}');
+		expect(items).toContain('accessibilityLabel="Merge Requests" onPress={() => router.navigate("/prs")}');
 		expect(items).toContain('accessibilityLabel="Settings" onPress={() => router.navigate("/settings")} />');
 		expect(items).toContain('onPress={() => router.navigate("/notifications")}');
 		expect(items).not.toContain("router.push(");

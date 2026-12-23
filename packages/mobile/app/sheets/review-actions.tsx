@@ -28,9 +28,9 @@ type BusyAction = { kind: "reviewer" | "rerequest"; id: string } | { kind: "poli
 
 // The desktop inspector's wording, and what each switch reads before the session loads.
 const POLICIES: readonly { key: ReviewPolicyKey; title: string; description: string; fallback: boolean }[] = [
-	{ key: "autoReviewEnabled", title: "Auto review", description: "When enabled, PRs will get auto-reviewed. When disabled, you can manually trigger the reviews.", fallback: false },
+	{ key: "autoReviewEnabled", title: "Auto review", description: "When enabled, MRs will get auto-reviewed. When disabled, you can manually trigger the reviews.", fallback: false },
 	{ key: "autoInjectReview", title: "Automatically fix review comments", description: "Sends review comments to the worker.", fallback: true },
-	{ key: "autoInjectCI", title: "Automatically fix CI failures", description: "Sends CI failures and merge conflicts to the worker for this session's PRs.", fallback: true },
+	{ key: "autoInjectCI", title: "Automatically fix CI failures", description: "Sends CI failures and merge conflicts to the worker for this session's MRs.", fallback: true },
 ];
 
 export default function ReviewActionsRoute() {
@@ -229,12 +229,12 @@ function ReviewActionsContent() {
 		busy: !policies || busy?.kind === "policy" && busy.id === key,
 	}));
 	return <ReviewActionsSheet
-		subtitle={pr ? `PR #${pr.number} · ${pr.title}` : "Reviewer and automation"}
+		subtitle={pr ? `MR #${pr.number} · ${pr.title}` : "Reviewer and automation"}
 		alerts={[
 			...(error ? [error] : []),
 			// Opened before the machine answers: say so, rather than spin without a word.
 			...(!backend && !policies && error !== RECONNECTING_ACTION_COPY ? [RECONNECTING_ACTION_COPY] : []),
-			...(prMissing ? ["Pull request not found. Its URL may have changed; reopen review details from the current pull request."] : []),
+			...(prMissing ? ["Merge request not found. Its URL may have changed; reopen review details from the current merge request."] : []),
 		]}
 		policies={policyRows}
 		reviewersLoading={!policies}

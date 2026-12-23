@@ -249,7 +249,7 @@ func (s *Service) checkGH() Requirement {
 	if err != nil || path == "" {
 		return Requirement{
 			ID: "gh", Label: "gh",
-			Detail: "gh was not found on PATH. It lets agent sessions open pull requests and read issues, but Orchestrator runs fine without it.",
+			Detail: "gh was not found on PATH. It lets agent sessions open merge requests and read issues, but Orchestrator runs fine without it.",
 		}
 	}
 	return Requirement{ID: "gh", Label: "gh", Satisfied: true, Detail: path}
@@ -259,7 +259,7 @@ func (s *Service) checkGH() Requirement {
 // not configured, but onboarding should surface the missing capability before
 // an agent first tries to open a pull request. Token bytes are never captured.
 func (s *Service) checkGitHubAuth(ctx context.Context) Requirement {
-	const detail = "Sign in with `gh auth login` so agent sessions can open pull requests and read issues."
+	const detail = "Sign in with `gh auth login` so agent sessions can open merge requests and read issues."
 	path, err := s.executables.LookPath("gh")
 	if err != nil || path == "" {
 		return Requirement{ID: "github-auth", Label: "GitHub access", Detail: detail}

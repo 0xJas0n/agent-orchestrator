@@ -302,7 +302,7 @@ function RepositoriesForm({ project, readOnly, onSaveState }: LoadedProps) {
 				<p className="font-mono text-sm text-settings-label">{gitHubFullName(project.repositoryUrl) ?? project.repositoryUrl}</p>
 			</Field>
 			<Field label={t("settings.cloudProject.additionalRepositories", { defaultValue: "Additional repositories" })}
-				hint={t("settings.cloudProject.additionalRepositoriesHint", { defaultValue: "Cloned beside the main repository, on the session branch. One task can change them all and open a pull request in each." })}>
+				hint={t("settings.cloudProject.additionalRepositoriesHint", { defaultValue: "Cloned beside the main repository, on the session branch. One task can change them all and open a merge request in each." })}>
 				<CloudAdditionalReposEditor
 					available={repos.data ?? []}
 					mainUrl={project.repositoryUrl}

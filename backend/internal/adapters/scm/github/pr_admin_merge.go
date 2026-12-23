@@ -17,7 +17,7 @@ func (p *Provider) CanMergeAsAdmin(ctx context.Context, ref ports.SCMPRRef) (boo
 		return false, errors.Errorf("github scm: admin merge provider is not configured")
 	}
 	if ref.Number <= 0 || strings.TrimSpace(ref.Repo.Owner) == "" || strings.TrimSpace(ref.Repo.Name) == "" {
-		return false, errors.Errorf("github scm: invalid pull request reference")
+		return false, errors.Errorf("github scm: invalid merge request reference")
 	}
 	data, err := p.client.doGraphQL(ctx, `query PullRequestAdminMerge($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
@@ -38,7 +38,7 @@ func (p *Provider) CanMergeAsAdmin(ctx context.Context, ref ports.SCMPRRef) (boo
 		return false, err
 	}
 	if pr == nil {
-		return false, errors.Errorf("%w: pull request %s#%d", ports.ErrSCMNotFound, repoFullName(ref.Repo), ref.Number)
+		return false, errors.Errorf("%w: merge request %s#%d", ports.ErrSCMNotFound, repoFullName(ref.Repo), ref.Number)
 	}
 	if pr["viewerCanMergeAsAdmin"] != false || pr["reviewDecision"] != "REVIEW_REQUIRED" || statusRollup(pr)["state"] != "SUCCESS" {
 		return false, nil

@@ -87,7 +87,7 @@ func (m *Provider) ListOpenPRsByBranch(ctx context.Context, repo ports.SCMRepo, 
 	}
 	lister, ok := p.(branchPRLister)
 	if !ok {
-		return nil, errors.Errorf("%w: branch PR listing for provider %q", ports.ErrSCMUnsupported, repo.Provider)
+		return nil, errors.Errorf("%w: branch MR listing for provider %q", ports.ErrSCMUnsupported, repo.Provider)
 	}
 	return lister.ListOpenPRsByBranch(ctx, repo, branch)
 }
@@ -246,7 +246,7 @@ func (m *Provider) ResolveReviewThread(ctx context.Context, request ports.SCMRev
 // request.PR.Repo.Provider when that provider supports PR state mutations.
 func (m *Provider) ChangePullRequestState(ctx context.Context, request ports.SCMPRStateRequest) error {
 	if m == nil {
-		return errors.Errorf("%w: pull request state provider is unavailable", ports.ErrSCMUnsupported)
+		return errors.Errorf("%w: merge request state provider is unavailable", ports.ErrSCMUnsupported)
 	}
 	p, err := m.resolve(request.PR.Repo.Provider)
 	if err != nil {
@@ -254,7 +254,7 @@ func (m *Provider) ChangePullRequestState(ctx context.Context, request ports.SCM
 	}
 	changer, ok := p.(ports.SCMPRStateChanger)
 	if !ok {
-		return errors.Errorf("%w: pull request state changes for provider %q", ports.ErrSCMUnsupported, request.PR.Repo.Provider)
+		return errors.Errorf("%w: merge request state changes for provider %q", ports.ErrSCMUnsupported, request.PR.Repo.Provider)
 	}
 	return changer.ChangePullRequestState(ctx, request)
 }

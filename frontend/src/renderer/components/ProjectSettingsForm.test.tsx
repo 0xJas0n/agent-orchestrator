@@ -237,7 +237,7 @@ describe("ProjectSettingsForm", () => {
 		});
 
 		renderSettings();
-		await userEvent.click(await screen.findByRole("switch", { name: "Auto review PRs" }));
+		await userEvent.click(await screen.findByRole("switch", { name: "Auto review MRs" }));
 		await waitFor(() => expect(putMock).toHaveBeenCalledWith("/api/v1/projects/{id}", expect.objectContaining({
 			body: expect.objectContaining({ config: expect.objectContaining({ autoReview: true }) }),
 		})));
@@ -474,10 +474,10 @@ describe("ProjectSettingsForm", () => {
 
 		await screen.findByRole("button", { name: "Edit Name" });
 		expect(screen.getByRole("region", { name: "Orchestrator" })).toBeInTheDocument();
-		for (const gone of ["Project details", "Project name", "Folder", "Project folder", "Default branch", "Session prefix", "Pull requests", "Sessions start in"]) {
+		for (const gone of ["Project details", "Project name", "Folder", "Project folder", "Default branch", "Session prefix", "Merge requests", "Sessions start in"]) {
 			expect(screen.queryByText(gone)).not.toBeInTheDocument();
 		}
-		expect(screen.queryByRole("switch", { name: "Auto review PRs" })).not.toBeInTheDocument();
+		expect(screen.queryByRole("switch", { name: "Auto review MRs" })).not.toBeInTheDocument();
 	});
 
 	it("in Orchestrator V2 lists the orchestrator's repositories on General", async () => {
@@ -561,7 +561,7 @@ describe("ProjectSettingsForm", () => {
 		expect(await screen.findByRole("button", { name: "Add repo" })).toBeInTheDocument();
 	});
 
-	it("in Orchestrator V2 saves pull request settings from their own page", async () => {
+	it("in Orchestrator V2 saves merge request settings from their own page", async () => {
 		mockProject({
 			id: "shop", name: "shop-web", kind: "single_repo", path: "/repo/shop", repo: "", defaultBranch: "main",
 			config: { worker: { agent: "codex" }, orchestrator: { agent: "claude-code" } },
@@ -569,14 +569,14 @@ describe("ProjectSettingsForm", () => {
 
 		renderSettings("shop", undefined, "pullRequests", true);
 
-		await userEvent.click(await screen.findByRole("switch", { name: "Auto review PRs" }));
+		await userEvent.click(await screen.findByRole("switch", { name: "Auto review MRs" }));
 		submitSettings();
 
 		await waitFor(() => expect(putMock).toHaveBeenCalledTimes(1));
 		expect(putMock.mock.calls[0]?.[1]?.body.config.autoReview).toBe(true);
 	});
 
-	it("in Orchestrator V2 says an orchestrator with no repository has no pull request settings", async () => {
+	it("in Orchestrator V2 says an orchestrator with no repository has no merge request settings", async () => {
 		mockProject({
 			id: "notes", name: "notes", kind: "scratch", path: "/scratch/notes", repo: "",
 			config: { worker: { agent: "codex" }, orchestrator: { agent: "claude-code" } },
@@ -584,8 +584,8 @@ describe("ProjectSettingsForm", () => {
 
 		renderSettings("notes", undefined, "pullRequests", true);
 
-		expect(await screen.findByText("Add a repository on General to set up pull requests.")).toBeInTheDocument();
-		expect(screen.queryByRole("switch", { name: "Auto review PRs" })).not.toBeInTheDocument();
+		expect(await screen.findByText("Add a repository on General to set up merge requests.")).toBeInTheDocument();
+		expect(screen.queryByRole("switch", { name: "Auto review MRs" })).not.toBeInTheDocument();
 	});
 
 	it("does not show the summary switch in project settings", async () => {
@@ -1359,7 +1359,7 @@ describe("ProjectSettingsForm", () => {
 
 		renderSettings("proj-1", undefined, "general");
 
-		const toggle = await screen.findByRole("switch", { name: "Auto review PRs" });
+		const toggle = await screen.findByRole("switch", { name: "Auto review MRs" });
 		expect(toggle).toBeChecked();
 
 		await userEvent.click(toggle);
@@ -1469,7 +1469,7 @@ describe("ProjectSettingsForm", () => {
 		renderSettings("proj-1", undefined, "general");
 		await screen.findByRole("switch", { name: "Workers request a built-in review" });
 		expect(screen.queryByRole("switch", { name: "Credit Orchestrator on commits" })).toBeNull();
-		expect(screen.queryByRole("switch", { name: "Sign PRs" })).toBeNull();
+		expect(screen.queryByRole("switch", { name: "Sign MRs" })).toBeNull();
 	});
 
 	it("shows attribution on by default and saves only the parts turned off", async () => {
@@ -1485,7 +1485,7 @@ describe("ProjectSettingsForm", () => {
 		});
 		renderSettings("proj-1", undefined, "general");
 		const trailer = await screen.findByRole("switch", { name: "Credit Orchestrator on commits" });
-		const footer = screen.getByRole("switch", { name: "Sign PRs" });
+		const footer = screen.getByRole("switch", { name: "Sign MRs" });
 		expect(trailer).toBeChecked();
 		expect(footer).toBeChecked();
 
@@ -1495,7 +1495,7 @@ describe("ProjectSettingsForm", () => {
 		expect(putMock.mock.calls[0]?.[1]?.body.config.attribution).toEqual({ disableCommitTrailer: true });
 	});
 
-	it("loads a turned-off PR footer and clears the opt-out when turned back on", async () => {
+	it("loads a turned-off MR footer and clears the opt-out when turned back on", async () => {
 		commitAttributionGate.enabled = true;
 		mockProject({
 			id: "proj-1",
@@ -1507,7 +1507,7 @@ describe("ProjectSettingsForm", () => {
 			config: { worker: { agent: "agent-a" }, orchestrator: { agent: "agent-b" }, attribution: { disablePRFooter: true } },
 		});
 		renderSettings("proj-1", undefined, "general");
-		const footer = await screen.findByRole("switch", { name: "Sign PRs" });
+		const footer = await screen.findByRole("switch", { name: "Sign MRs" });
 		expect(footer).not.toBeChecked();
 		expect(screen.getByRole("switch", { name: "Credit Orchestrator on commits" })).toBeChecked();
 
@@ -2531,7 +2531,7 @@ describe("ProjectSettingsForm", () => {
 		expect(await screen.findByText("Project details")).toBeInTheDocument();
 		expect(screen.queryByLabelText("Default branch")).not.toBeInTheDocument();
 		expect(screen.queryByLabelText("Session prefix")).not.toBeInTheDocument();
-		expect(screen.queryByLabelText("Auto-review pull requests")).not.toBeInTheDocument();
+		expect(screen.queryByLabelText("Auto-review merge requests")).not.toBeInTheDocument();
 		expect(screen.queryByText("Reviewers")).not.toBeInTheDocument();
 		expect(screen.queryByText("Tracker intake")).not.toBeInTheDocument();
 
@@ -2663,7 +2663,7 @@ describe("ProjectSettingsForm", () => {
 
 		renderSettings("proj-1", undefined, "general");
 
-		expect(await screen.findByText("Pull requests")).toBeInTheDocument();
+		expect(await screen.findByText("Merge requests")).toBeInTheDocument();
 		expect(screen.queryByText("Issues")).not.toBeInTheDocument();
 		expect(screen.queryByLabelText("Enable issue intake")).not.toBeInTheDocument();
 	});
@@ -2691,7 +2691,7 @@ describe("ProjectSettingsForm", () => {
 		});
 
 		renderSettings("proj-1", undefined, "general");
-		expect(await screen.findByText("Pull requests")).toBeInTheDocument();
+		expect(await screen.findByText("Merge requests")).toBeInTheDocument();
 
 		const prefix = await beginEdit("Session prefix");
 		await userEvent.clear(prefix);

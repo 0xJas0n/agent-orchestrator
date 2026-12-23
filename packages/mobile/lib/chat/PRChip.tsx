@@ -22,7 +22,7 @@ export function prChipHeadline(pr: DashboardPR, summary?: SessionPRSummary, merg
 
 /** What the composer's PR chip says to a screen reader, the session's other PRs included. */
 export function prChipAccessibilityLabel(pr: DashboardPR, summary?: SessionPRSummary, badge?: WorkerRowPullRequest, merging = false): string {
-	return `Pull request ${pr.number}, ${prChipHeadline(pr, summary, merging).text}${badge ? pullRequestMoreWords(badge) : ""}`;
+	return `Merge request ${pr.number}, ${prChipHeadline(pr, summary, merging).text}${badge ? pullRequestMoreWords(badge) : ""}`;
 }
 
 /**

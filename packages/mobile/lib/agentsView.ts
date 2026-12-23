@@ -366,7 +366,7 @@ export function prLine(session: DashboardSession): { text: string; segments: PrL
 		else groups.set(life, [pr.number]);
 	}
 
-	const segments: PrLineSegment[] = [{ text: "PR " }];
+	const segments: PrLineSegment[] = [{ text: "MR " }];
 	[...groups.entries()].forEach(([life, nums], index) => {
 		if (index > 0) segments.push({ text: " · " });
 		segments.push({ text: `${nums.map((n) => `#${n}`).join(", ")} ${life}`, tone: LIFECYCLE_TONE[life] });

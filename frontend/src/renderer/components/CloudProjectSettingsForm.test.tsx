@@ -375,13 +375,13 @@ describe("Cloud project settings", () => {
 
 	it("keeps auto review off until the project enables it, like local projects", async () => {
 		const view = mount("general");
-		const autoReview = await screen.findByRole("switch", { name: "Auto review PRs" });
+		const autoReview = await screen.findByRole("switch", { name: "Auto review MRs" });
 		expect(autoReview).not.toBeChecked();
 		await userEvent.click(autoReview);
 		await waitFor(() => expect(mocks.patch).toHaveBeenLastCalledWith("org", "project", { config: { autoReview: true } }));
 		view.unmount();
 		mount("general");
-		expect(await screen.findByRole("switch", { name: "Auto review PRs" })).toBeChecked();
+		expect(await screen.findByRole("switch", { name: "Auto review MRs" })).toBeChecked();
 	});
 
 	it("shows Cloud lookup errors without looking up a local project", async () => {
@@ -483,7 +483,7 @@ describe("Cloud project settings", () => {
 		expect(mocks.identity).toHaveBeenCalledTimes(1);
 	});
 
-	it("gives a V2 orchestrator's pull request settings their own page", async () => {
+	it("gives a V2 orchestrator's merge request settings their own page", async () => {
 		mount("pullRequests", vi.fn(), true);
 		await userEvent.click(await screen.findByRole("switch", { name: "Workers request a built-in review" }));
 		await waitFor(() => expect(mocks.patch).toHaveBeenLastCalledWith("org", "project", { config: { workersRequestReview: true } }));

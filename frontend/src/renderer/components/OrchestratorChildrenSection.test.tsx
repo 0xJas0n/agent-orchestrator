@@ -142,7 +142,7 @@ describe("OrchestratorChildrenSection", () => {
 		expect(within(screen.getByTestId("worker-group-needs_you")).getByText("Waiting for capacity · starts on its own")).toBeInTheDocument();
 	});
 
-	test("PR chips show repo and number with state and CI, dim merged ones, and never truncate", () => {
+	test("MR chips show repo and number with state and CI, dim merged ones, and never truncate", () => {
 		childrenQuery.data = [
 			childView({
 				title: "multi",
@@ -156,14 +156,14 @@ describe("OrchestratorChildrenSection", () => {
 			}),
 		];
 		renderSection();
-		const open = screen.getByRole("link", { name: "acme/app pull request #9666, open, CI failing" });
+		const open = screen.getByRole("link", { name: "acme/app merge request #9666, open, CI failing" });
 		expect(open).toHaveAttribute("href", "https://github.com/acme/app/pull/9666");
 		expect(open).toHaveTextContent("app#9666");
 		expect(open.className).not.toContain("truncate");
 		expect(open.querySelector("[data-ci='failing']")).not.toBeNull();
-		const draft = screen.getByRole("link", { name: "acme/control pull request #282, draft, CI running" });
+		const draft = screen.getByRole("link", { name: "acme/control merge request #282, draft, CI running" });
 		expect(draft).toHaveAttribute("data-pr-state", "draft");
-		const merged = screen.getByRole("link", { name: "acme/control pull request #263, merged" });
+		const merged = screen.getByRole("link", { name: "acme/control merge request #263, merged" });
 		expect(merged.className).toContain("opacity-60");
 		expect(merged.querySelector("[data-ci]")).toBeNull();
 	});
@@ -171,7 +171,7 @@ describe("OrchestratorChildrenSection", () => {
 	test("single-repository chips leave the repository out", () => {
 		childrenQuery.data = [childView({ status: "review_pending", activity: { state: "idle", lastActivityAt: "" }, prs: [pr()] })];
 		renderSection();
-		expect(screen.getByRole("link", { name: "acme/app pull request #42, open, CI passing" })).toHaveTextContent(/^#42$/);
+		expect(screen.getByRole("link", { name: "acme/app merge request #42, open, CI passing" })).toHaveTextContent(/^#42$/);
 	});
 
 	test("row click navigates to the worker and reports telemetry", async () => {
@@ -201,7 +201,7 @@ describe("OrchestratorChildrenSection", () => {
 		await user.click(await screen.findByRole("menuitem", { name: "Kill worker…" }));
 		const dialog = await screen.findByRole("dialog");
 		expect(within(dialog).getByText("Kill verify-issue-9200?")).toBeInTheDocument();
-		expect(within(dialog).getByText(/open pull requests stay on GitHub/)).toBeInTheDocument();
+		expect(within(dialog).getByText(/open merge requests stay on GitHub/)).toBeInTheDocument();
 		expect(killMutate).not.toHaveBeenCalled();
 		expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
 
@@ -287,7 +287,7 @@ describe("OrchestratorChildrenSection", () => {
 		expect(screen.getByText("billing")).toBeInTheDocument();
 	});
 
-	test("filters by repository and pull request with removable chips", async () => {
+	test("filters by repository and merge request with removable chips", async () => {
 		const user = userEvent.setup();
 		childrenQuery.data = [
 			childView({ id: "a", title: "app-worker", prs: [pr({ url: "https://github.com/acme/app/pull/1", number: 1 })] }),
@@ -306,7 +306,7 @@ describe("OrchestratorChildrenSection", () => {
 		expect(screen.getByText("no-pr")).toBeInTheDocument();
 	});
 
-	test("compact density keeps one line per worker with its first open PR", () => {
+	test("compact density keeps one line per worker with its first open MR", () => {
 		window.localStorage.setItem("ao.inspector.workers", JSON.stringify({ density: "compact" }));
 		resetWorkerListOptionsForTests();
 		childrenQuery.data = [
@@ -316,7 +316,7 @@ describe("OrchestratorChildrenSection", () => {
 			}),
 		];
 		renderSection();
-		const chips = screen.getAllByRole("link", { name: /pull request/ });
+		const chips = screen.getAllByRole("link", { name: /merge request/ });
 		expect(chips).toHaveLength(1);
 		expect(chips[0]).toHaveTextContent(/^#1$/);
 		expect(screen.getByText("+1")).toBeInTheDocument();

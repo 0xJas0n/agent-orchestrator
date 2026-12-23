@@ -33,9 +33,9 @@ func TestPRMergePostsToDaemon(t *testing.T) {
 		t.Fatalf("decode merge request: %v", err)
 	}
 	if request.Admin || request.PRURL != prMergeTestURL || request.ExpectedHeadSHA != prMergeTestHeadSHA {
-		t.Fatalf("merge request = %#v, want the supplied PR URL and reviewed head SHA", request)
+		t.Fatalf("merge request = %#v, want the supplied MR URL and reviewed head SHA", request)
 	}
-	if !strings.Contains(out, "merged PR #42 using squash") {
+	if !strings.Contains(out, "merged MR #42 using squash") {
 		t.Fatalf("stdout = %q", out)
 	}
 }
@@ -96,15 +96,15 @@ func TestPRMergeOmitsMissingMethodFromOutput(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v\nstderr=%s", err, errOut)
 	}
-	if out != "merged PR #42\n" {
-		t.Fatalf("stdout = %q, want %q", out, "merged PR #42\n")
+	if out != "merged MR #42\n" {
+		t.Fatalf("stdout = %q, want %q", out, "merged MR #42\n")
 	}
 }
 
 func TestPRMergeReportsMergeQueue(t *testing.T) {
 	for name, tc := range map[string]struct{ body, want string }{
-		"with position":    {`{"ok":true,"prNumber":42,"method":"squash","state":"open","queue":{"state":"queued","position":3}}`, "added PR #42 to the merge queue at position 3\n"},
-		"without position": {`{"ok":true,"prNumber":42,"method":"squash","state":"open","queue":{"state":"queued","position":0}}`, "added PR #42 to the merge queue\n"},
+		"with position":    {`{"ok":true,"prNumber":42,"method":"squash","state":"open","queue":{"state":"queued","position":3}}`, "added MR #42 to the merge queue at position 3\n"},
+		"without position": {`{"ok":true,"prNumber":42,"method":"squash","state":"open","queue":{"state":"queued","position":0}}`, "added MR #42 to the merge queue\n"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			cfg := setConfigEnv(t)
@@ -177,7 +177,7 @@ func TestPRMergeRequiresURLAndReviewedHead(t *testing.T) {
 			if got := ExitCode(err); got != 2 {
 				t.Fatalf("exit code = %d, want 2; err=%v", got, err)
 			}
-			if mergeRequests.Load() != 0 || strings.Contains(out, "merged PR") {
+			if mergeRequests.Load() != 0 || strings.Contains(out, "merged MR") {
 				t.Fatalf("invalid invocation reached merge or reported success: merge requests=%d stdout=%q", mergeRequests.Load(), out)
 			}
 		})
@@ -204,9 +204,9 @@ func TestPRMergeSurfacesDaemonError(t *testing.T) {
 		message string
 		code    string
 	}{
-		{name: "not mergeable", status: http.StatusConflict, message: "PR is not mergeable", code: "PR_NOT_MERGEABLE"},
-		{name: "changed head", status: http.StatusConflict, message: "PR head changed; refresh before merging", code: "PR_HEAD_CHANGED"},
-		{name: "preconditions", status: http.StatusUnprocessableEntity, message: "PR merge preconditions are not met", code: "PR_PRECONDITIONS_UNMET"},
+		{name: "not mergeable", status: http.StatusConflict, message: "MR is not mergeable", code: "PR_NOT_MERGEABLE"},
+		{name: "changed head", status: http.StatusConflict, message: "MR head changed; refresh before merging", code: "PR_HEAD_CHANGED"},
+		{name: "preconditions", status: http.StatusUnprocessableEntity, message: "MR merge preconditions are not met", code: "PR_PRECONDITIONS_UNMET"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := setConfigEnv(t)
@@ -225,7 +225,7 @@ func TestPRMergeSurfacesDaemonError(t *testing.T) {
 					t.Fatalf("err = %q, want %q", err, want)
 				}
 			}
-			if capture.method != http.MethodPost || capture.path != "/api/v1/prs/42/merge" || strings.Contains(out, "merged PR") {
+			if capture.method != http.MethodPost || capture.path != "/api/v1/prs/42/merge" || strings.Contains(out, "merged MR") {
 				t.Fatalf("failed merge request = %s; stdout=%q", capture.method, out)
 			}
 		})
@@ -251,7 +251,7 @@ func TestPRResolveCommentsPostsIDs(t *testing.T) {
 	if len(req.CommentIDs) != 2 || req.CommentIDs[0] != "thread-1" || req.CommentIDs[1] != "thread-2" {
 		t.Fatalf("comment ids = %v", req.CommentIDs)
 	}
-	if !strings.Contains(out, "resolved 2 review thread(s) on PR #42") {
+	if !strings.Contains(out, "resolved 2 review thread(s) on MR #42") {
 		t.Fatalf("stdout = %q", out)
 	}
 }

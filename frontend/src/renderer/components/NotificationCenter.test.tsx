@@ -51,8 +51,8 @@ const allNotifications: NotificationDTO[] = [
 		projectId: "proj-1",
 		prUrl: "https://github.com/acme/app/pull/67",
 		type: "ready_to_merge",
-		title: "Fix checkout totals · PR #67",
-		body: "PR from session Checkout flow is ready to merge. CI passed with no blocking review feedback.",
+		title: "Fix checkout totals · MR #67",
+		body: "MR from session Checkout flow is ready to merge. CI passed with no blocking review feedback.",
 		status: "unread",
 		createdAt: "2026-07-21T11:00:00Z",
 		target: { kind: "pr", sessionId: "sess-2", prUrl: "https://github.com/acme/app/pull/67" },
@@ -89,7 +89,7 @@ const allNotifications: NotificationDTO[] = [
 		// needs_input: an agent is genuinely paused waiting on this session, so a
 		// terminated backing session should still require restore before opening.
 		type: "needs_input",
-		title: "PR #9 merged",
+		title: "MR #9 merged",
 		body: "The agent session has ended.",
 		status: "read",
 		createdAt: "2026-07-19T09:00:00Z",
@@ -107,7 +107,7 @@ const cloudNotifications: CloudCpNotification[] = [
 		projectId: "cproj-1",
 		sessionId: "csess-1",
 		type: "ready_to_merge",
-		title: "Pull request ready to merge",
+		title: "Merge request ready to merge",
 		body: "acme/cloud#8 is ready to merge.",
 		status: "unread",
 		createdAt: "2026-07-21T10:30:00Z",
@@ -271,7 +271,7 @@ beforeEach(() => {
 					{ id: "sess-1", isTerminated: false, status: "needs_input", title: "Checkout flow" },
 					{ id: "sess-2", isTerminated: false, status: "ready_to_merge", title: "Checkout flow" },
 					{ id: "sess-4", isTerminated: false, status: "needs_input", title: "Docs sweep" },
-					{ id: "sess-dead", isTerminated: true, status: "terminated", title: "Old PR" },
+					{ id: "sess-dead", isTerminated: true, status: "terminated", title: "Old MR" },
 				],
 			},
 		],
@@ -405,10 +405,10 @@ describe("NotificationCenter", () => {
 
 		const rows = panel.getAllByRole("listitem");
 		expect(rows.map((row) => row.textContent)).toEqual([
-			expect.stringContaining("Fix checkout totals · PR #67"),
+			expect.stringContaining("Fix checkout totals · MR #67"),
 			expect.stringContaining("Checkout flow needs input"),
 			expect.stringContaining("Docs sweep needs input"),
-			expect.stringContaining("PR #9 merged"),
+			expect.stringContaining("MR #9 merged"),
 		]);
 	});
 
@@ -450,7 +450,7 @@ describe("NotificationCenter", () => {
 		const localClear = screen.getByRole("button", { name: "Clear notification: Checkout flow needs input" });
 		expect(localClear.closest("[title='Open session']")).not.toBeNull();
 		expect(localClear).toHaveAttribute("title", "");
-		expect(screen.getByRole("button", { name: "Clear notification: Pull request ready to merge" })).toHaveAttribute("title", "");
+		expect(screen.getByRole("button", { name: "Clear notification: Merge request ready to merge" })).toHaveAttribute("title", "");
 		expect(screen.getByRole("button", { name: "This session was archived. Restore it?" })).toHaveAttribute("title", "");
 	});
 
@@ -567,7 +567,7 @@ describe("NotificationCenter", () => {
 		expect(screen.queryByRole("button", { name: "Mark notification read" })).not.toBeInTheDocument();
 		expect(screen.getByText("Checkout flow needs input")).toBeInTheDocument();
 		expect(screen.getByText("Checkout flow needs input").className).toContain("font-medium");
-		expect(screen.getByLabelText("Fix checkout totals · PR #67").className).toContain("font-medium");
+		expect(screen.getByLabelText("Fix checkout totals · MR #67").className).toContain("font-medium");
 		expect(screen.getByText("Docs sweep needs input").className).not.toContain("font-medium");
 	});
 
@@ -806,11 +806,11 @@ describe("NotificationCenter", () => {
 		});
 	});
 
-	it("opens the session from the non-link portion of a PR row title", async () => {
+	it("opens the session from the non-link portion of an MR row title", async () => {
 		renderNotificationCenter();
 		await clickOpen();
 
-		await userEvent.click(screen.getByLabelText("Fix checkout totals · PR #67"));
+		await userEvent.click(screen.getByLabelText("Fix checkout totals · MR #67"));
 		expect(window.open).not.toHaveBeenCalled();
 		expect(navigateMock).toHaveBeenCalledWith({
 			to: "/projects/$projectId/sessions/$sessionId",
@@ -818,24 +818,24 @@ describe("NotificationCenter", () => {
 		});
 	});
 
-	it("opens the linked PR number in the system browser without opening the session", async () => {
+	it("opens the linked MR number in the system browser without opening the session", async () => {
 		const openExternal = vi.spyOn(aoBridge.app, "openExternal").mockResolvedValue(undefined);
 		renderNotificationCenter();
 		await clickOpen();
 
-		await userEvent.click(screen.getByRole("link", { name: "Open PR #67" }));
+		await userEvent.click(screen.getByRole("link", { name: "Open MR #67" }));
 
 		expect(openExternal).toHaveBeenCalledWith("https://github.com/acme/app/pull/67");
 		expect(navigateMock).not.toHaveBeenCalled();
 		openExternal.mockRestore();
 	});
 
-	it("lets Enter on the nested PR link act on the link without opening the session", async () => {
+	it("lets Enter on the nested MR link act on the link without opening the session", async () => {
 		const openExternal = vi.spyOn(aoBridge.app, "openExternal").mockResolvedValue(undefined);
 		renderNotificationCenter();
 		await clickOpen();
 
-		screen.getByRole("link", { name: "Open PR #67" }).focus();
+		screen.getByRole("link", { name: "Open MR #67" }).focus();
 		await userEvent.keyboard("{Enter}");
 
 		expect(openExternal).toHaveBeenCalledWith("https://github.com/acme/app/pull/67");
@@ -843,11 +843,11 @@ describe("NotificationCenter", () => {
 		openExternal.mockRestore();
 	});
 
-	it("shows the PR title prominently and does not repeat the session name in metadata", async () => {
+	it("shows the MR title prominently and does not repeat the session name in metadata", async () => {
 		renderNotificationCenter();
 		await clickOpen();
 
-		const title = screen.getByLabelText("Fix checkout totals · PR #67");
+		const title = screen.getByLabelText("Fix checkout totals · MR #67");
 		const row = title.closest('[role="listitem"]');
 		expect(row).not.toBeNull();
 		expect(row).toHaveTextContent("acme/app");
@@ -876,10 +876,10 @@ describe("NotificationCenter", () => {
 		renderNotificationCenter();
 		await clickOpen();
 
-		expect(screen.getByLabelText("PR #67 is ready to merge")).toBeInTheDocument();
+		expect(screen.getByLabelText("MR #67 is ready to merge")).toBeInTheDocument();
 		expect(
 			screen.getByText(
-				"PR from session Checkout flow is ready to merge. CI passed with no blocking review feedback.",
+				"MR from session Checkout flow is ready to merge. CI passed with no blocking review feedback.",
 			),
 		).toBeInTheDocument();
 		expect(screen.queryByText("Checkout flow is ready to merge")).not.toBeInTheDocument();
@@ -920,7 +920,7 @@ describe("NotificationCenter", () => {
 	// A PR outcome describes work that already finished — there's no paused
 	// agent to resume, so a terminated session behind one should stay directly
 	// viewable instead of gated behind restore.
-	it("opens a terminated session directly for a PR-outcome notification, with no restore option", async () => {
+	it("opens a terminated session directly for an MR-outcome notification, with no restore option", async () => {
 		notificationQueryMock.mockImplementation((status: NotificationListStatus) =>
 			status === "all"
 				? {
@@ -936,7 +936,7 @@ describe("NotificationCenter", () => {
 											projectId: "proj-1",
 											prUrl: "https://github.com/acme/app/pull/9",
 											type: "pr_merged",
-											title: "PR #9 merged",
+											title: "MR #9 merged",
 											body: "The agent session has ended.",
 											status: "read",
 											createdAt: "2026-07-19T09:00:00Z",
@@ -1060,7 +1060,7 @@ describe("NotificationCenter cloud rows", () => {
 						{ id: "sess-1", isTerminated: false, status: "needs_input", title: "Checkout flow" },
 						{ id: "sess-2", isTerminated: false, status: "ready_to_merge", title: "Checkout flow" },
 						{ id: "sess-4", isTerminated: false, status: "needs_input", title: "Docs sweep" },
-						{ id: "sess-dead", isTerminated: true, status: "terminated", title: "Old PR" },
+						{ id: "sess-dead", isTerminated: true, status: "terminated", title: "Old MR" },
 					],
 				},
 				{
@@ -1094,7 +1094,7 @@ describe("NotificationCenter cloud rows", () => {
 		expect(within(cloudRow).getByRole("img", { name: "Cloud" })).toBeInTheDocument();
 		expect(within(cloudRow).getByText("acme/cloud")).toBeInTheDocument();
 		expect(within(cloudRow).getByText("Cloud checkout")).toBeInTheDocument();
-		expect(within(cloudRow).getByRole("button", { name: "Clear notification: Pull request ready to merge" })).toBeInTheDocument();
+		expect(within(cloudRow).getByRole("button", { name: "Clear notification: Merge request ready to merge" })).toBeInTheDocument();
 	});
 
 	it("opens the cloud session through its project route", async () => {
@@ -1270,7 +1270,7 @@ describe("NotificationCenter with notification preferences", () => {
 		// ntf_2 and cntf_ready are ready_to_merge; only ntf_1 is left unread.
 		expect(screen.getByRole("button", { name: "1 unread notifications" })).toBeInTheDocument();
 		await clickOpen();
-		expect(screen.queryByLabelText("Fix checkout totals · PR #67")).not.toBeInTheDocument();
+		expect(screen.queryByLabelText("Fix checkout totals · MR #67")).not.toBeInTheDocument();
 		expect(screen.queryByText("acme/cloud#8 is ready to merge.")).not.toBeInTheDocument();
 		expect(screen.getByText("Checkout flow needs input")).toBeInTheDocument();
 		await waitFor(() => expect(markAllMock).toHaveBeenCalledWith(["ntf_1"]));
@@ -1733,11 +1733,11 @@ describe("NotificationCenter with the Notifications revamp", () => {
 		expect(rowOf("Docs sweep needs input").querySelector("[data-unread-dot]")).toBeNull();
 	});
 
-	it("shows the PR title over one line with its state and project", async () => {
+	it("shows the MR title over one line with its state and project", async () => {
 		renderNotificationCenter();
 		await clickOpen();
 
-		const title = screen.getByLabelText("Fix checkout totals · PR #67");
+		const title = screen.getByLabelText("Fix checkout totals · MR #67");
 		const row = title.closest('[role="listitem"]');
 		expect(row).not.toBeNull();
 		expect(row).toHaveTextContent("Ready to merge · acme/app");
@@ -1766,17 +1766,17 @@ describe("NotificationCenter with the Notifications revamp", () => {
 		renderNotificationCenter();
 		await clickOpen();
 
-		expect(screen.getByLabelText("PR #67 is ready to merge")).toBeInTheDocument();
+		expect(screen.getByLabelText("MR #67 is ready to merge")).toBeInTheDocument();
 		expect(screen.queryByText(/CI passed/)).not.toBeInTheDocument();
 		expect(screen.queryByText("Checkout flow is ready to merge")).not.toBeInTheDocument();
 	});
 
 	it.each([
 		["needs_input", "api-retries needs your input", "Your agent is waiting on you to continue.", null],
-		["pr_merged", "PR #12 merged", "Retry failed webhooks is now on main.", "Retry failed webhooks"],
-		["pr_closed_unmerged", "PR #12 closed", "Retry failed webhooks was closed without merging. Reopen it if this wasn't intended.", "Retry failed webhooks"],
-		["review_completed", "Review complete for PR #12", "Orchestrator finished reviewing this pull request and approved it.", "Approved"],
-		["ready_to_merge", "Retry failed webhooks · PR #12", "CI passed with no blocking review feedback.", "Ready to merge"],
+		["pr_merged", "MR #12 merged", "Retry failed webhooks is now on main.", "Retry failed webhooks"],
+		["pr_closed_unmerged", "MR #12 closed", "Retry failed webhooks was closed without merging. Reopen it if this wasn't intended.", "Retry failed webhooks"],
+		["review_completed", "Review complete for MR #12", "Orchestrator finished reviewing this merge request and approved it.", "Approved"],
+		["ready_to_merge", "Retry failed webhooks · MR #12", "CI passed with no blocking review feedback.", "Ready to merge"],
 	] as const)("keeps only what the %s body adds to its title", async (type, title, body, detail) => {
 		notificationQueryMock.mockImplementation((status: NotificationListStatus) => ({
 			...notificationQueryResult(status),

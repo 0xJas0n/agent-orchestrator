@@ -10,7 +10,7 @@ import (
 )
 
 // ErrInvalidChangeRequestURL reports an unsupported or malformed PR/MR URL.
-var ErrInvalidChangeRequestURL = errors.New("invalid pull request or merge request URL")
+var ErrInvalidChangeRequestURL = errors.New("invalid merge request URL")
 
 // ChangeRequestReference is a normalized, reference-only PR/MR identity.
 type ChangeRequestReference struct {

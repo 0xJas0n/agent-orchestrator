@@ -139,20 +139,20 @@ func (s *FollowUps) Create(ctx context.Context, in CreateFollowUpInput) (domain.
 	}
 	created, err := s.store.CreateOrchestratorFollowUp(ctx, f)
 	if errors.Is(err, domain.ErrDuplicatePRWatch) {
-		return domain.OrchestratorFollowUp{}, apierr.Conflict("PR_ALREADY_WATCHED", "Already watching this PR for that event. Cancel the existing watch first to change its instruction", nil)
+		return domain.OrchestratorFollowUp{}, apierr.Conflict("PR_ALREADY_WATCHED", "Already watching this MR for that event. Cancel the existing watch first to change its instruction", nil)
 	}
 	if errors.Is(err, domain.ErrOrchestratorPRWatchLimit) {
 		limit := domain.DefaultPRWatchLimit
 		if project, ok, _ := s.store.GetProject(ctx, string(f.ProjectID)); ok && project.Config.Identity != nil {
 			limit = project.Config.Identity.PRWatchMax()
 		}
-		return domain.OrchestratorFollowUp{}, apierr.Conflict("PR_WATCH_LIMIT_REACHED", fmt.Sprintf("You already watch %d PRs, your limit. "+
-			"Tell the user you watch up to %d PRs at a time and which ones, and ask whether to swap one or watch more. "+
-			"Only if the user asks you to watch more or all of their PRs, raise it with: ao orchestrator set-objective-rules %s --pr-watch-limit <number up to %d, or all>",
+		return domain.OrchestratorFollowUp{}, apierr.Conflict("PR_WATCH_LIMIT_REACHED", fmt.Sprintf("You already watch %d MRs, your limit. "+
+			"Tell the user you watch up to %d MRs at a time and which ones, and ask whether to swap one or watch more. "+
+			"Only if the user asks you to watch more or all of their MRs, raise it with: ao orchestrator set-objective-rules %s --pr-watch-limit <number up to %d, or all>",
 			limit, limit, f.ProjectID, domain.MaxWatchedPRs), nil)
 	}
 	if errors.Is(err, domain.ErrPRWatchLimit) {
-		return domain.OrchestratorFollowUp{}, apierr.Conflict("TOO_MANY_PR_WATCHES", fmt.Sprintf("%d PRs are already being watched. Cancel a watch you no longer need", domain.MaxWatchedPRs), nil)
+		return domain.OrchestratorFollowUp{}, apierr.Conflict("TOO_MANY_PR_WATCHES", fmt.Sprintf("%d MRs are already being watched. Cancel a watch you no longer need", domain.MaxWatchedPRs), nil)
 	}
 	if err == nil && s.created != nil {
 		defer s.created()
@@ -172,7 +172,7 @@ func (s *FollowUps) Create(ctx context.Context, in CreateFollowUpInput) (domain.
 func (s *FollowUps) prFollowUp(ctx context.Context, f *domain.OrchestratorFollowUp, in CreateFollowUpInput) error {
 	ref, ok := domain.ParsePRWatchRef(in.PR)
 	if !ok {
-		return apierr.Invalid("INVALID_FOLLOW_UP", "The PR must look like owner/repo#12 or be its github.com link", nil)
+		return apierr.Invalid("INVALID_FOLLOW_UP", "The MR must look like owner/repo#12 or be its github.com link", nil)
 	}
 	event := domain.FollowUpEvent(in.State)
 	if !domain.ValidPRWatchEvent(event) || in.User || in.WorkerID != "" || in.Delay != 0 || in.Unless != "" || in.MaxAttempts > 1 || in.RelatedRef != "" {
@@ -183,17 +183,17 @@ func (s *FollowUps) prFollowUp(ctx context.Context, f *domain.OrchestratorFollow
 		return err
 	}
 	if !ok || project.Config.Identity == nil || !project.Config.Identity.PRWatch {
-		return apierr.Conflict("PR_WATCH_NOT_ATTACHED", "You don't have PR watch. If your objective needs it, or the user asked you to watch a PR, attach it with: ao orchestrator set-objective-rules "+string(f.ProjectID)+" --pr-watch on", nil)
+		return apierr.Conflict("PR_WATCH_NOT_ATTACHED", "You don't have MR watch. If your objective needs it, or the user asked you to watch an MR, attach it with: ao orchestrator set-objective-rules "+string(f.ProjectID)+" --pr-watch on", nil)
 	}
 	baseline := s.prWatching.Load()
 	if baseline == nil || *baseline == nil {
-		return apierr.Conflict("PR_WATCH_UNAVAILABLE", "PRs can't be watched now: Orchestrator is not connected to GitHub on this computer, or PR watching is off. Use a timer instead", nil)
+		return apierr.Conflict("PR_WATCH_UNAVAILABLE", "MRs can't be watched now: Orchestrator is not connected to GitHub on this computer, or MR watching is off. Use a timer instead", nil)
 	}
 	// What the PR looks like now is what the watch compares with, so a change made before the first look still counts.
 	if event == domain.PRWatchNewCommits || event == domain.PRWatchAddressed || event == domain.PRWatchReviewRequested {
 		f.PRSeen, err = (*baseline)(ctx, ref, event)
 		if err != nil {
-			return apierr.Conflict("PR_WATCH_UNAVAILABLE", "Could not read the initial PR state. Try again later. "+err.Error(), nil)
+			return apierr.Conflict("PR_WATCH_UNAVAILABLE", "Could not read the initial MR state. Try again later. "+err.Error(), nil)
 		}
 	}
 	f.TargetKind, f.Kind, f.FireMode, f.MatchEvent, f.RelatedRef = domain.FollowUpTargetPR, domain.FollowUpEventWatch, domain.FollowUpOnEvent, event, ref.String()

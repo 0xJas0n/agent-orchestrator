@@ -52,8 +52,8 @@ func newReportCommand(ctx *commandContext) *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&o.note, "note", "", "Structured state note (maximum 1000 characters; a routine worker's done note up to 4000)")
 	f.StringArrayVar(&o.artifacts, "artifact", nil, "Attach an opaque artifact reference (repeatable)")
-	f.StringArrayVar(&o.prsCreated, "pr-created", nil, "Attach a created GitHub PR or GitLab MR (repeatable)")
-	f.StringArrayVar(&o.prsReviewed, "pr-reviewed", nil, "Attach a reviewed GitHub PR or GitLab MR (repeatable)")
+	f.StringArrayVar(&o.prsCreated, "pr-created", nil, "Attach a created GitHub or GitLab MR (repeatable)")
+	f.StringArrayVar(&o.prsReviewed, "pr-reviewed", nil, "Attach a reviewed GitHub or GitLab MR (repeatable)")
 	f.BoolVar(&o.checkpoint, "checkpoint", false, "Report a checkpoint (Orchestrator V1 only)")
 	f.BoolVar(&o.needsInput, "needs-input", false, "Report that input is needed (V2 records it as --blocked)")
 	f.BoolVar(&o.stuck, "stuck", false, "Report that work is stuck (V2 records it as --blocked)")
@@ -136,7 +136,7 @@ func (c *commandContext) report(ctx context.Context, args []string, o reportOpti
 		}
 		if output.Kind == domain.ReportOutputPRCreated || output.Kind == domain.ReportOutputPRReviewed {
 			if _, err := domain.ParseChangeRequestURL(output.Reference); err != nil {
-				return usageError{errors.New("usage: --pr-created and --pr-reviewed require complete GitHub PR or GitLab MR URLs")}
+				return usageError{errors.New("usage: --pr-created and --pr-reviewed require complete GitHub or GitLab MR URLs")}
 			}
 		}
 	}

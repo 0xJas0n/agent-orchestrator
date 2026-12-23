@@ -1010,7 +1010,7 @@ func writeImportArchive(ctx context.Context, dir string, harness domain.AgentHar
 func (s *Service) openPullRequests(ctx context.Context, id domain.SessionID) ([]string, error) {
 	list, err := s.store.ListPRsBySession(ctx, id)
 	if err != nil {
-		return nil, errors.Errorf("list pull requests of %s: %w", id, err)
+		return nil, errors.Errorf("list merge requests of %s: %w", id, err)
 	}
 	var prs []string
 	for _, pr := range list {

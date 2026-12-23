@@ -2409,7 +2409,7 @@ func TestTriggerChangedReviewerModelKeepsRunningReviewer(t *testing.T) {
 	}
 	for _, run := range store.runs {
 		if run.ID == "run-a" && run.Status != domain.ReviewRunRunning {
-			t.Fatalf("running pass on PR 2 changed to %q", run.Status)
+			t.Fatalf("running pass on MR 2 changed to %q", run.Status)
 		}
 		// The kept pane serves the new pass on its own model.
 		if run.ID != "run-a" && run.ReviewerModel != "model-a" {
@@ -3131,7 +3131,7 @@ func TestAutoTriggerDoesNotAppendPRToLiveRunningReviewer(t *testing.T) {
 				t.Fatalf("TriggerWithSource: %v", err)
 			}
 			if res.Created || len(store.runs) != 1 || store.runs[0].Status != domain.ReviewRunRunning {
-				t.Fatalf("live running reviewer accepted another PR or lost its run: result=%+v runs=%+v", res, store.runs)
+				t.Fatalf("live running reviewer accepted another MR or lost its run: result=%+v runs=%+v", res, store.runs)
 			}
 			if !launcher.aliveChecked || launcher.spawned || launcher.notified {
 				t.Fatalf("auto trigger should only check liveness: %+v", launcher)
@@ -3313,13 +3313,13 @@ func TestAutoTriggerReconcilesDeadReviewerBeforeRunningGate(t *testing.T) {
 	// The dead reviewer's pass failed (process_exited), which auto review
 	// retries, so both PR heads go to the fresh reviewer.
 	if !res.Created || len(res.CreatedRuns) != 2 || res.CreatedRuns[0].PRURL != pr1 || res.CreatedRuns[1].PRURL != pr2 {
-		t.Fatalf("dead reviewer did not release pending PRs: result=%+v", res)
+		t.Fatalf("dead reviewer did not release pending MRs: result=%+v", res)
 	}
 	if store.runs[0].Status != domain.ReviewRunFailed || store.runs[0].FailureReason != domain.ReviewFailureProcessExited || len(store.runs) != 3 {
 		t.Fatalf("stale run was not reconciled before retry: %+v", store.runs)
 	}
 	if !launcher.aliveChecked || !launcher.spawned || launcher.notified {
-		t.Fatalf("pending PR should launch a fresh reviewer: %+v", launcher)
+		t.Fatalf("pending MR should launch a fresh reviewer: %+v", launcher)
 	}
 }
 
@@ -3409,7 +3409,7 @@ func TestTriggerAllowsTwoPRsWithSameHeadSHA(t *testing.T) {
 		t.Fatalf("created runs = %d, want 2: %+v", len(res.CreatedRuns), res.CreatedRuns)
 	}
 	if store.runs[0].PRURL == store.runs[1].PRURL || store.runs[0].TargetSHA != store.runs[1].TargetSHA {
-		t.Fatalf("runs should differ by PR only: %+v", store.runs)
+		t.Fatalf("runs should differ by MR only: %+v", store.runs)
 	}
 }
 
@@ -3433,10 +3433,10 @@ func TestTriggerRerunsApprovedAndReusesRunningCurrentHead(t *testing.T) {
 		t.Fatalf("Trigger: %v", err)
 	}
 	if res.Created || len(res.CreatedRuns) != 0 {
-		t.Fatalf("expected no rerun for the approved PR: res=%+v", res)
+		t.Fatalf("expected no rerun for the approved MR: res=%+v", res)
 	}
 	if launcher.notified || launcher.spawned {
-		t.Fatalf("reviewer should not receive the approved PR rerun: %+v", launcher)
+		t.Fatalf("reviewer should not receive the approved MR rerun: %+v", launcher)
 	}
 	if launcher.preflighted {
 		t.Fatal("expected preflight not to run")

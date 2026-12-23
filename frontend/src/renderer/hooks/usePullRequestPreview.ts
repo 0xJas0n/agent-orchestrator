@@ -19,7 +19,7 @@ function pullRequestPreviewQueryOptions(url: string) {
 		queryKey: pullRequestPreviewQueryKey(url),
 		queryFn: async ({ signal }: { signal: AbortSignal }): Promise<PullRequestPreview> => {
 			const { data, error } = await apiClient.GET("/api/v1/pr-preview", { params: { query: { url } }, signal });
-			if (error) throw apiErrorException(error, "Could not read the pull request");
+			if (error) throw apiErrorException(error, "Could not read the merge request");
 			return data;
 		},
 		staleTime: PR_PREVIEW_STALE_MS,

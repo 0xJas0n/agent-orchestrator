@@ -53,7 +53,7 @@ describe("ReviewBranchMenu", () => {
 		expect(rows.map((row) => row.textContent)).toEqual([
 			"mainChecked out · Updated 5m ago",
 			"feature/filesUpdated 2h ago",
-			"fork/topicPull request #42 · Updated 1d ago",
+			"fork/topicMerge request #42 · Updated 1d ago",
 		]);
 		expect(rows[0]).toHaveAttribute("aria-checked", "true");
 		expect(rows[1]).toHaveAttribute("aria-checked", "false");
@@ -72,7 +72,7 @@ describe("ReviewBranchMenu", () => {
 		expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 	});
 
-	it("labels a pull request, a detached HEAD, and a checked-out branch still loading", () => {
+	it("labels a merge request, a detached HEAD, and a checked-out branch still loading", () => {
 		const pr = renderMenu({ trigger: { kind: "pull_request", number: 42, branch: "fork/topic" } });
 		expect(screen.getByRole("button", { name: "Branch to review: #42 · fork/topic" })).toBeInTheDocument();
 		pr.view.unmount();
@@ -94,7 +94,7 @@ describe("ReviewBranchMenu", () => {
 		expect(screen.getAllByRole("menuitemradio")[0]).toHaveTextContent("Detached HEADChecked out · Updated 5m ago");
 	});
 
-	it("adds search once there are two branches, filters by name or PR number, and ArrowDown enters the list", async () => {
+	it("adds search once there are two branches, filters by name or MR number, and ArrowDown enters the list", async () => {
 		const one = renderMenu({ rows: baseRows.slice(0, 1) });
 		await openMenu();
 		// A lone branch has nothing to search.

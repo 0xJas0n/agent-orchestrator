@@ -24,6 +24,7 @@ const CODING_VOCABULARY = [
 	"rebase",
 	"branch",
 	"merge",
+	"MR",
 	"PR",
 	"diff",
 	"refactor",

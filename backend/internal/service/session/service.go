@@ -2521,7 +2521,7 @@ func mapSessionError(err error) error {
 	case errors.Is(err, sessionmanager.ErrNotFound):
 		return apierr.NotFound("SESSION_NOT_FOUND", "Unknown session")
 	case errors.Is(err, ErrPRNotOpen):
-		return apierr.Conflict("PR_NOT_OPEN", "PR is not open", nil)
+		return apierr.Conflict("PR_NOT_OPEN", "MR is not open", nil)
 	case errors.Is(err, ports.ErrAgentAccountUnknown):
 		return apierr.NotFound("AGENT_ACCOUNT_NOT_FOUND", "Unknown agent account")
 	case errors.Is(err, ports.ErrAgentAccountProviderMismatch):

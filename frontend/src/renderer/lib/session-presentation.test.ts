@@ -51,7 +51,7 @@ describe("session presentation", () => {
 			prs: [{ ...openPr, mergeability: "mergeable", ci: "passing", review: "approved" }],
 		};
 
-		it("shows the working spinner while the agent works, even with a PR open", () => {
+		it("shows the working spinner while the agent works, even with an MR open", () => {
 			expect(getSessionRowIndicator(sessionWith({
 				...mergeable,
 				status: "working",
@@ -69,14 +69,14 @@ describe("session presentation", () => {
 			}))).toBe("fixing_ci");
 		});
 
-		it("shows the PR icon once the agent is idle", () => {
+		it("shows the MR icon once the agent is idle", () => {
 			expect(getSessionRowIndicator(sessionWith({
 				...mergeable,
 				activity: { state: "idle", lastActivityAt: "2026-01-01T00:00:00Z" },
 			}))).toBe("ready");
 		});
 
-		it("flags a session waiting on the user ahead of its PR", () => {
+		it("flags a session waiting on the user ahead of its MR", () => {
 			expect(getSessionRowIndicator(sessionWith({
 				...mergeable,
 				status: "needs_input",
@@ -166,8 +166,8 @@ describe("session presentation", () => {
 		["ci_failed", "CI failed"],
 		["changes_requested", "Changes requested"],
 		["review_pending", "Review pending"],
-		["draft", "Draft PR"],
-		["pr_open", "PR open"],
+		["draft", "Draft MR"],
+		["pr_open", "MR open"],
 		["approved", "Approved"],
 		["mergeable", "Ready"],
 		["merged", "Merged"],
@@ -178,7 +178,7 @@ describe("session presentation", () => {
 		expect(getSessionStatusView(status).label).toBe(label);
 	});
 
-	it("uses distinct session-card tones for idle, no signal, and PR waiting states", () => {
+	it("uses distinct session-card tones for idle, no signal, and MR waiting states", () => {
 		expect(getSessionStatusView("idle").className).toBe("text-status-idle");
 		expect(getSessionStatusView("no_signal").className).toBe("text-status-unknown");
 		expect(getSessionStatusView("draft").className).toBe("text-status-in-review");
@@ -282,7 +282,7 @@ describe("session presentation", () => {
 		expect(flagged({ status: "working" })).toBeUndefined();
 	});
 
-	it("holds the dot still for a merged or closed PR even while the agent keeps running", () => {
+	it("holds the dot still for a merged or closed MR even while the agent keeps running", () => {
 		const active = { state: "active", lastActivityAt: "" } as const;
 
 		expect(
@@ -324,7 +324,7 @@ describe("session presentation", () => {
 		).toEqual({ className: "bg-status-ready", breathe: true });
 	});
 
-	it("colours the dot from the PR the card's phrase describes, not the worst PR", () => {
+	it("colours the dot from the MR the card's phrase describes, not the worst MR", () => {
 		// Two PRs: the card reads "Mergeable" from one while the other fails CI,
 		// so scmStatus aggregates to ci_failed. The dot must agree with the card.
 		const session = sessionWith({ status: "idle", scmStatus: "ci_failed", kanbanColumn: "ready", displayStatus: "Mergeable" });
@@ -359,7 +359,7 @@ describe("session presentation", () => {
 		).toEqual({ className: "bg-status-exited", breathe: false });
 	});
 
-	it("keeps activity indicator color independent from PR and CI presentation", () => {
+	it("keeps activity indicator color independent from MR and CI presentation", () => {
 		const active = getAgentActivityView({ state: "active", lastActivityAt: "" });
 		const idle = getAgentActivityView({ state: "idle", lastActivityAt: "" });
 

@@ -3829,7 +3829,7 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 			if (reference.sessionId !== sessionId || resolution.state === "unavailable") return;
 			const path = resolution.path ?? reference.path;
 			const source: NonNullable<FileOpenOptions["source"]> = reference.source.kind === "pull_request"
-				? { kind: "pull_request", number: reference.source.number!, url: reference.source.url ?? "", label: `PR #${reference.source.number}`, snapshot: reference.source.snapshot }
+				? { kind: "pull_request", number: reference.source.number!, url: reference.source.url ?? "", label: `MR #${reference.source.number}`, snapshot: reference.source.snapshot }
 				: reference.source.kind === "artifact"
 				? { kind: "artifact", rawUrl: `${hostId ? baseUrlForHost(hostId) : getApiBaseUrl()}/api/v1/sessions/${encodeURIComponent(sessionId)}/artifact-files/${path.split("/").map(encodeURIComponent).join("/")}?raw=true` }
 				: { kind: "workspace" };

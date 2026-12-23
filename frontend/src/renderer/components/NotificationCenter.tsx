@@ -2180,7 +2180,7 @@ function notificationCopy(notification: NotificationDTO, sessionName?: string): 
 
 	return {
 		title,
-		body: `PR from session ${session} is ready to merge. CI passed with no blocking review feedback.`,
+		body: `MR from session ${session} is ready to merge. CI passed with no blocking review feedback.`,
 	};
 }
 
@@ -2192,7 +2192,7 @@ function notificationPRTitleLink(
 ): { after: string; before: string; label: string; number: string; url: string } | null {
 	const url = notification.target.kind === "pr" ? notification.target.prUrl : notification.prUrl;
 	if (!url) return null;
-	const match = /\bPR\s*#(\d+)\b/i.exec(title);
+	const match = /\b(?:MR|PR)\s*#(\d+)\b/i.exec(title);
 	if (!match || match.index === undefined) return null;
 	return {
 		before: title.slice(0, match.index),
@@ -2215,8 +2215,10 @@ function notificationTitle(notification: NotificationDTO, sessionName?: string):
 /** The daemon's stock sentences that only repeat the title. */
 const REDUNDANT_BODIES = new Set([
 	"Your agent is waiting on you to continue.",
+	"The merge request was merged.",
 	"The pull request was merged.",
 	"Closed without merging. Reopen it if this wasn't intended.",
+	"Orchestrator finished reviewing this merge request and found changes to address.",
 	"Orchestrator finished reviewing this pull request and found changes to address.",
 ]);
 
@@ -2232,17 +2234,17 @@ function notificationDetail(notification: NotificationDTO, title: string, t: TFu
 		case "pr_closed_unmerged":
 			return body.replace(/ was closed without merging\. Reopen it if this wasn't intended\.$/, "");
 		case "review_completed":
-			return body === "Orchestrator finished reviewing this pull request and approved it." ? t("pr.review.approved") : body;
+			return /^Orchestrator finished reviewing this (?:merge|pull) request and approved it\.$/.test(body) ? t("pr.review.approved") : body;
 		default:
 			return body;
 	}
 }
 
 function readyNotificationFallbackTitle(notification: NotificationDTO): string {
-	const titleNumber = notification.title.match(/\bPR\s*#(\d+)\b/i)?.[1];
+	const titleNumber = notification.title.match(/\b(?:MR|PR)\s*#(\d+)\b/i)?.[1];
 	const urlNumber = notification.prUrl.match(/\/pull\/(\d+)(?:\/|$)/)?.[1];
 	const number = titleNumber ?? urlNumber;
-	return number ? `PR #${number} is ready to merge` : "Pull request is ready to merge";
+	return number ? `MR #${number} is ready to merge` : "Merge request is ready to merge";
 }
 
 function notificationMentions(notification: NotificationCopy, value: string): boolean {

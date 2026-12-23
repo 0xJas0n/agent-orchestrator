@@ -11,11 +11,11 @@ import (
 
 // ErrSCMHeadChanged indicates that the pull request advanced beyond the head
 // SHA supplied with the mutation.
-var ErrSCMHeadChanged = errors.New("scm: pull request head changed")
+var ErrSCMHeadChanged = errors.New("scm: merge request head changed")
 
 // ErrSCMNotMergeable indicates that the provider rejected the pull request's
 // current mergeability state.
-var ErrSCMNotMergeable = errors.New("scm: pull request not mergeable")
+var ErrSCMNotMergeable = errors.New("scm: merge request not mergeable")
 
 // ErrSCMRejected indicates that the provider refused a well-formed mutation,
 // for example an invalid state transition or a validation failure.

@@ -180,24 +180,24 @@ func (m *Manager) QueuedNudgeStale(ctx context.Context, id domain.SessionID, cli
 	}
 	switch {
 	case pr.Merged:
-		return true, "the PR was merged", nil
+		return true, "the MR was merged", nil
 	case pr.Closed:
-		return true, "the PR was closed", nil
+		return true, "the MR was closed", nil
 	case pr.SessionID != "" && pr.SessionID != id:
-		return true, "the PR now belongs to another session", nil
+		return true, "the MR now belongs to another session", nil
 	}
 	switch target.kind {
 	case "ci":
 		if pr.CI != domain.CIFailing {
-			return true, "CI on the PR is no longer failing", nil
+			return true, "CI on the MR is no longer failing", nil
 		}
 	case "merge-conflict":
 		if mergeabilityClearsConflict(pr.Mergeability) {
-			return true, "the PR no longer has merge conflicts", nil
+			return true, "the MR no longer has merge conflicts", nil
 		}
 	case "review":
 		if pr.Review != domain.ReviewChangesRequest {
-			return true, "changes are no longer requested on the PR", nil
+			return true, "changes are no longer requested on the MR", nil
 		}
 		// The aggregate decision stays "changes requested" while any reviewer
 		// requests changes, so check the review this nudge names.
@@ -275,7 +275,7 @@ func (m *Manager) queuedCommentStale(ctx context.Context, target nudgeTarget) (b
 		}
 	}
 	if match == nil {
-		return true, "the review comment is no longer on the PR", nil
+		return true, "the review comment is no longer on the MR", nil
 	}
 	// Only the stored row decides. The send-time re-read's in-memory record of
 	// resolved threads carries no observation time, so it could be older than a

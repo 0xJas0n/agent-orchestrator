@@ -168,7 +168,7 @@ type reviewListOptions struct {
 func newReviewCommand(ctx *commandContext) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "review",
-		Short: "Manage Orchestrator code reviews of a worker's PR",
+		Short: "Manage Orchestrator code reviews of a worker's MR",
 	}
 	cmd.AddCommand(newReviewListCommand(ctx))
 	cmd.AddCommand(newReviewSubmitCommand(ctx))
@@ -186,7 +186,7 @@ func newReviewPostGitHubCommand(ctx *commandContext) *cobra.Command {
 	var session string
 	cmd := &cobra.Command{
 		Use:    "post-github",
-		Short:  "Post a GitHub pull request review from JSON on stdin",
+		Short:  "Post a GitHub merge request review from JSON on stdin",
 		Hidden: true,
 		Args:   cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -199,7 +199,7 @@ func newReviewPostGitHubCommand(ctx *commandContext) *cobra.Command {
 				return fmt.Errorf("read GitHub review: %w", err)
 			}
 			if !reviewEndpoint.MatchString(request.Endpoint) || strings.Contains(request.Endpoint, "/../") || strings.Contains(request.Endpoint, "/./") {
-				return errors.New("expected a GitHub pull request reviews endpoint")
+				return errors.New("expected a GitHub merge request reviews endpoint")
 			}
 			var fields map[string]json.RawMessage
 			if err := json.Unmarshal(request.Review, &fields); err != nil || string(fields["event"]) != `"COMMENT"` {
@@ -285,7 +285,7 @@ func (c *commandContext) checkReviewPostRun(ctx context.Context, worker, runID, 
 			pr, err := url.Parse(run.PRURL)
 			if err != nil || !strings.EqualFold(strings.TrimSuffix(pr.Path, "/"), "/"+parts[1]+"/"+parts[2]+"/pull/"+parts[4]) ||
 				!strings.EqualFold(run.TargetSHA, commitID) {
-				return fmt.Errorf("GitHub review does not match the PR and commit for run %q", runID)
+				return fmt.Errorf("GitHub review does not match the MR and commit for run %q", runID)
 			}
 			return nil
 		}
@@ -325,7 +325,7 @@ func newReviewSubmitCommand(ctx *commandContext) *cobra.Command {
 	var opts reviewSubmitOptions
 	cmd := &cobra.Command{
 		Use:   "submit [worker-session-id]",
-		Short: "Record a reviewer's result for a worker's PR",
+		Short: "Record a reviewer's result for a worker's MR",
 		Args:  atMostOneArg,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return ctx.submitReview(cmd, args, opts)
@@ -341,7 +341,7 @@ func newReviewSubmitCommand(ctx *commandContext) *cobra.Command {
 	cmd.Flags().StringVar(&opts.verdict, "verdict", "", "Review verdict: approved or changes_requested (required)")
 	cmd.Flags().StringVar(&opts.body, "body", "", "Review body: a path to a Markdown file, or - to read from stdin (so nothing is written into the worktree)")
 	cmd.Flags().StringVar(&opts.bodyJSON, "body-json", "", "Review body as one JSON string (a path, or - to read from stdin), so a shell-restricted reviewer can escape any character")
-	cmd.Flags().StringVar(&opts.reviewID, "review-id", "", "Id of the GitHub PR review just posted (the .id from the gh api POST that created the review)")
+	cmd.Flags().StringVar(&opts.reviewID, "review-id", "", "Id of the GitHub MR review just posted (the .id from the gh api POST that created the review)")
 	cmd.Flags().StringVar(&opts.reviews, "reviews", "", "JSON review results array or object: a path, or - to read from stdin")
 	return markJSON(cmd)
 }
@@ -489,7 +489,7 @@ func newReviewCancelCommand(ctx *commandContext) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "cancel [worker-session-id]",
 		Aliases: []string{"stop"},
-		Short:   "Cancel every running review for a worker's PR (default: this session)",
+		Short:   "Cancel every running review for a worker's MR (default: this session)",
 		Args:    atMostOneArg,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return ctx.stopReview(cmd, args, opts)
@@ -504,13 +504,13 @@ func newReviewTriggerCommand(ctx *commandContext) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "trigger [worker-session-id]",
 		Aliases: []string{"execute", "restart"},
-		Short:   "Start an Orchestrator review of a worker's PR (default: this session's PR)",
-		Long: `Start an independent Orchestrator reviewer on the worker session's open PR heads.
+		Short:   "Start an Orchestrator review of a worker's MR (default: this session's MR)",
+		Long: `Start an independent Orchestrator reviewer on the worker session's open MR heads.
 
 With no session argument the calling Orchestrator-managed session is reviewed, so a
-worker can request a review of its own PR. Orchestrator fetches the session's
-PRs fresh from the provider first, so the pass reviews the commit really on the
-PR. Right after opening a PR, pass --pr <url>: Orchestrator attaches it to the
+worker can request a review of its own MR. Orchestrator fetches the session's
+MRs fresh from the provider first, so the pass reviews the commit really on the
+MR. Right after opening an MR, pass --pr <url>: Orchestrator attaches it to the
 session if it does not track it yet (never taking it from another active
 session) and reviews only it. The reviewer defaults to the session's reviewer
 choice, then the project's reviewer config, then the project's default worker
@@ -539,7 +539,7 @@ GitHub approval and does not authorize merging.`,
 		return pflag.NormalizedName(name)
 	})
 	f.StringVar(&opts.session, "session", "", "Worker session id (or pass it positionally; default: this Orchestrator-managed session)")
-	f.StringVar(&opts.prURL, "pr", "", "Review only this pull request URL, attaching it to the session if Orchestrator does not track it yet (default: every eligible PR on the session)")
+	f.StringVar(&opts.prURL, "pr", "", "Review only this merge request URL, attaching it to the session if Orchestrator does not track it yet (default: every eligible MR on the session)")
 	f.StringVar(&opts.harness, "harness", "", "Reviewer agent / --agent for this pass only (e.g. claude-code, codex)")
 	f.StringVar(&opts.model, "model", "", "Reviewer model for this pass only")
 	f.StringVar(&opts.effort, "effort", "", "Reviewer reasoning effort for this pass only")
@@ -551,7 +551,7 @@ GitHub approval and does not authorize merging.`,
 
 func (c *commandContext) triggerReview(cmd *cobra.Command, args []string, opts reviewTriggerOptions) error {
 	if strings.TrimSpace(os.Getenv(envReviewSessionID)) != "" {
-		return usageError{errors.New("ao review trigger cannot run inside a reviewer: reviewers review the requested PR and submit with `ao review submit`; they never start reviews")}
+		return usageError{errors.New("ao review trigger cannot run inside a reviewer: reviewers review the requested MR and submit with `ao review submit`; they never start reviews")}
 	}
 	session := reviewTargetSession(args, opts.session)
 	if session == "" {

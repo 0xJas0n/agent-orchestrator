@@ -72,7 +72,7 @@ func bodyForIntent(intent Intent) string {
 		return cmp.Or(strings.TrimSpace(intent.Body), "Your agent is waiting on you to continue.")
 	case domain.NotificationReadyToMerge:
 		if session := sessionLabel(intent); session != "session" {
-			return fmt.Sprintf("PR from session %s is ready to merge. CI passed with no blocking review feedback.", session)
+			return fmt.Sprintf("MR from session %s is ready to merge. CI passed with no blocking review feedback.", session)
 		}
 		return "CI passed with no blocking review feedback."
 	case domain.NotificationPRMerged:
@@ -83,16 +83,16 @@ func bodyForIntent(intent Intent) string {
 		if title != "" {
 			return fmt.Sprintf("%s was merged.", title)
 		}
-		return "The pull request was merged."
+		return "The merge request was merged."
 	case domain.NotificationPRClosedUnmerged:
 		if title := strings.TrimSpace(intent.PRTitle); title != "" {
 			return fmt.Sprintf("%s was closed without merging. Reopen it if this wasn't intended.", title)
 		}
 		return "Closed without merging. Reopen it if this wasn't intended."
 	case domain.NotificationReviewCompleted:
-		return "Orchestrator finished reviewing this pull request and approved it."
+		return "Orchestrator finished reviewing this merge request and approved it."
 	case domain.NotificationReviewChangesRequested:
-		return "Orchestrator finished reviewing this pull request and found changes to address."
+		return "Orchestrator finished reviewing this merge request and found changes to address."
 	case domain.NotificationOrchestratorMessage:
 		return strings.TrimSpace(intent.Body)
 	case domain.NotificationTurnFinished:
@@ -114,10 +114,10 @@ func sessionLabel(intent Intent) string {
 
 func prLabel(intent Intent) string {
 	if intent.PRNumber > 0 {
-		return fmt.Sprintf("PR #%d", intent.PRNumber)
+		return fmt.Sprintf("MR #%d", intent.PRNumber)
 	}
 	if title := strings.TrimSpace(intent.PRTitle); title != "" {
-		return "PR " + title
+		return "MR " + title
 	}
 	return "PR"
 }

@@ -71,7 +71,7 @@ function StatePill({ pr, canChange, changing, onAction }: { pr: SessionPRSummary
 			style={[styles.pill, { backgroundColor: visual.tint }]}
 			accessible
 			accessibilityRole={actions.length ? "button" : "text"}
-			accessibilityLabel={actions.length ? `Change the state of PR #${pr.number}, now ${label}` : label}
+			accessibilityLabel={actions.length ? `Change the state of MR #${pr.number}, now ${label}` : label}
 			accessibilityState={changing ? { busy: true } : undefined}
 		>
 			{changing ? <Spinner size={iconSize.xs} color={visual.color} /> : <Feather name={pr.state === "merged" ? "git-merge" : "git-pull-request"} size={iconSize.xs} color={visual.color} />}
@@ -88,7 +88,7 @@ function StatePill({ pr, canChange, changing, onAction }: { pr: SessionPRSummary
 	return (
 		<MenuView
 			colorScheme={scheme}
-			title={`PR #${pr.number}`}
+			title={`MR #${pr.number}`}
 			actions={menuActions}
 			onPressAction={(event: NativeActionEvent) => onAction(event.nativeEvent.event as PRStateAction)}
 			testID="pr-state-menu"

@@ -64,7 +64,7 @@ describe("boardZoneOf", () => {
 	// PR facts stay where the daemon put them: it already decided whether AO or a
 	// person owns the next turn, and splitting one PR's lifecycle across two
 	// sections would second-guess that.
-	it("leaves PR-level states in their daemon column", () => {
+	it("leaves MR-level states in their daemon column", () => {
 		expect(boardZoneOf(session({ status: "ci_failed", kanbanColumn: "validating" }))).toBe("validating");
 		expect(boardZoneOf(session({ status: "changes_requested", kanbanColumn: "needs_review" }))).toBe("needs_review");
 		expect(boardZoneOf(session({ status: "mergeable", kanbanColumn: "ready" }))).toBe("ready");
@@ -228,7 +228,7 @@ describe("groupSessions", () => {
 		["Needs you", "needs_input", ["old", "new"]],
 		["Recent (ready)", "mergeable", ["new", "old"]],
 		["Recent (working)", "working", ["new", "old"]],
-		["Recent (open PR)", "pr_open", ["new", "old"]],
+		["Recent (open MR)", "pr_open", ["new", "old"]],
 		["Recent (idle)", "idle", ["new", "old"]],
 	] as const)("orders %s sessions by the useful event direction", (_label, status, expected) => {
 		const { sections } = groupSessions(darkTheme, [
@@ -390,27 +390,27 @@ describe("showBranch", () => {
 });
 
 describe("prLine", () => {
-	it("renders nothing when there is no PR", () => {
+	it("renders nothing when there is no MR", () => {
 		expect(prLine(session())).toBeNull();
 		expect(prLine(session({ prs: [] }))).toBeNull();
 	});
 
-	it("ignores placeholder PRs with no real number", () => {
+	it("ignores placeholder MRs with no real number", () => {
 		expect(prLine(session({ prs: [pr({ number: 0 })] }))).toBeNull();
 	});
 
 	it("groups by lifecycle, the way the desktop board card does", () => {
 		const line = prLine(session({ prs: [pr({ number: 12 }), pr({ number: 13 })] }));
-		expect(line?.text).toBe("PR #12, #13 open");
+		expect(line?.text).toBe("MR #12, #13 open");
 	});
 
 	it("keeps separate lifecycles apart", () => {
 		const line = prLine(session({ prs: [pr({ number: 12 }), pr({ number: 9, state: "merged" })] }));
-		expect(line?.text).toBe("PR #12 open · #9 merged");
+		expect(line?.text).toBe("MR #12 open · #9 merged");
 	});
 
 	it("falls back to the single `pr` field", () => {
-		expect(prLine(session({ pr: pr({ number: 4 }) }))?.text).toBe("PR #4 open");
+		expect(prLine(session({ pr: pr({ number: 4 }) }))?.text).toBe("MR #4 open");
 	});
 
 	it("colors each lifecycle group on its own, leaving the lead and separators plain", () => {
@@ -426,7 +426,7 @@ describe("prLine", () => {
 			}),
 		);
 		expect(line?.segments).toEqual([
-			{ text: "PR " },
+			{ text: "MR " },
 			{ text: "#9137 open", tone: "success" },
 			{ text: " · " },
 			{ text: "#9125, #9120 merged", tone: "merged" },
@@ -435,7 +435,7 @@ describe("prLine", () => {
 			{ text: " · " },
 			{ text: "#8990 draft", tone: "passive" },
 		]);
-		expect(line?.text).toBe("PR #9137 open · #9125, #9120 merged · #9001 closed · #8990 draft");
+		expect(line?.text).toBe("MR #9137 open · #9125, #9120 merged · #9001 closed · #8990 draft");
 	});
 });
 

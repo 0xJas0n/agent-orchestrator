@@ -49,7 +49,7 @@ export function branchId(branch: FilesBranch): string {
 
 /** The branch as the trigger names it. `checkedOutName` is the worktree's branch, when known. */
 export function branchLabel(branch: FilesBranch, checkedOutName?: string): string {
-	if (branch.kind === "pull_request") return `PR #${branch.number}`;
+	if (branch.kind === "pull_request") return `MR #${branch.number}`;
 	if (branch.kind === "branch") return branch.name.replace(/^refs\/remotes\//, "");
 	return checkedOutName || "Checked out";
 }
@@ -202,7 +202,7 @@ export function selectionGroups(
 	if (branch.kind !== "checked_out") {
 		if (!rangeFiles) return undefined;
 		// The trigger above names the branch; a long name would only wrap here.
-		return group("range", branch.kind === "pull_request" ? "Changed in this pull request" : "Changed on this branch", plainGroup(rangeFiles));
+		return group("range", branch.kind === "pull_request" ? "Changed in this merge request" : "Changed on this branch", plainGroup(rangeFiles));
 	}
 	if (!manifest) return undefined;
 	const { sections } = manifest;
@@ -231,7 +231,7 @@ export function selectionGroups(
 export function annotationContext(selection: FilesSelection): { source: string; scope: string } {
 	const { branch, changes } = normalizeSelection(selection);
 	const source = branch.kind === "branch" ? `Branch ${branch.name.replace(/^refs\/remotes\//, "")}`
-		: branch.kind === "pull_request" ? `PR #${branch.number}${branch.url ? ` (${branch.url})` : ""}`
+		: branch.kind === "pull_request" ? `MR #${branch.number}${branch.url ? ` (${branch.url})` : ""}`
 		: "Workspace";
 	const scope = changes.kind === "commits" ? (changes.sha ? `commit ${shortSha(changes.sha)}` : "committed")
 		: changes.kind === "all" ? "combined"

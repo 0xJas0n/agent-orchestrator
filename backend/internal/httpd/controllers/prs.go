@@ -73,7 +73,7 @@ func (c *PRsController) stack(w http.ResponseWriter, r *http.Request) {
 	prID := chi.URLParam(r, "id")
 	prURL := strings.TrimSpace(r.URL.Query().Get("prUrl"))
 	if !prIDPattern.MatchString(prID) || prURL == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR number and URL are required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR number and URL are required", nil)
 		return
 	}
 	res, err := c.Svc.Stack(r.Context(), prID, prURL)
@@ -91,7 +91,7 @@ func (c *PRsController) addToStack(w http.ResponseWriter, r *http.Request) {
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	var in AddPRToStackRequest
@@ -100,7 +100,7 @@ func (c *PRsController) addToStack(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.PRURL) == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL is required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL is required", nil)
 		return
 	}
 	res, err := c.Svc.AddToStack(r.Context(), prID, in.PRURL)
@@ -120,7 +120,7 @@ func (c *PRsController) loadDetails(w http.ResponseWriter, r *http.Request) {
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	var in LoadPRDetailsRequest
@@ -129,7 +129,7 @@ func (c *PRsController) loadDetails(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.PRURL) == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL is required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL is required", nil)
 		return
 	}
 	if err := c.Svc.LoadDetails(r.Context(), prID, in.PRURL); err != nil {
@@ -146,7 +146,7 @@ func (c *PRsController) mergeStack(w http.ResponseWriter, r *http.Request) {
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	var in MergePRStackRequest
@@ -155,7 +155,7 @@ func (c *PRsController) mergeStack(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.PRURL) == "" || len(in.ExpectedHeads) == 0 {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL and expected heads are required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL and expected heads are required", nil)
 		return
 	}
 	switch in.Method {
@@ -190,7 +190,7 @@ func (c *PRsController) merge(w http.ResponseWriter, r *http.Request) {
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	var in MergePRRequest
@@ -199,7 +199,7 @@ func (c *PRsController) merge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.PRURL) == "" || strings.TrimSpace(in.ExpectedHeadSHA) == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL and expected head SHA are required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL and expected head SHA are required", nil)
 		return
 	}
 	switch in.Method {
@@ -231,7 +231,7 @@ func (c *PRsController) dequeue(w http.ResponseWriter, r *http.Request) {
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	var in DequeuePRRequest
@@ -240,7 +240,7 @@ func (c *PRsController) dequeue(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.PRURL) == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL is required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL is required", nil)
 		return
 	}
 	res, err := c.Svc.Dequeue(r.Context(), prID, in.PRURL)
@@ -258,7 +258,7 @@ func (c *PRsController) resolveComments(w http.ResponseWriter, r *http.Request) 
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 
@@ -284,7 +284,7 @@ func (c *PRsController) changeState(w http.ResponseWriter, r *http.Request) {
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	var in ChangePRStateRequest
@@ -293,7 +293,7 @@ func (c *PRsController) changeState(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.PRURL) == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL is required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL is required", nil)
 		return
 	}
 	switch in.Action {
@@ -322,7 +322,7 @@ func (c *PRsController) postComment(w http.ResponseWriter, r *http.Request) {
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	// A comment can carry its files, so this route reads a body that large.
@@ -338,7 +338,7 @@ func (c *PRsController) postComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(in.PRURL) == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL is required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL is required", nil)
 		return
 	}
 	if strings.TrimSpace(in.Body) == "" {
@@ -385,12 +385,12 @@ func (c *PRsController) mergeAccess(w http.ResponseWriter, r *http.Request) {
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	prURL := strings.TrimSpace(r.URL.Query().Get("prUrl"))
 	if prURL == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL is required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL is required", nil)
 		return
 	}
 	res, err := c.Svc.MergeAccess(r.Context(), prID, prURL)
@@ -408,12 +408,12 @@ func (c *PRsController) attachmentAccess(w http.ResponseWriter, r *http.Request)
 	}
 	prID := chi.URLParam(r, "id")
 	if !prIDPattern.MatchString(prID) {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR number", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR number", nil)
 		return
 	}
 	prURL := strings.TrimSpace(r.URL.Query().Get("prUrl"))
 	if prURL == "" {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "PR URL is required", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "MR URL is required", nil)
 		return
 	}
 	res, err := c.Svc.AttachmentAccess(r.Context(), prID, prURL)
@@ -433,9 +433,9 @@ func writeAttachmentTooLarge(w http.ResponseWriter, r *http.Request) {
 func writePRError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, prsvc.ErrInvalidPR):
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid PR", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PR", "Invalid MR", nil)
 	case errors.Is(err, prsvc.ErrInvalidAction):
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_ACTION", "Invalid PR action", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_ACTION", "Invalid MR action", nil)
 	case errors.Is(err, prsvc.ErrInvalidComment):
 		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_COMMENT", "Invalid comment", nil)
 	case errors.Is(err, prsvc.ErrInvalidAttachment):
@@ -445,33 +445,33 @@ func writePRError(w http.ResponseWriter, r *http.Request, err error) {
 	case errors.Is(err, prsvc.ErrAttachmentTypeNotAllowed):
 		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "ATTACHMENT_TYPE_NOT_ALLOWED", "Attachment type is not allowed", nil)
 	case errors.Is(err, prsvc.ErrAttachmentsForbidden):
-		envelope.WriteAPIError(w, r, http.StatusForbidden, "forbidden", "ATTACHMENTS_FORBIDDEN", "No write access to the pull request's repository, where its comments' files are stored", nil)
+		envelope.WriteAPIError(w, r, http.StatusForbidden, "forbidden", "ATTACHMENTS_FORBIDDEN", "No write access to the merge request's repository, where its comments' files are stored", nil)
 	case errors.Is(err, prsvc.ErrUnsupported):
-		envelope.WriteAPIError(w, r, http.StatusNotImplemented, "not_implemented", "SCM_UNSUPPORTED", "The PR's SCM provider does not support this action", nil)
+		envelope.WriteAPIError(w, r, http.StatusNotImplemented, "not_implemented", "SCM_UNSUPPORTED", "The MR's SCM provider does not support this action", nil)
 	case errors.Is(err, prsvc.ErrInvalidTransition):
-		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "INVALID_STATE_TRANSITION", "PR state does not allow this action", nil)
+		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "INVALID_STATE_TRANSITION", "MR state does not allow this action", nil)
 	case errors.Is(err, prsvc.ErrPRRejected):
-		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "PR_ACTION_REJECTED", "The SCM provider rejected the PR action", nil)
+		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "PR_ACTION_REJECTED", "The SCM provider rejected the MR action", nil)
 	case errors.Is(err, prsvc.ErrThreadNotFound):
-		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "REVIEW_THREAD_NOT_FOUND", "Review thread is not part of this PR", nil)
+		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "REVIEW_THREAD_NOT_FOUND", "Review thread is not part of this MR", nil)
 	case errors.Is(err, prsvc.ErrPRNotFound):
-		envelope.WriteAPIError(w, r, http.StatusNotFound, "not_found", "PR_NOT_FOUND", "Unknown PR", nil)
+		envelope.WriteAPIError(w, r, http.StatusNotFound, "not_found", "PR_NOT_FOUND", "Unknown MR", nil)
 	case errors.Is(err, prsvc.ErrPRStacked):
-		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_STACKED", "This pull request has unmerged layers below it; merge the stack instead", nil)
+		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_STACKED", "This merge request has unmerged layers below it; merge the stack instead", nil)
 	case errors.Is(err, prsvc.ErrPRQueued):
-		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_ALREADY_QUEUED", "This pull request is already in the merge queue", nil)
+		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_ALREADY_QUEUED", "This merge request is already in the merge queue", nil)
 	case errors.Is(err, prsvc.ErrPRNotQueued):
-		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_NOT_QUEUED", "This pull request is not in a merge queue", nil)
+		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_NOT_QUEUED", "This merge request is not in a merge queue", nil)
 	case errors.Is(err, prsvc.ErrPRNotMergeable):
-		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_NOT_MERGEABLE", "PR is not mergeable", nil)
+		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_NOT_MERGEABLE", "MR is not mergeable", nil)
 	case errors.Is(err, prsvc.ErrPRHeadChanged):
-		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_HEAD_CHANGED", "PR head changed; refresh before merging", nil)
+		envelope.WriteAPIError(w, r, http.StatusConflict, "conflict", "PR_HEAD_CHANGED", "MR head changed; refresh before merging", nil)
 	case errors.Is(err, prsvc.ErrPRPreconditions):
-		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "PR_PRECONDITIONS_UNMET", "PR merge preconditions are not met", nil)
+		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "PR_PRECONDITIONS_UNMET", "MR merge preconditions are not met", nil)
 	case errors.Is(err, prsvc.ErrNothingToResolve):
 		envelope.WriteAPIError(w, r, http.StatusUnprocessableEntity, "unprocessable", "NOTHING_TO_RESOLVE", "No unresolved review threads to resolve", nil)
 	default:
-		envelope.WriteAPIError(w, r, http.StatusInternalServerError, "internal", "PR_OPERATION_FAILED", "PR operation failed", nil)
+		envelope.WriteAPIError(w, r, http.StatusInternalServerError, "internal", "PR_OPERATION_FAILED", "MR operation failed", nil)
 	}
 }
 

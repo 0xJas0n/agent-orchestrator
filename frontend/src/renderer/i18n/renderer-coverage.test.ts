@@ -34,7 +34,7 @@ const approvedLiterals: Record<string, readonly string[]> = {
 	// Key-cap hint beside Cancel.
 	"components/QuitConfirmDialog.tsx": ["Esc"],
 	"components/RemoteDirectoryPicker.tsx": ["/home/you/code"],
-	"components/SessionInspector.tsx": ["PR #"],
+	"components/SessionInspector.tsx": ["MR #"],
 	"components/Sidebar.tsx": ["Orchestrator", "daemon"],
 	// Left sidebar v2 carries the same brand name and hidden daemon-status marker.
 	"components/SidebarV2.tsx": ["Orchestrator", "daemon"],
@@ -53,7 +53,7 @@ const approvedLiterals: Record<string, readonly string[]> = {
 	],
 	"components/settings/CoderSettingsSection.tsx": ["grep -q '^Ready' ~/.bootstrap-status"],
 	"components/settings/ConnectMobileSetup.tsx": ["tailscale ip -4"],
-	"components/settings/UpdatesSection.tsx": ["PR #"],
+	"components/settings/UpdatesSection.tsx": ["MR #"],
 };
 
 // The Chat surface predates this coverage gate and is intentionally being

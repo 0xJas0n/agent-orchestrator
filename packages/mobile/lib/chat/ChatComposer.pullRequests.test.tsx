@@ -49,7 +49,7 @@ vi.mock("./ChatTurnSettingsControl", () => ({ ChatTurnSettingsControl: "ChatTurn
 vi.mock("./RequestCard", () => ({ RequestCard: "RequestCard" }));
 vi.mock("./ConnectorRequestCard", () => ({ ConnectorRequestCard: "ConnectorRequestCard" }));
 vi.mock("../effort-slider", () => ({ EffortSliderOverlay: "EffortSliderOverlay" }));
-vi.mock("./PRChip", () => ({ PRChipContent: "PRChipContent", prChipAccessibilityLabel: (pr: { number: number }, _summary: unknown, badge?: { more: number }) => `Pull request ${pr.number}${badge?.more ? ` and ${badge.more} more` : ""}` }));
+vi.mock("./PRChip", () => ({ PRChipContent: "PRChipContent", prChipAccessibilityLabel: (pr: { number: number }, _summary: unknown, badge?: { more: number }) => `Merge request ${pr.number}${badge?.more ? ` and ${badge.more} more` : ""}` }));
 vi.mock("../pull-request-picker", () => ({ PullRequestPickerOverlay: "PullRequestPickerOverlay" }));
 vi.mock("../permission-picker", () => ({ PermissionPickerHost: "PermissionPickerHost", PermissionPickerButton: "PermissionPickerButton" }));
 // A real switch for the effort slider, with a level to pick, so the two overlays can close each other.
@@ -86,7 +86,7 @@ const props = (extra: Record<string, unknown> = {}) => ({
 let renderer: ReactTestRenderer;
 afterEach(() => { if (renderer) act(() => renderer.unmount()); vi.clearAllMocks(); keyboard.listeners.clear(); focus.on = true; });
 
-const chip = () => renderer.root.find((n) => typeof n.props.accessibilityLabel === "string" && n.props.accessibilityLabel.startsWith("Pull request ") && typeof n.props.onPress === "function");
+const chip = () => renderer.root.find((n) => typeof n.props.accessibilityLabel === "string" && n.props.accessibilityLabel.startsWith("Merge request ") && typeof n.props.onPress === "function");
 const picker = () => renderer.root.findAll((n) => (n.type as unknown) === "PullRequestPickerOverlay");
 // The overlay only draws once the pill has a height, as the effort slider's does.
 const layOut = () => act(() => renderer.root.findAll((n) => typeof n.props.onLayout === "function").forEach((n) => n.props.onLayout({ nativeEvent: { layout: { height: 74, width: 300, x: 0, y: 0 } } })));
@@ -98,24 +98,24 @@ async function render(extra: Record<string, unknown>) {
 	return p;
 }
 
-it("shows the chip for a worker whose PRs are all merged, with the others' +N", async () => {
+it("shows the chip for a worker whose MRs are all merged, with the others' +N", async () => {
 	await render({ pullRequests: model(pr(9125, "merged"), pr(9120, "merged")) });
 	const content = renderer.root.find((n) => (n.type as unknown) === "PRChipContent");
 	expect(content.props.pr.number).toBe(9125);
 	expect(content.props.more).toEqual({ count: 1, tone: "merged" });
 });
 
-it("one PR opens its review", async () => {
+it("one MR opens its review", async () => {
 	const p = await render({ pullRequests: model(pr(9129, "open")) });
-	expect(chip().props.accessibilityHint).toBe("Opens the pull request review");
+	expect(chip().props.accessibilityHint).toBe("Opens the merge request review");
 	act(() => chip().props.onPress());
 	expect(p.onOpenPullRequest).toHaveBeenCalledWith(expect.objectContaining({ number: 9129 }));
 	expect(picker()).toHaveLength(0);
 });
 
-it("several PRs open the list, and a row opens its review", async () => {
+it("several MRs open the list, and a row opens its review", async () => {
 	const p = await render({ pullRequests: model(pr(9137, "open"), pr(9125, "merged"), pr(9001, "closed")) });
-	expect(chip().props.accessibilityHint).toBe("Lists this worker's pull requests");
+	expect(chip().props.accessibilityHint).toBe("Lists this worker's merge requests");
 	act(() => chip().props.onPress());
 	expect(picker()).toHaveLength(1);
 	expect(picker()[0].props.rows.map((r: { number: number }) => r.number)).toEqual([9137, 9125, 9001]);
@@ -217,23 +217,23 @@ it("pressing the chip with the keyboard up keeps the list open", async () => {
 
 it("says the others to a screen reader", async () => {
 	await render({ pullRequests: model(pr(9137, "open"), pr(9125, "merged"), pr(9120, "merged"), pr(9101, "merged")) });
-	expect(chip().props.accessibilityLabel).toBe("Pull request 9137 and 3 more");
+	expect(chip().props.accessibilityLabel).toBe("Merge request 9137 and 3 more");
 });
 
-it("shows no chip without pull requests", async () => {
+it("shows no chip without merge requests", async () => {
 	await render({});
-	expect(renderer.root.findAll((n) => typeof n.props.accessibilityLabel === "string" && n.props.accessibilityLabel.startsWith("Pull request "))).toHaveLength(0);
+	expect(renderer.root.findAll((n) => typeof n.props.accessibilityLabel === "string" && n.props.accessibilityLabel.startsWith("Merge request "))).toHaveLength(0);
 });
 
 // A shared session's people sit with the session's other chips, not in the header.
 describe("the people chip", () => {
 	const peopleChip = () => renderer.root.findAll((n) => n.props.accessibilityHint === "Lists who has this session open" && typeof n.props.onPress === "function");
 
-	it("draws who else is here first, before the PR chip, and a tap lists them", async () => {
+	it("draws who else is here first, before the MR chip, and a tap lists them", async () => {
 		const onPress = vi.fn();
 		await render({ pullRequests: model(pr(9129, "open")), presence: { accessibilityLabel: "People in this session: Ana Patel, Me (you)", onPress, content: "Circles" } });
 		const chips = renderer.root.findAll((n) => typeof n.props.accessibilityHint === "string" && typeof n.props.onPress === "function" && n.props.accessibilityRole === "button");
-		expect(chips.map((n) => n.props.accessibilityHint).slice(0, 2)).toEqual(["Lists who has this session open", "Opens the pull request review"]);
+		expect(chips.map((n) => n.props.accessibilityHint).slice(0, 2)).toEqual(["Lists who has this session open", "Opens the merge request review"]);
 		expect(peopleChip()[0].props.accessibilityLabel).toBe("People in this session: Ana Patel, Me (you)");
 		act(() => peopleChip()[0].props.onPress());
 		expect(onPress).toHaveBeenCalledTimes(1);

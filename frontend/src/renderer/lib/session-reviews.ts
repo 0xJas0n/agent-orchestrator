@@ -275,14 +275,14 @@ function mockReviewTitle(prNumber: number): string {
 		case 319:
 			return "Browser preview rail renders inside AO";
 		case 320:
-			return "Review tab keeps stacked PR rows visible";
+			return "Review tab keeps stacked MR rows visible";
 		case 321:
-			return "Draft child PR waits for parent review";
+			return "Draft child MR waits for parent review";
 		case 318:
 			return "Terminal polish feedback";
 		case 323:
 			return "README screenshot assets ready";
 		default:
-			return `Demo pull request ${prNumber}`;
+			return `Demo merge request ${prNumber}`;
 	}
 }

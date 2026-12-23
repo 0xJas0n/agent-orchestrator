@@ -27,13 +27,13 @@ describe("branchOptions", () => {
 	it("names each row and what it is, newest first as the daemon lists them", () => {
 		expect(branchOptions(branches, "", NOW)).toEqual([
 			{ id: "checked_out", title: "feat/files", detail: "Checked out · 1h" },
-			{ id: "pr:https://x/pull/42", title: "PR #42 · Fix login", detail: "fix/login" },
+			{ id: "pr:https://x/pull/42", title: "MR #42 · Fix login", detail: "fix/login" },
 			{ id: "branch:main", title: "main", detail: "Default branch · 2d" },
 			{ id: "branch:refs/remotes/origin/release", title: "origin/release", detail: "Remote" },
 		]);
 	});
 
-	it("finds a branch by name, a pull request by title or number", () => {
+	it("finds a branch by name, a merge request by title or number", () => {
 		expect(branchOptions(branches, "REL", NOW).map((option) => option.title)).toEqual(["origin/release"]);
 		expect(branchOptions(branches, "login", NOW).map((option) => option.id)).toEqual(["pr:https://x/pull/42"]);
 		expect(branchOptions(branches, "#42", NOW)).toHaveLength(1);

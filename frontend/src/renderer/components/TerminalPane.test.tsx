@@ -560,7 +560,7 @@ describe("TerminalPane empty states", () => {
 				</QueryClientProvider>,
 			);
 			expect(screen.getByText("Review completed")).toBeInTheDocument();
-			expect(screen.getByText("Review completed and posted to the pull request.")).toBeInTheDocument();
+			expect(screen.getByText("Review completed and posted to the merge request.")).toBeInTheDocument();
 			expect(terminalSessionOptions.at(-1)?.exitNotice).toContain("reviewer terminal finished");
 		} finally {
 			window.ao = previousAO;

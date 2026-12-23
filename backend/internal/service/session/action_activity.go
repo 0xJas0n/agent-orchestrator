@@ -139,9 +139,9 @@ func actionSummary(action string) string {
 	case actionSessionAgentSwitched:
 		return "Switched the agent"
 	case actionPullRequestClaimed:
-		return "Claimed a pull request"
+		return "Claimed a merge request"
 	case actionPullRequestCreated:
-		return "Created a pull request"
+		return "Created a merge request"
 	default:
 		return "Orchestrator action"
 	}

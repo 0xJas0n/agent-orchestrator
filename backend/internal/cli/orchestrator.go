@@ -92,8 +92,8 @@ func newOrchestratorObjectiveRulesCommand(ctx *commandContext) *cobra.Command {
 		Short: "Replace the rules an orchestrator follows for its objective",
 		Long: "Replace the rules an orchestrator follows for its objective. Pass the whole text; an empty one clears\n" +
 			"them, and the orchestrator then writes its own. The user's own rules (--orchestrator-rules) are separate\n" +
-			"and win over these. --pr-watch on attaches the PR watch tool; only an objective that needs it should have it.\n" +
-			"--pr-watch-limit sets how many PRs it may watch at once (default 5); raise it only when the user asks, all is the most.",
+			"and win over these. --pr-watch on attaches the MR watch tool; only an objective that needs it should have it.\n" +
+			"--pr-watch-limit sets how many MRs it may watch at once (default 5); raise it only when the user asks, all is the most.",
 		Args: configIDArg("orchestrator"),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id := strings.TrimSpace(args[0])
@@ -138,8 +138,8 @@ func newOrchestratorObjectiveRulesCommand(ctx *commandContext) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&rules, "rules", "", "The whole new rules text; an empty string clears them")
 	cmd.Flags().StringVar(&morningBrief, "morning-brief", "", "on adds a daily 9 am brief, off removes the objective brief")
-	cmd.Flags().StringVar(&prWatch, "pr-watch", "", "on attaches the PR watch tool, off removes it")
-	cmd.Flags().StringVar(&prWatchLimit, "pr-watch-limit", "", fmt.Sprintf("How many PRs it may watch at once, 1 to %d, or all for %d", domain.MaxWatchedPRs, domain.MaxWatchedPRs))
+	cmd.Flags().StringVar(&prWatch, "pr-watch", "", "on attaches the MR watch tool, off removes it")
+	cmd.Flags().StringVar(&prWatchLimit, "pr-watch-limit", "", fmt.Sprintf("How many MRs it may watch at once, 1 to %d, or all for %d", domain.MaxWatchedPRs, domain.MaxWatchedPRs))
 	ctx.bindJSON(cmd, &asJSON)
 	return cmd
 }

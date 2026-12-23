@@ -30,7 +30,7 @@ func (s *ActionService) LoadDetails(ctx context.Context, prID, prURL string) err
 		return err
 	}
 	if _, stored, err := s.details.GetPRDetails(ctx, tracked.URL); err != nil {
-		return errors.Errorf("load stored pull request details: %w", err)
+		return errors.Errorf("load stored merge request details: %w", err)
 	} else if stored {
 		return nil
 	}
@@ -40,7 +40,7 @@ func (s *ActionService) LoadDetails(ctx context.Context, prID, prURL string) err
 		if errors.Is(err, ports.ErrSCMNotFound) {
 			return errors.Errorf("%w: %w", ErrPRNotFound, err)
 		}
-		return errors.Errorf("read pull request details: %w", err)
+		return errors.Errorf("read merge request details: %w", err)
 	}
 	if len(observations) != 1 {
 		return ErrPRNotFound
@@ -51,14 +51,14 @@ func (s *ActionService) LoadDetails(ctx context.Context, prID, prURL string) err
 		if errors.Is(err, ports.ErrSCMNotFound) {
 			return errors.Errorf("%w: %w", ErrPRNotFound, err)
 		}
-		return errors.Errorf("read pull request details: %w", err)
+		return errors.Errorf("read merge request details: %w", err)
 	}
 	if !observations[0].Fetched || observations[0].PR.Number != tracked.Number {
 		return ErrPRNotFound
 	}
 	fresh := observations[0].PR
 	if fresh.Details == nil {
-		return errors.Errorf("read pull request details: %s sent none for #%d", tracked.Provider, tracked.Number)
+		return errors.Errorf("read merge request details: %s sent none for #%d", tracked.Provider, tracked.Number)
 	}
 	// As the observer does: details are as of the read that carried them, and
 	// a view treats details with no time as not read yet.
@@ -68,7 +68,7 @@ func (s *ActionService) LoadDetails(ctx context.Context, prID, prURL string) err
 		details.ObservedAt = s.clock().UTC()
 	}
 	if err := s.details.SavePRDetails(ctx, tracked.URL, fresh.UpdatedAtProvider, details); err != nil {
-		return errors.Errorf("store pull request details: %w", err)
+		return errors.Errorf("store merge request details: %w", err)
 	}
 	return nil
 }

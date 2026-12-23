@@ -32,19 +32,19 @@ describe("collectPRs", () => {
 	// Regression: the key was `${owner}/${repo}#${number}`, but the board endpoint
 	// never sends owner or repo — so it collapsed to "/#12" and two projects with
 	// a PR #12 dropped one of each other.
-	it("keeps the same PR number in two different projects", () => {
+	it("keeps the same MR number in two different projects", () => {
 		const got = collectPRs([session("alpha", [pr({ number: 12 })]), session("beta", [pr({ number: 12 })])]);
 		expect(got.map((x) => x.session.projectId)).toEqual(["alpha", "beta"]);
 	});
 
 	// Deduping still has a job: several sessions in one project can point at the
 	// same PR, and it should appear once.
-	it("collapses the same PR seen from two sessions in one project", () => {
+	it("collapses the same MR seen from two sessions in one project", () => {
 		const got = collectPRs([session("alpha", [pr({ number: 12 })], "alpha-1"), session("alpha", [pr({ number: 12 })], "alpha-2")]);
 		expect(got).toHaveLength(1);
 	});
 
-	it("skips placeholder PRs with no real number", () => {
+	it("skips placeholder MRs with no real number", () => {
 		expect(collectPRs([session("alpha", [pr({ number: 0 })])])).toHaveLength(0);
 	});
 
@@ -55,7 +55,7 @@ describe("collectPRs", () => {
 });
 
 describe("prTitle", () => {
-	it("prefers the PR's own title", () => {
+	it("prefers the MR's own title", () => {
 		expect(prTitle(pr({ title: "Fix auth timeouts" }), "session title")).toBe("Fix auth timeouts");
 	});
 
@@ -65,10 +65,10 @@ describe("prTitle", () => {
 		expect(prTitle(pr(), "Fix auth timeouts on refresh")).toBe("Fix auth timeouts on refresh");
 	});
 
-	it("falls back to the PR number only when there is nothing else", () => {
-		expect(prTitle(pr())).toBe("Pull request #184");
-		expect(prTitle(pr(), "")).toBe("Pull request #184");
-		expect(prTitle(pr(), null)).toBe("Pull request #184");
+	it("falls back to the MR number only when there is nothing else", () => {
+		expect(prTitle(pr())).toBe("Merge request #184");
+		expect(prTitle(pr(), "")).toBe("Merge request #184");
+		expect(prTitle(pr(), null)).toBe("Merge request #184");
 	});
 
 	it("ignores a blank title rather than rendering an empty card", () => {
@@ -106,7 +106,7 @@ describe("mergeReasonLabel", () => {
 });
 
 describe("prStatusAtoms", () => {
-	it("collapses a decided PR to one atom", () => {
+	it("collapses a decided MR to one atom", () => {
 		// "Merged · CI passing" is noise about a PR nobody can act on.
 		// Purple, matching the lifecycle badge above the title. The green in this
 		// slot is for "CI passing · Mergeable" — states you can still act on — and
@@ -149,13 +149,13 @@ describe("prStatusAtoms", () => {
 	});
 });
 
-describe("PR composer prompt statuses", () => {
+describe("MR composer prompt statuses", () => {
 	it("shows CI, mergeability, and review as separate status facts", () => {
 		const summary = {
 			state: "open",
 			url: "https://github.com/o/r/pull/184",
 			number: 184,
-			title: "Test pull request",
+			title: "Test merge request",
 			repo: "o/r",
 			author: "octocat",
 			sourceBranch: "feature",
@@ -181,7 +181,7 @@ describe("PR composer prompt statuses", () => {
 			state: "open",
 			url: "https://github.com/o/r/pull/184",
 			number: 184,
-			title: "Test pull request",
+			title: "Test merge request",
 			repo: "o/r",
 			author: "octocat",
 			sourceBranch: "feature",
@@ -198,7 +198,7 @@ describe("PR composer prompt statuses", () => {
 		expect(prReviewPromptHeadline(pr(), summary)).toEqual({ text: "Has conflicts", tone: "error" });
 	});
 
-	it("uses the available session facts while the rich PR summary is loading", () => {
+	it("uses the available session facts while the rich MR summary is loading", () => {
 		const pullRequest = pr({ ciStatus: "passing", mergeability: { mergeable: true }, reviewDecision: "pending" });
 		expect(prReviewPromptStatuses(pullRequest).map(({ text }) => text)).toEqual([
 			"CI passing",
@@ -220,20 +220,20 @@ describe("comparePRs", () => {
 		expect(sorted([closed, merged, draft, open])).toEqual([4, 3, 2, 1]);
 	});
 
-	it("floats a ready-to-merge PR to the top of the open bucket", () => {
+	it("floats a ready-to-merge MR to the top of the open bucket", () => {
 		const plain = pr({ number: 10 });
 		const ready = pr({ number: 2, reviewDecision: "approved", mergeability: { mergeable: true } });
 		expect(sorted([plain, ready])[0]).toBe(2);
 	});
 
-	it("puts PRs needing attention above quiet ones", () => {
+	it("puts MRs needing attention above quiet ones", () => {
 		const quiet = pr({ number: 9 });
 		const failing = pr({ number: 3, ciStatus: "failing" });
 		const changes = pr({ number: 5, reviewDecision: "changes_requested" });
 		expect(sorted([quiet, changes, failing])).toEqual([3, 5, 9]);
 	});
 
-	it("breaks ties with the newest PR first", () => {
+	it("breaks ties with the newest MR first", () => {
 		expect(sorted([pr({ number: 4 }), pr({ number: 12 }), pr({ number: 7 })])).toEqual([12, 7, 4]);
 	});
 });
@@ -244,7 +244,7 @@ describe("prListSections", () => {
 		session: session("alpha", []),
 	});
 
-	it("groups open pull requests by the next useful action", () => {
+	it("groups open merge requests by the next useful action", () => {
 		const sections = prListSections([
 			item({ number: 1, reviewDecision: "pending" }),
 			item({ number: 2, ciStatus: "failing" }),
@@ -267,13 +267,13 @@ describe("prListSections", () => {
 		expect(prListSections(items, "all").map((section) => section.key)).toEqual(["merged", "closed"]);
 	});
 
-	it("orders newer pull requests first within a section", () => {
+	it("orders newer merge requests first within a section", () => {
 		const sections = prListSections([item({ number: 7 }), item({ number: 12 }), item({ number: 4 })], "open");
 		expect(sections[0]?.data.map(({ pr }) => pr.number)).toEqual([12, 7, 4]);
 	});
 });
 
-describe("PR list filters", () => {
+describe("MR list filters", () => {
 	const item = (over: Partial<DashboardPR>) => ({ pr: pr(over), session: session("alpha", []) });
 
 	// Drafts are open pull requests; closed ones are history, under All only.
@@ -328,7 +328,7 @@ describe("prRowStatus", () => {
 
 	// Waiting for review is every open PR's normal state: saying it on each row,
 	// in amber, is what made the old list read as one long alarm.
-	it("says nothing for an open PR that is only waiting for review", () => {
+	it("says nothing for an open MR that is only waiting for review", () => {
 		expect(prRowStatus(pr(), rich())).toBeNull();
 		expect(prRowStatus(pr({ reviewDecision: "pending", ciStatus: "passing" }))).toBeNull();
 	});
@@ -399,7 +399,7 @@ describe("prRowStatus", () => {
 	});
 
 	// Their section already says merged or closed.
-	it("says nothing for a merged or closed PR", () => {
+	it("says nothing for a merged or closed MR", () => {
 		expect(prRowStatus(pr({ state: "merged", ciStatus: "failing" }))).toBeNull();
 		expect(prRowStatus(pr(), rich({ state: "closed" }))).toBeNull();
 	});

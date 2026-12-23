@@ -4,14 +4,14 @@ import { openInspector, openInspectorPanel } from "./support/open-inspector";
 // dev:web (VITE_NO_ELECTRON=1) serves lib/mock-data.ts. Use stable session URLs
 // so fixture title changes do not prevent these tests from reaching Reviews.
 
-test("the Reviews tab renders the reviewer and the PR's comments for a session that owns PRs", async ({ page }) => {
+test("the Reviews tab renders the reviewer and the MR's comments for a session that owns MRs", async ({ page }) => {
 	await page.goto("/#/projects/ao-demo/sessions/demo-ready");
 
 	const inspector = await openInspector(page);
 
 	await openInspectorPanel(page, "reviews");
 
-	await expect(inspector.getByText("Reviews start once the worker opens a pull request.")).toHaveCount(0);
+	await expect(inspector.getByText("Reviews start once the worker opens a merge request.")).toHaveCount(0);
 	await expect(inspector.getByRole("button", { name: /Select reviewer agent/ })).toBeVisible();
 	await expect(inspector.getByRole("switch", { name: "Auto-review" })).toBeVisible();
 	await expect(inspector.getByRole("button", { name: "Review now" })).toBeVisible();
@@ -21,12 +21,12 @@ test("the Reviews tab renders the reviewer and the PR's comments for a session t
 	await expect(inspector.getByRole("button", { name: "Open terminal" })).toHaveCount(0);
 });
 
-test("the Reviews tab says where reviews start for a worker with no PR yet", async ({ page }) => {
+test("the Reviews tab says where reviews start for a worker with no MR yet", async ({ page }) => {
 	await page.goto("/#/projects/ao-demo/sessions/demo-working");
 
 	const inspector = await openInspector(page);
 	await openInspectorPanel(page, "reviews");
-	await expect(inspector.getByText("Reviews start once the worker opens a pull request.")).toBeVisible();
+	await expect(inspector.getByText("Reviews start once the worker opens a merge request.")).toBeVisible();
 	await expect(inspector.getByRole("button", { name: "Review now" })).toBeDisabled();
 });
 

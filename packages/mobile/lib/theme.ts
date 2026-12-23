@@ -370,7 +370,7 @@ export function statusVisual(t: Theme, status?: string | null): StatusVisual {
 		case "ci_failed":
 			return { color: t.red, label: "CI failed" };
 		case "pr_open":
-			return { color: t.textSecondary, label: "PR open" };
+			return { color: t.textSecondary, label: "MR open" };
 		case "review_pending":
 			return { color: t.textSecondary, label: "In review" };
 		case "approved":
@@ -394,7 +394,7 @@ export function statusVisual(t: Theme, status?: string | null): StatusVisual {
 		case "exited":
 			return { color: t.blue, label: "Exited" };
 		case "draft":
-			return { color: t.textSecondary, label: "Draft PR" };
+			return { color: t.textSecondary, label: "Draft MR" };
 		case "unknown":
 			return { color: t.textTertiary, label: "Unknown" };
 		case "cleanup":

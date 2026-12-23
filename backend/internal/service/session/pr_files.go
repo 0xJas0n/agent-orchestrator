@@ -113,7 +113,7 @@ func (s *Service) GetPRFile(ctx context.Context, id domain.SessionID, number int
 	}
 	status, ok := statuses[rel]
 	if !ok {
-		return WorkspaceFileDetail{}, apierr.NotFound("PR_FILE_NOT_FOUND", "File is not part of the selected pull request")
+		return WorkspaceFileDetail{}, apierr.NotFound("PR_FILE_NOT_FOUND", "File is not part of the selected merge request")
 	}
 	counts, err := workspaceDiffNumstatPaths(ctx, root, revArgs, paths)
 	if err != nil {
@@ -130,7 +130,7 @@ func (s *Service) GetPRFile(ctx context.Context, id domain.SessionID, number int
 		} else {
 			content, contentErr := gitWorkspaceOutput(ctx, root, "show", pr.HeadSHA+":"+rel)
 			if contentErr != nil {
-				return WorkspaceFileDetail{}, apierr.NotFound("PR_FILE_NOT_FOUND", "File is unavailable at the selected pull request head")
+				return WorkspaceFileDetail{}, apierr.NotFound("PR_FILE_NOT_FOUND", "File is unavailable at the selected merge request head")
 			}
 			if !detail.Binary && utf8.ValidString(content) && strings.IndexByte(content, 0) < 0 {
 				detail.Content = content
@@ -172,7 +172,7 @@ func (s *Service) GetPRFileRevision(ctx context.Context, id domain.SessionID, nu
 		return WorkspaceFileRevision{}, unavailablePRSource()
 	}
 	if _, ok := statuses[rel]; !ok {
-		return WorkspaceFileRevision{}, apierr.NotFound("PR_FILE_NOT_FOUND", "File is not part of the selected pull request")
+		return WorkspaceFileRevision{}, apierr.NotFound("PR_FILE_NOT_FOUND", "File is not part of the selected merge request")
 	}
 	path, revision := rel, pr.HeadSHA
 	if side == WorkspaceBlobBefore {
@@ -285,7 +285,7 @@ func revisionCommitList(ctx context.Context, root string, revArgs []string, maxC
 func prCommitFile(ctx context.Context, root string, pr domain.PullRequest, rawSHA, rel string) (CommitSummary, WorkspaceFileSummary, error) {
 	sha := strings.TrimSpace(rawSHA)
 	if !prContainsCommit(ctx, root, pr, sha) {
-		return CommitSummary{}, WorkspaceFileSummary{}, apierr.NotFound("PR_COMMIT_NOT_FOUND", "Commit is not part of the selected pull request")
+		return CommitSummary{}, WorkspaceFileSummary{}, apierr.NotFound("PR_COMMIT_NOT_FOUND", "Commit is not part of the selected merge request")
 	}
 	// <sha>^! is that commit alone, read exactly as the Commits menu reads it.
 	commits, _, err := prCommits(ctx, root, sha+"^!", 1)
@@ -332,7 +332,7 @@ func (s *Service) prFileSource(ctx context.Context, id domain.SessionID, number 
 	}
 	prs, err := s.store.ListPRsBySession(ctx, id)
 	if err != nil {
-		return domain.SessionRecord{}, domain.PullRequest{}, errors.Errorf("list PRs for files: %w", err)
+		return domain.SessionRecord{}, domain.PullRequest{}, errors.Errorf("list MRs for files: %w", err)
 	}
 	for _, pr := range prs {
 		if pr.Number != number || (sourceURL != "" && !strings.EqualFold(strings.TrimSpace(pr.URL), strings.TrimSpace(sourceURL))) {
@@ -351,7 +351,7 @@ func (s *Service) prFileSource(ctx context.Context, id domain.SessionID, number 
 		}
 		return rec, pr, nil
 	}
-	return domain.SessionRecord{}, domain.PullRequest{}, apierr.NotFound("PR_NOT_FOUND", "Pull request is not associated with this session")
+	return domain.SessionRecord{}, domain.PullRequest{}, apierr.NotFound("PR_NOT_FOUND", "Merge request is not associated with this session")
 }
 
 // prWorkspaceRoot chooses the registered repository and remote matching the
@@ -395,7 +395,7 @@ func (s *Service) prWorkspaceRoot(ctx context.Context, rec domain.SessionRecord,
 	if renamedRoot != "" {
 		return renamedRoot, renamedRemote, nil
 	}
-	return "", "", apierr.NotFound("PR_SOURCE_REPOSITORY_NOT_FOUND", "No registered workspace repository matches the selected pull request")
+	return "", "", apierr.NotFound("PR_SOURCE_REPOSITORY_NOT_FOUND", "No registered workspace repository matches the selected merge request")
 }
 
 // repositoryRenames maps "host/old-name" to the provider's current name for
@@ -481,7 +481,7 @@ func ensurePRRevisionObjects(ctx context.Context, root, remote string, pr domain
 }
 
 func unavailablePRSource() error {
-	return apierr.NotFound("PR_SOURCE_UNAVAILABLE", "The selected pull request revisions are unavailable locally")
+	return apierr.NotFound("PR_SOURCE_UNAVAILABLE", "The selected merge request revisions are unavailable locally")
 }
 
 func gitRevisionFileSize(ctx context.Context, root, rev, rel string, status WorkspaceFileStatus) int64 {

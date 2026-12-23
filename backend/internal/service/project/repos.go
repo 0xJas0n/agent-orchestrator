@@ -433,7 +433,7 @@ func (m *Service) checkAddedRepoFits(ctx context.Context, row domain.ProjectReco
 				return apierr.Conflict("PROJECT_REPO_ALREADY_ADDED", "This repo is already in the project", map[string]any{"name": other.Name})
 			}
 			if repo.RepoOriginURL != "" && sameOrigin(other.RepoOriginURL, repo.RepoOriginURL) {
-				return apierr.Conflict("PROJECT_REPO_ORIGIN_TAKEN", "Another repo in this project has the same origin; pull requests could not tell them apart", map[string]any{"name": other.Name})
+				return apierr.Conflict("PROJECT_REPO_ORIGIN_TAKEN", "Another repo in this project has the same origin; merge requests could not tell them apart", map[string]any{"name": other.Name})
 			}
 		}
 		if row.Path != "" && samePath(row.Path, repo.SourcePath) && row.RootManaged {

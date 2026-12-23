@@ -38,7 +38,7 @@ const (
 
 // ErrFetchFailed marks a provider failure other than the PR not existing. The
 // controller renders it as 502, which apierr has no kind for.
-var ErrFetchFailed = errors.New("prpreview: pull request read failed")
+var ErrFetchFailed = errors.New("prpreview: merge request read failed")
 
 // Reader reads pull requests from their provider.
 type Reader interface {
@@ -131,7 +131,7 @@ func (s *Service) Preview(ctx context.Context, rawURL string) (Preview, error) {
 func (e cacheEntry) result() (Preview, error) {
 	switch e.failure {
 	case failureNotFound:
-		return Preview{}, apierr.NotFound("PR_NOT_FOUND", "The pull request was not found or is not visible to this account")
+		return Preview{}, apierr.NotFound("PR_NOT_FOUND", "The merge request was not found or is not visible to this account")
 	case failureFetch:
 		return Preview{}, ErrFetchFailed
 	default:
@@ -210,7 +210,7 @@ func stateOf(pr ports.SCMPRObservation) string {
 // ParseURL reads the repository and number from a github.com pull request
 // URL, ignoring anything after the number (/files, #discussion…).
 func ParseURL(rawURL string) (ports.SCMRepo, int, error) {
-	invalid := apierr.Invalid("PR_URL_INVALID", "url must be a github.com pull request URL", nil)
+	invalid := apierr.Invalid("PR_URL_INVALID", "url must be a github.com merge request URL", nil)
 	u, err := url.Parse(strings.TrimSpace(rawURL))
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
 		return ports.SCMRepo{}, 0, invalid

@@ -84,7 +84,7 @@ describe("reviewer control integration", () => {
 		expect(actions).not.toContain('reviewerSwitchWarning(running === "true")');
 	});
 
-	it("does not fall back to a different pull request", () => {
+	it("does not fall back to a different merge request", () => {
 		expect(actions).toContain("setPR(matchedPR)");
 		expect(actions).not.toContain("?? prs[0]");
 	});
@@ -152,7 +152,7 @@ describe("reviewer control integration", () => {
 
 	it("lays the review screen out as flat board rows, not cards", () => {
 		expect(detail).not.toContain("<Card");
-		expect(detail).toContain('<ListSectionHeader label="Pull request" />');
+		expect(detail).toContain('<ListSectionHeader label="Merge request" />');
 		expect(detail).toContain("borderBottomWidth: rowDividerWidth");
 	});
 
@@ -161,7 +161,7 @@ describe("reviewer control integration", () => {
 		expect(detail).toContain("await trackPRMerge(mergeKey, async () => { queued = (await live.merge(sessionId, pr, { method })).queued; return { queued }; })");
 		expect(backend).toContain("merge: (_sessionId, pr, options) => mergeSessionPR(config, pr, options),");
 		expect(backend).toContain("await client.mergePullRequest(orgId, sessionId, pr.number, pr.url, pr.headSha);");
-		expect(detail).toContain('This will ${method === "squash" ? "squash-merge" : method === "rebase" ? "rebase and merge" : "merge"} PR #${pr.number} in the remote repository.');
+		expect(detail).toContain('This will ${method === "squash" ? "squash-merge" : method === "rebase" ? "rebase and merge" : "merge"} MR #${pr.number} in the remote repository.');
 	});
 
 	// A raw message can be an engine string or a bare HTTP status; the shared

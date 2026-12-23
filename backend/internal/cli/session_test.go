@@ -79,7 +79,7 @@ func sessionCommandServer(t *testing.T) (*httptest.Server, *sessionRequestLog) {
 			}
 			if !req.AllowTakeover {
 				w.WriteHeader(http.StatusConflict)
-				_, _ = io.WriteString(w, `{"error":"conflict","code":"PR_CLAIMED_BY_ACTIVE_SESSION","message":"PR is already claimed by active session demo-2 (omit --no-takeover to steal)"}`)
+				_, _ = io.WriteString(w, `{"error":"conflict","code":"PR_CLAIMED_BY_ACTIVE_SESSION","message":"MR is already claimed by active session demo-2 (omit --no-takeover to steal)"}`)
 				return
 			}
 			_, _ = io.WriteString(w, `{"ok":true,"sessionId":"demo-1","prs":[{"url":`+jsonQuote(req.PR)+`,"number":142,"state":"open","ci":"passing","review":"review_required","mergeability":"mergeable","reviewComments":false,"updatedAt":"2026-06-04T12:00:00Z"}],"branchChanged":true,"takenOverFrom":["demo-0"]}`)
@@ -352,7 +352,7 @@ func TestSessionList_EnrichesPRColumnsAndKeepsFallbackFacts(t *testing.T) {
 	gotRequests := map[string]int{"demo-1": detailRequests["demo-1"], "demo-2": detailRequests["demo-2"]}
 	detailsMu.Unlock()
 	if !reflect.DeepEqual(gotRequests, map[string]int{"demo-1": 1, "demo-2": 1}) {
-		t.Fatalf("PR summary requests = %#v, want one per session", gotRequests)
+		t.Fatalf("MR summary requests = %#v, want one per session", gotRequests)
 	}
 
 	out, errOut, err = executeCLI(t, Deps{
@@ -1224,7 +1224,7 @@ func TestSessionClaimPR_UsesCurrentSessionFromEnv(t *testing.T) {
 	if err != nil {
 		t.Fatalf("claim-pr with AO_SESSION_ID failed: %v stderr=%s", err, errOut)
 	}
-	if !strings.Contains(out, "claimed PR #142") {
+	if !strings.Contains(out, "claimed MR #142") {
 		t.Fatalf("unexpected output: %s", out)
 	}
 	// A plain claim is not a review, so it says nothing about reviewing.
@@ -1321,7 +1321,7 @@ func TestSessionClaimPR_Draft(t *testing.T) {
 	if err != nil {
 		t.Fatalf("claim-pr draft failed: %v stderr=%s", err, errOut)
 	}
-	if !strings.Contains(out, "claimed PR #4168") {
+	if !strings.Contains(out, "claimed MR #4168") {
 		t.Fatalf("unexpected output: %s", out)
 	}
 
@@ -1334,7 +1334,7 @@ func TestSessionClaimPR_Draft(t *testing.T) {
 		t.Fatalf("bad json err=%v out=%s", err, out)
 	}
 	if len(got.PRs) != 1 || got.PRs[0].State != "draft" {
-		t.Fatalf("claim response = %#v, want a single draft PR", got.PRs)
+		t.Fatalf("claim response = %#v, want a single draft MR", got.PRs)
 	}
 }
 
@@ -1363,7 +1363,7 @@ func TestSessionClaimPR_GitLabMR(t *testing.T) {
 		t.Fatalf("claim-pr gitlab failed: %v", err)
 	}
 	if capturedReq.PR != "https://gitlab.com/castai/ctxd/-/merge_requests/9" {
-		t.Fatalf("claim request PR = %q, want gitlab MR URL", capturedReq.PR)
+		t.Fatalf("claim request MR = %q, want gitlab MR URL", capturedReq.PR)
 	}
 }
 
@@ -1392,7 +1392,7 @@ func TestSessionClaimPR_GitLabNumericRef(t *testing.T) {
 		t.Fatalf("claim-pr gitlab numeric failed: %v", err)
 	}
 	if capturedReq.PR != "https://gitlab.com/castai/ctxd/-/merge_requests/9" {
-		t.Fatalf("claim request PR = %q, want expanded gitlab MR URL", capturedReq.PR)
+		t.Fatalf("claim request MR = %q, want expanded gitlab MR URL", capturedReq.PR)
 	}
 }
 
@@ -1431,7 +1431,7 @@ func TestSessionClaimPR_GHFallbackWhenProjectRepoMissing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("claim-pr fallback failed: %v", err)
 	}
-	if ghDir != "/repo/demo" || !strings.Contains(out, "claimed PR #142") {
+	if ghDir != "/repo/demo" || !strings.Contains(out, "claimed MR #142") {
 		t.Fatalf("ghDir=%q out=%s", ghDir, out)
 	}
 }
@@ -1549,7 +1549,7 @@ func reviewClaimServer(t *testing.T, refuseClaim bool) (*httptest.Server, func()
 		case r.Method == http.MethodPost && r.URL.Path == "/api/v1/sessions/demo-1/pr/claim":
 			if refuseClaim {
 				w.WriteHeader(http.StatusConflict)
-				_, _ = io.WriteString(w, `{"error":"conflict","code":"PR_CLAIMED_BY_ACTIVE_SESSION","message":"PR is already claimed by active session demo-2 (omit --no-takeover to steal)"}`)
+				_, _ = io.WriteString(w, `{"error":"conflict","code":"PR_CLAIMED_BY_ACTIVE_SESSION","message":"MR is already claimed by active session demo-2 (omit --no-takeover to steal)"}`)
 				return
 			}
 			_, _ = io.WriteString(w, `{"ok":true,"sessionId":"demo-1","prs":[{"url":"https://github.com/aoagents/agent-orchestrator/pull/142","number":142,"state":"open","ci":"failing","review":"review_required","mergeability":"mergeable","reviewComments":false,"updatedAt":"2026-06-04T12:00:00Z"}],"branchChanged":false,"takenOverFrom":[]}`)
@@ -1588,7 +1588,7 @@ func TestSessionClaimPRReview_TurnsEverySwitchOffBeforeTheClaim(t *testing.T) {
 	if got := requests(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("requests=%#v want %#v", got, want)
 	}
-	if !strings.Contains(out, "claimed PR #142") || !strings.Contains(out, "reviewing: automatic fixing of CI failures, merge conflicts and review comments and native auto-review are off") {
+	if !strings.Contains(out, "claimed MR #142") || !strings.Contains(out, "reviewing: automatic fixing of CI failures, merge conflicts and review comments and native auto-review are off") {
 		t.Fatalf("unexpected output: %s", out)
 	}
 }

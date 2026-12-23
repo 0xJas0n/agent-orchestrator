@@ -12,16 +12,16 @@ const ready = {
 	ciStatus: "passing", reviewDecision: "approved", mergeability: { mergeable: true, state: "mergeable" },
 } as never;
 
-describe("the composer's pull request chip", () => {
+describe("the composer's merge request chip", () => {
 	it("says what to do next when no merge is running", () => {
 		expect(prChipHeadline(ready).text).toBe("Ready to merge");
-		expect(prChipAccessibilityLabel(ready)).toBe("Pull request 42, Ready to merge");
+		expect(prChipAccessibilityLabel(ready)).toBe("Merge request 42, Ready to merge");
 	});
 
 	// Started from the PR page and left: the chat's chip no longer offers a
 	// merge that is already running.
 	it("says Merging… in the merged colour while a merge runs", () => {
 		expect(prChipHeadline(ready, undefined, true)).toEqual({ text: "Merging…", tone: "merged" });
-		expect(prChipAccessibilityLabel(ready, undefined, undefined, true)).toBe("Pull request 42, Merging…");
+		expect(prChipAccessibilityLabel(ready, undefined, undefined, true)).toBe("Merge request 42, Merging…");
 	});
 });

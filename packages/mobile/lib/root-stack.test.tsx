@@ -179,7 +179,7 @@ describe("root stack", () => {
 			expect(renderer.root.findByProps({ name: "project/[id]" }).props.options.title).toBe("Project");
 			// Settings, Notifications and Pull Requests are pages pushed over the
 			// board on both platforms, each headed by its own stack's bar.
-			for (const [name, title] of [["settings", "Settings"], ["notifications", "Notifications"], ["prs", "Pull Requests"]]) {
+			for (const [name, title] of [["settings", "Settings"], ["notifications", "Notifications"], ["prs", "Merge Requests"]]) {
 				const options = renderer.root.findByProps({ name }).props.options;
 				expect(options).toMatchObject({ title, headerShown: false });
 				for (const key of ["presentation", "animation", "gestureEnabled", "sheetAllowedDetents", "sheetGrabberVisible"]) expect(options).not.toHaveProperty(key);

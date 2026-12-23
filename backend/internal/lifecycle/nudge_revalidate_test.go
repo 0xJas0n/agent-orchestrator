@@ -19,7 +19,7 @@ func TestPRNudgeClientIDRoundTripsItsKey(t *testing.T) {
 	} {
 		id := domain.PRNudgeClientID(key, uniqueNudgeDiscriminator())
 		if !strings.HasPrefix(id, domain.PRNudgeClientIDPrefix) {
-			t.Fatalf("id %q lacks the PR nudge prefix", id)
+			t.Fatalf("id %q lacks the MR nudge prefix", id)
 		}
 		got, ok := domain.PRNudgeKeyFromClientID(id)
 		if !ok || got != key {
@@ -122,10 +122,10 @@ func TestQueuedNudgeStaleRevalidatesAgainstStoredPRFacts(t *testing.T) {
 		// The send-time cache has no observation time, so it must not override a
 		// stored row that says the thread is (again) unresolved.
 		{name: "cached resolution does not override a stored unresolved thread", key: commentKey, pr: open(nil), comments: unresolved, threadSeen: true},
-		{name: "comment gone", key: commentKey, pr: open(nil), wantStale: true, wantReason: "no longer on the PR"},
-		{name: "merged PR", key: ciKey, pr: open(func(pr *domain.PullRequest) { pr.Merged = true }), wantStale: true, wantReason: "merged"},
-		{name: "closed PR", key: commentKey, pr: open(func(pr *domain.PullRequest) { pr.Closed = true }), comments: unresolved, wantStale: true, wantReason: "closed"},
-		{name: "PR moved to another session", key: ciKey, pr: open(func(pr *domain.PullRequest) { pr.SessionID = "w-2" }), wantStale: true, wantReason: "another session"},
+		{name: "comment gone", key: commentKey, pr: open(nil), wantStale: true, wantReason: "no longer on the MR"},
+		{name: "merged MR", key: ciKey, pr: open(func(pr *domain.PullRequest) { pr.Merged = true }), wantStale: true, wantReason: "merged"},
+		{name: "closed MR", key: commentKey, pr: open(func(pr *domain.PullRequest) { pr.Closed = true }), comments: unresolved, wantStale: true, wantReason: "closed"},
+		{name: "MR moved to another session", key: ciKey, pr: open(func(pr *domain.PullRequest) { pr.SessionID = "w-2" }), wantStale: true, wantReason: "another session"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m, st, _ := newManager()

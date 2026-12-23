@@ -62,7 +62,7 @@ func (workspace *workspaceReview) batch(ctx context.Context, worker domain.Sessi
 	for _, state := range due {
 		pr, ok := owners[state.PRURL]
 		if !ok {
-			return nil, "", errors.Errorf("%w: due pull request %s not tracked in this workspace", ErrInvalid, state.PRURL)
+			return nil, "", errors.Errorf("%w: due merge request %s not tracked in this workspace", ErrInvalid, state.PRURL)
 		}
 		if len(selected) > 0 && !samePRRepository(pr, first) {
 			continue
@@ -145,7 +145,7 @@ func (workspace *workspaceReview) previousCheckout(ctx context.Context, worker d
 func savedReviewPR(url string) (domain.PullRequest, error) {
 	ref, err := domain.ParseChangeRequestURL(url)
 	if err != nil {
-		return domain.PullRequest{}, errors.Errorf("%w: saved reviewer pull request is invalid; start a review for the intended pull request", ErrInvalid)
+		return domain.PullRequest{}, errors.Errorf("%w: saved reviewer merge request is invalid; start a review for the intended merge request", ErrInvalid)
 	}
 	return domain.PullRequest{URL: ref.URL, Provider: ref.Provider, Host: ref.Host, Repo: ref.Repository, Number: ref.Number}, nil
 }
@@ -186,7 +186,7 @@ func previousWorkspaceLaunch(runs []domain.ReviewRun, review domain.Review) (dom
 			return domain.ReviewRun{}, err
 		}
 		if latest.PRURL != "" && !samePRRepository(owner, pr) {
-			return domain.ReviewRun{}, errors.Errorf("%w: workspace reviewer history spans repositories; start a review for the intended pull request", ErrInvalid)
+			return domain.ReviewRun{}, errors.Errorf("%w: workspace reviewer history spans repositories; start a review for the intended merge request", ErrInvalid)
 		}
 		if latest.PRURL == "" || run.CreatedAt.After(latest.CreatedAt) {
 			latest, owner = run, pr

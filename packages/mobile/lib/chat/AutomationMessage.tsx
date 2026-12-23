@@ -496,7 +496,7 @@ export function PullRequestFeedbackLine({ messages, queued }: { messages: readon
 				accessibilityState={{ expanded: open }}
 				accessibilityLabel={label}
 				// The row reads as one control, so the PR link inside it is an action.
-				accessibilityActions={openPR ? [{ name: "openPullRequest", label: "Open pull request" }] : undefined}
+				accessibilityActions={openPR ? [{ name: "openPullRequest", label: "Open merge request" }] : undefined}
 				onAccessibilityAction={(event) => { if (event.nativeEvent.actionName === "openPullRequest") openPR?.(); }}
 				onPress={() => { haptics.tap(); setOpen((value) => !value); }}
 				style={({ pressed }) => [styles.feedbackLine, pressed && styles.pressed]}

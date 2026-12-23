@@ -122,7 +122,7 @@ func watchedAlias(i int) string { return fmt.Sprintf("pr%d", i) }
 // watchedQuery asks for fields of each PR. missing holds the aliases GitHub said do not exist.
 func (p *Provider) watchedQuery(ctx context.Context, refs []domain.PRWatchRef, fields string) (data map[string]any, missing map[string]bool, err error) {
 	if len(refs) > ports.MaxWatchedPRBatch {
-		return nil, nil, errors.Errorf("github scm: %d watched PRs in one request, the most is %d", len(refs), ports.MaxWatchedPRBatch)
+		return nil, nil, errors.Errorf("github scm: %d watched MRs in one request, the most is %d", len(refs), ports.MaxWatchedPRBatch)
 	}
 	var b strings.Builder
 	b.WriteString("query{ rateLimit{ cost limit remaining resetAt }\n")

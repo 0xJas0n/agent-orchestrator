@@ -39,7 +39,7 @@ describe("route params", () => {
 		expect(selectionFromParams({})).toEqual(DEFAULT_SELECTION);
 	});
 
-	it("round-trip a branch, a pull request, a scope and a commit", () => {
+	it("round-trip a branch, a merge request, a scope and a commit", () => {
 		const picks: FilesSelection[] = [
 			{ branch: { kind: "checked_out" }, changes: { kind: "staged" } },
 			{ branch: { kind: "checked_out" }, changes: { kind: "commits", sha: "abc123" } },
@@ -119,7 +119,7 @@ describe("selectionGroups", () => {
 });
 
 describe("branches", () => {
-	it("reads a local branch, a remote-only branch and a pull request each as the daemon names it", () => {
+	it("reads a local branch, a remote-only branch and a merge request each as the daemon names it", () => {
 		expect(branchOfRow(row({ checkedOut: true, name: "feat" }))).toEqual({ kind: "checked_out" });
 		expect(branchOfRow(row({ name: "main" }))).toEqual({ kind: "branch", name: "main" });
 		const remote = branchOfRow(row({ kind: "remote", name: "origin/release" }));
@@ -128,7 +128,7 @@ describe("branches", () => {
 		expect(branchLabel(remote)).toBe("origin/release");
 		const pr = branchOfRow(row({ kind: "pull_request", name: "fix", prNumber: 7, prUrl: "https://x/pull/7" }));
 		expect(viewOf(pr)).toEqual({ prNumber: 7, sourceUrl: "https://x/pull/7" });
-		expect(branchLabel(pr)).toBe("PR #7");
+		expect(branchLabel(pr)).toBe("MR #7");
 		expect(viewOf({ kind: "checked_out" })).toBeUndefined();
 		expect(branchLabel({ kind: "checked_out" }, "feat")).toBe("feat");
 	});
@@ -154,7 +154,7 @@ describe("comments", () => {
 		expect(annotationContext(DEFAULT_SELECTION)).toEqual({ source: "Workspace", scope: "combined" });
 		expect(annotationContext({ branch: { kind: "checked_out" }, changes: { kind: "staged" } })).toEqual({ source: "Workspace", scope: "staged" });
 		expect(annotationContext({ branch: { kind: "branch", name: "refs/remotes/origin/main" }, changes: { kind: "commits", sha: "abcdef1234" } })).toEqual({ source: "Branch origin/main", scope: "commit abcdef1" });
-		expect(annotationContext({ branch: { kind: "pull_request", number: 7, url: "https://x/pull/7", branch: "fix" }, changes: { kind: "commits" } })).toEqual({ source: "PR #7 (https://x/pull/7)", scope: "committed" });
+		expect(annotationContext({ branch: { kind: "pull_request", number: 7, url: "https://x/pull/7", branch: "fix" }, changes: { kind: "commits" } })).toEqual({ source: "MR #7 (https://x/pull/7)", scope: "committed" });
 	});
 
 	it("reach the agent with that source and scope", () => {

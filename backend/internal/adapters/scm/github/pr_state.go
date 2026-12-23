@@ -22,7 +22,7 @@ func (p *Provider) ChangePullRequestState(ctx context.Context, request ports.SCM
 		return errors.Errorf("github scm: state provider is not configured")
 	}
 	if request.PR.Number <= 0 || strings.TrimSpace(request.PR.Repo.Owner) == "" || strings.TrimSpace(request.PR.Repo.Name) == "" {
-		return errors.Errorf("github scm: invalid pull request reference")
+		return errors.Errorf("github scm: invalid merge request reference")
 	}
 	switch request.Action {
 	case ports.SCMPRClose:
@@ -32,7 +32,7 @@ func (p *Provider) ChangePullRequestState(ctx context.Context, request ports.SCM
 	case ports.SCMPRReady, ports.SCMPRDraft:
 		return p.setPullRequestDraft(ctx, request)
 	default:
-		return errors.Errorf("%w: pull request state action %q", ports.ErrSCMUnsupported, request.Action)
+		return errors.Errorf("%w: merge request state action %q", ports.ErrSCMUnsupported, request.Action)
 	}
 }
 
@@ -49,10 +49,10 @@ func (p *Provider) setPullRequestRESTState(ctx context.Context, ref ports.SCMPRR
 		State string `json:"state"`
 	}
 	if err := json.Unmarshal(resp.Body, &result); err != nil {
-		return errors.Errorf("github scm: decode pull request state response: %w", err)
+		return errors.Errorf("github scm: decode merge request state response: %w", err)
 	}
 	if !strings.EqualFold(result.State, state) {
-		return errors.Errorf("%w: pull request state is %q, want %q", ports.ErrSCMRejected, result.State, state)
+		return errors.Errorf("%w: merge request state is %q, want %q", ports.ErrSCMRejected, result.State, state)
 	}
 	return nil
 }
@@ -79,10 +79,10 @@ func (p *Provider) setPullRequestDraft(ctx context.Context, request ports.SCMPRS
 	mutation, _ := data[field].(map[string]any)
 	pr, _ := mutation["pullRequest"].(map[string]any)
 	if pr == nil {
-		return errors.Errorf("github scm: %s returned no pull request", field)
+		return errors.Errorf("github scm: %s returned no merge request", field)
 	}
 	if returned := str(pr["id"]); returned != nodeID {
-		return errors.Errorf("github scm: %s returned unexpected pull request %q", field, returned)
+		return errors.Errorf("github scm: %s returned unexpected merge request %q", field, returned)
 	}
 	isDraft, ok := pr["isDraft"].(bool)
 	if !ok || isDraft != wantDraft {
@@ -103,7 +103,7 @@ func (p *Provider) pullRequestNodeID(ctx context.Context, ref ports.SCMPRRef) (s
 	pr, _ := repo["pullRequest"].(map[string]any)
 	id := strings.TrimSpace(str(pr["id"]))
 	if id == "" {
-		return "", errors.Errorf("%w: pull request %s#%d", ErrNotFound, repoFullName(ref.Repo), ref.Number)
+		return "", errors.Errorf("%w: merge request %s#%d", ErrNotFound, repoFullName(ref.Repo), ref.Number)
 	}
 	return id, nil
 }

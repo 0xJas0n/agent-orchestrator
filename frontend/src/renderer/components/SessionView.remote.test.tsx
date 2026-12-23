@@ -786,7 +786,7 @@ it("shows a normal inspector and reads its changed files from the remote host on
 	expect(inspector.style.getPropertyValue("--ao-inspector-w")).toBe(`${initialWidth + 100}px`);
 	await screen.findByRole("combobox", { name: "Message the agent" });
 	expect(screen.getByText("Box A")).toBeInTheDocument();
-	expect(screen.getByRole("link", { name: "Open PR #42" })).toHaveAttribute("href", "https://github.com/acme/app/pull/42");
+	expect(screen.getByRole("link", { name: "Open MR #42" })).toHaveAttribute("href", "https://github.com/acme/app/pull/42");
 	await userEvent.click(await screen.findByTestId("inspector-add-tab"));
 	await userEvent.click(await screen.findByTestId("inspector-launcher-item-files"));
 	expect(await screen.findByRole("region", { name: "Session files" })).toBeInTheDocument();
@@ -1306,7 +1306,7 @@ it("adds the remote reviewer Chat tab without switching to it when a review is t
 	HTMLElement.prototype.scrollTo = vi.fn();
 	remoteConnect.mockResolvedValue({ hostId: "box-b", label: "Box B", url: "http://box-b:3001", base: "http://127.0.0.1:4001" });
 	const prUrl = "https://github.com/acme/todo/pull/7";
-	let reviews = { reviewerHandleId: "", reviews: [{ prNumber: 7, prUrl, status: "needs_review", targetSha: "head", title: "PR 7" }], runs: [] } as Record<string, unknown>;
+	let reviews = { reviewerHandleId: "", reviews: [{ prNumber: 7, prUrl, status: "needs_review", targetSha: "head", title: "MR 7" }], runs: [] } as Record<string, unknown>;
 	const mutations: string[] = [];
 	vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
 		const request = input instanceof Request ? input : new Request(input);
@@ -1318,7 +1318,7 @@ it("adds the remote reviewer Chat tab without switching to it when a review is t
 			mutations.push(request.url);
 			reviews = {
 				reviewerHandleId: "", reviewerSurface: { mode: "chat", reviewId: "review-1", harness: "opencode" }, runs: [],
-				reviews: [{ prNumber: 7, prUrl, status: "running", targetSha: "head", title: "PR 7", latestRun: { id: "run-1", reviewId: "review-1", sessionId: "session-1", prUrl, targetSha: "head", harness: "opencode", status: "running", createdAt: "2026-09-28T00:00:00Z", triggerSource: "manual", autoInjectReview: true, githubReviewId: "", body: "", verdict: "" } }],
+				reviews: [{ prNumber: 7, prUrl, status: "running", targetSha: "head", title: "MR 7", latestRun: { id: "run-1", reviewId: "review-1", sessionId: "session-1", prUrl, targetSha: "head", harness: "opencode", status: "running", createdAt: "2026-09-28T00:00:00Z", triggerSource: "manual", autoInjectReview: true, githubReviewId: "", body: "", verdict: "" } }],
 			};
 			return Response.json(reviews, { status: 201 });
 		}

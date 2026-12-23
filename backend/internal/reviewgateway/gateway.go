@@ -190,7 +190,7 @@ func pathWithin(root, path string) bool {
 func parsePRURL(raw string) (string, string, error) {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.Host != "github.com" || u.RawQuery != "" || u.Fragment != "" {
-		return "", "", errors.New("review gateway: PR URL must be an https github.com pull URL")
+		return "", "", errors.New("review gateway: MR URL must be an https github.com pull URL")
 	}
 	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
 	if len(parts) != 4 || parts[2] != "pull" || !validGitHubSegment(parts[0]) || !validGitHubSegment(parts[1]) {
@@ -198,7 +198,7 @@ func parsePRURL(raw string) (string, string, error) {
 	}
 	n, err := strconv.Atoi(parts[3])
 	if err != nil || n < 1 {
-		return "", "", errors.New("review gateway: invalid pull request number")
+		return "", "", errors.New("review gateway: invalid merge request number")
 	}
 	return parts[0] + "/" + parts[1], strconv.Itoa(n), nil
 }

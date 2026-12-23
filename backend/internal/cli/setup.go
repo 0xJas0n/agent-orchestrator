@@ -1180,7 +1180,7 @@ func (c *commandContext) setupGitHubStep(ctx context.Context, opts setupOptions)
 		return step
 	}
 	step.Status = notOK
-	why := "agents use it to open pull requests"
+	why := "agents use it to open merge requests"
 	if !blocking {
 		why += "; this repository has no GitHub remote, so setup does not need it"
 	}

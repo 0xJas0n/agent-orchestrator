@@ -343,21 +343,21 @@ func linkAttachments(body string, urls []string) string {
 func (s *ActionService) AttachmentAccess(ctx context.Context, prID, prURL string) (AttachmentAccessResult, error) {
 	prNumber, err := parsePRNumber(prID)
 	if err != nil || strings.TrimSpace(prURL) == "" {
-		return AttachmentAccessResult{}, errors.Errorf("%w: invalid pull request identity", ErrInvalidPR)
+		return AttachmentAccessResult{}, errors.Errorf("%w: invalid merge request identity", ErrInvalidPR)
 	}
 	if s.store == nil {
 		return AttachmentAccessResult{}, errors.New("pr: attachment action is not configured")
 	}
 	tracked, ok, err := s.store.GetPR(ctx, prURL)
 	if err != nil {
-		return AttachmentAccessResult{}, errors.Errorf("load pull request: %w", err)
+		return AttachmentAccessResult{}, errors.Errorf("load merge request: %w", err)
 	}
 	if !ok || tracked.Number != prNumber {
 		return AttachmentAccessResult{}, ErrPRNotFound
 	}
 	repo, ok := scmRepoForPR(tracked)
 	if !ok {
-		return AttachmentAccessResult{}, errors.Errorf("%w: pull request repository is unknown", ErrPRPreconditions)
+		return AttachmentAccessResult{}, errors.Errorf("%w: merge request repository is unknown", ErrPRPreconditions)
 	}
 	if s.attachments == nil {
 		return AttachmentAccessResult{Reason: attachmentsUnsupported}, nil

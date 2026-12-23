@@ -766,7 +766,7 @@ export function buildCommands(ctx: CommandPaletteContext, t: TFunction = appI18n
 					group: "prs",
 					title: `#${pr.number}`,
 					subtitle,
-					keywords: [...prKeywords, "pr", "pull request"],
+					keywords: [...prKeywords, "pr", "mr", "merge request", "pull request"],
 					// The bare number means little until someone searches for it.
 					searchOnly: true,
 					action: { kind: "navigate", target: jumpTarget(workspace, session) },
@@ -776,7 +776,7 @@ export function buildCommands(ctx: CommandPaletteContext, t: TFunction = appI18n
 					group: "prs",
 					title: t("command.openPr", { number: pr.number }),
 					subtitle,
-					keywords: [...prKeywords, "open", "open pr", "github", "browser"],
+					keywords: [...prKeywords, "open", "open pr", "open mr", "github", "browser"],
 					searchOnly: true,
 					action: { kind: "open-pr", url: pr.url },
 				});
@@ -785,7 +785,7 @@ export function buildCommands(ctx: CommandPaletteContext, t: TFunction = appI18n
 					group: "prs",
 					title: t("command.copyPrUrl", { number: pr.number }),
 					subtitle,
-					keywords: [...prKeywords, "copy", "copy pr", "url", "link", "share"],
+					keywords: [...prKeywords, "copy", "copy pr", "copy mr", "url", "link", "share"],
 					searchOnly: true,
 					action: { kind: "copy-pr-url", url: pr.url },
 				});

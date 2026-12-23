@@ -146,7 +146,7 @@ describe("tab menus", () => {
 		const labels = dropdownRows.filter((row) => !row.startsWith("separator")).map((row) => row.split("|")[1]);
 		expect(labels[0]).toBe("agent claude-code");
 		expect(labels[1]).toBe("Switch to chat UI");
-		expect(labels).toContain("Open PR #7");
+		expect(labels).toContain("Open MR #7");
 		expect(labels.at(-1)).toMatch(/^Archive session/);
 	});
 

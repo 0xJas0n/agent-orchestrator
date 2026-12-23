@@ -327,7 +327,7 @@ func followUpSummary(f domain.OrchestratorFollowUp) string {
 	}
 	switch {
 	case f.ForPR():
-		return fmt.Sprintf("%s: PR watch on %s for %s: %s", f.ID, f.RelatedRef, f.MatchEvent, f.Instruction)
+		return fmt.Sprintf("%s: MR watch on %s for %s: %s", f.ID, f.RelatedRef, f.MatchEvent, f.Instruction)
 	case f.ForUser() && f.FireMode == domain.FollowUpUnlessEventBy:
 		return fmt.Sprintf("%s: with the user, unless they have %s by%s: %s", f.ID, userEventText(f.MatchEvent), due, f.Instruction)
 	case f.ForUser() && f.Kind == domain.FollowUpEventWatch:

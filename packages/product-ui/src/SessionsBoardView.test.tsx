@@ -43,13 +43,13 @@ const baseSession: BoardSessionPresentation = {
 
 const progressLabels: BoardPullRequestLabels = {
 	progress: ({ closed, draft, merged, open, total }) => {
-		const parts = [`${merged} of ${total} ${total === 1 ? "PR" : "PRs"} merged`];
+		const parts = [`${merged} of ${total} ${total === 1 ? "MR" : "MRs"} merged`];
 		if (open > 0) parts.push(`${open} open`);
 		if (draft > 0) parts.push(`${draft} draft`);
 		if (closed > 0) parts.push(`${closed} closed`);
 		return parts.join(" · ");
 	},
-	short: "PR",
+	short: "MR",
 	states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 };
 
@@ -244,7 +244,7 @@ describe("SessionsBoardView", () => {
 						formatTime: () => "5m ago",
 						intakeIssue: (id) => `Issue ${id}`,
 						pr: {
-							short: "PR",
+							short: "MR",
 							states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 						},
 						updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -297,7 +297,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "5m ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -321,7 +321,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "5m ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -345,7 +345,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "5m ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -370,7 +370,7 @@ describe("SessionsBoardView", () => {
 		);
 	});
 
-	it("renders a neutral card with grouped multi-PR, usage, and action presentation", () => {
+	it("renders a neutral card with grouped multi-MR, usage, and action presentation", () => {
 		const onOpen = vi.fn();
 		const { container } = render(
 			<SessionCardView
@@ -381,7 +381,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "5m ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -415,15 +415,15 @@ describe("SessionsBoardView", () => {
 			/>,
 		);
 
-		expect(screen.getByRole("link", { name: "PR #10 open" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "MR #10 open" })).toHaveAttribute(
 			"href",
 			"https://example.com/pull/10",
 		);
-		expect(screen.getByRole("link", { name: "PR #11 open" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "MR #11 open" })).toHaveAttribute(
 			"href",
 			"https://example.com/pull/11",
 		);
-		expect(screen.getByRole("link", { name: "PR #12 merged" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "MR #12 merged" })).toHaveAttribute(
 			"href",
 			"https://example.com/pull/12",
 		);
@@ -447,7 +447,7 @@ describe("SessionsBoardView", () => {
 		expect(onOpen).toHaveBeenCalledOnce();
 	});
 
-	it("links the session's tracker issue before it has a PR", () => {
+	it("links the session's tracker issue before it has an MR", () => {
 		const onOpen = vi.fn();
 		render(
 			<SessionCardView
@@ -456,7 +456,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "5m ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -490,7 +490,7 @@ describe("SessionsBoardView", () => {
 					intakeIssue: (id) => `Intake issue ${id}`,
 					issue: (id) => `Typed issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -506,7 +506,7 @@ describe("SessionsBoardView", () => {
 		expect(screen.getByRole("link", { name })).toHaveAttribute("href", "https://github.com/acme/demo/issues/42");
 	});
 
-	it("keeps a crowded PR row wrapping instead of crushing entries past the card edge", () => {
+	it("keeps a crowded MR row wrapping instead of crushing entries past the card edge", () => {
 		const { container } = render(
 			<SessionCardView
 				externalLink={ExternalLink}
@@ -514,7 +514,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "10h ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -532,13 +532,13 @@ describe("SessionsBoardView", () => {
 		// Ten open PRs share one state, so they share one row. The card caps
 		// them initially and wraps the full row once expanded; it must never
 		// squeeze entries into a single line past the card edge.
-		const row = screen.getByRole("link", { name: "PR #5146 open" }).parentElement;
+		const row = screen.getByRole("link", { name: "MR #5146 open" }).parentElement;
 		expect(row).toHaveClass("flex", "flex-wrap");
 
-		expect(screen.getAllByRole("link", { name: /^PR #\d+ open$/ })).toHaveLength(6);
+		expect(screen.getAllByRole("link", { name: /^MR #\d+ open$/ })).toHaveLength(6);
 		fireEvent.click(screen.getByTestId("session-pr-overflow-toggle"));
 
-		const links = screen.getAllByRole("link", { name: /^PR #\d+ open$/ });
+		const links = screen.getAllByRole("link", { name: /^MR #\d+ open$/ });
 		expect(links).toHaveLength(10);
 		for (const link of links) {
 			// Unshrinkable, so a full row wraps rather than compressing entries.
@@ -564,7 +564,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "5m ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -581,7 +581,7 @@ describe("SessionsBoardView", () => {
 			/>,
 		);
 
-		const prLink = screen.getByRole("link", { name: "PR #10 open" });
+		const prLink = screen.getByRole("link", { name: "MR #10 open" });
 		const image = prLink.querySelector("img");
 		expect(prLink).toHaveTextContent("AL");
 		expect(image).toHaveAttribute("src", avatarUrl);
@@ -592,7 +592,7 @@ describe("SessionsBoardView", () => {
 		expect(prLink.querySelector("img")).not.toBeInTheDocument();
 	});
 
-	it("shows exact PR completion on completed and terminated cards without changing their status", () => {
+	it("shows exact MR completion on completed and terminated cards without changing their status", () => {
 		const card = (
 			status: BoardSessionPresentation["status"],
 			prs: BoardPullRequestPresentation[],
@@ -619,9 +619,9 @@ describe("SessionsBoardView", () => {
 		expect(screen.getByText("Terminated")).toBeInTheDocument();
 		const mixedProgress = screen.getByTestId("session-pr-progress");
 		expect(mixedProgress).toHaveTextContent(
-			"1 of 2 PRs merged · 1 open",
+			"1 of 2 MRs merged · 1 open",
 		);
-		expect(mixedProgress).toHaveAttribute("title", "1 of 2 PRs merged · 1 open");
+		expect(mixedProgress).toHaveAttribute("title", "1 of 2 MRs merged · 1 open");
 		expect(mixedProgress).toHaveClass("col-span-2", "truncate");
 
 		rerender(
@@ -642,7 +642,7 @@ describe("SessionsBoardView", () => {
 			/>,
 		);
 		expect(screen.getByText("Merged")).toBeInTheDocument();
-		expect(screen.getByTestId("session-pr-progress")).toHaveTextContent("2 of 2 PRs merged");
+		expect(screen.getByTestId("session-pr-progress")).toHaveTextContent("2 of 2 MRs merged");
 
 		rerender(
 			card("terminated", [
@@ -651,7 +651,7 @@ describe("SessionsBoardView", () => {
 			]),
 		);
 		expect(screen.getByTestId("session-pr-progress")).toHaveTextContent(
-			"0 of 2 PRs merged · 1 draft · 1 closed",
+			"0 of 2 MRs merged · 1 draft · 1 closed",
 		);
 
 		rerender(card("pr_open", mixed));
@@ -661,7 +661,7 @@ describe("SessionsBoardView", () => {
 		expect(screen.queryByTestId("session-pr-progress")).not.toBeInTheDocument();
 	});
 
-	it("hides PR progress for a live merged session that has not actually terminated", () => {
+	it("hides MR progress for a live merged session that has not actually terminated", () => {
 		render(
 			<SessionCardView
 				externalLink={ExternalLink}
@@ -690,7 +690,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "1h ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -718,7 +718,7 @@ describe("SessionsBoardView", () => {
 			formatTime: () => "1h ago",
 			intakeIssue: (id: string) => `Issue ${id}`,
 			pr: {
-				short: "PR",
+				short: "MR",
 				states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 			},
 			updatedAt: (timestamp: string) => `Updated ${timestamp}`,
@@ -751,12 +751,12 @@ describe("SessionsBoardView", () => {
 		expect(screen.getByText(getSessionStatusView("ci_failed").label)).toBeInTheDocument();
 	});
 
-	it("counts a multi-PR session's other PRs beside the daemon's status", () => {
+	it("counts a multi-MR session's other MRs beside the daemon's status", () => {
 		const labels = {
 			formatTime: () => "1h ago",
 			intakeIssue: (id: string) => `Issue ${id}`,
 			pr: {
-				short: "PR",
+				short: "MR",
 				states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 			},
 			updatedAt: (timestamp: string) => `Updated ${timestamp}`,
@@ -788,7 +788,7 @@ describe("SessionsBoardView", () => {
 				session={{ ...baseSession, displayStatus: "Waiting on base PR", kanbanColumn: "needs_review", status: "mergeable" }}
 			/>,
 		);
-		expect(screen.getByTestId("session-status")).toHaveTextContent("Waiting on base PR");
+		expect(screen.getByTestId("session-status")).toHaveTextContent("Waiting on base MR");
 		expect(screen.getByTestId("session-status")).not.toHaveClass("text-success");
 
 		// While the status is still being checked, the counts stay out of it.
@@ -811,7 +811,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "1h ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -838,7 +838,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "1h ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -860,7 +860,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "1h ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -884,7 +884,7 @@ describe("SessionsBoardView", () => {
 		expect(status?.querySelector(".rounded-full")).toBeNull();
 	});
 
-	it("paints a merged PR purple inside the Ready lane", () => {
+	it("paints a merged MR purple inside the Ready lane", () => {
 		const { container } = render(
 			<SessionCardView
 				externalLink={ExternalLink}
@@ -892,7 +892,7 @@ describe("SessionsBoardView", () => {
 					formatTime: () => "1h ago",
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
-						short: "PR",
+						short: "MR",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
 					updatedAt: (timestamp) => `Updated ${timestamp}`,
@@ -912,7 +912,7 @@ describe("SessionsBoardView", () => {
 		expect(status).not.toHaveClass("text-status-ready");
 	});
 
-	it("caps merged PRs to the most recent entries and expands on demand without opening the card", () => {
+	it("caps merged MRs to the most recent entries and expands on demand without opening the card", () => {
 		const onOpen = vi.fn();
 		const mergedNumbers = [8853, 8947, 9001, 9120, 9125, 9137, 9155, 9157, 9162, 9202, 9218, 9220];
 		const prs: BoardPullRequestPresentation[] = [
@@ -939,12 +939,12 @@ describe("SessionsBoardView", () => {
 			/>,
 		);
 
-		expect(screen.getByRole("link", { name: "PR #9203 draft" })).toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "PR #9202 merged" })).toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "PR #9218 merged" })).toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "PR #9220 merged" })).toBeInTheDocument();
-		expect(screen.queryByRole("link", { name: "PR #8853 merged" })).not.toBeInTheDocument();
-		expect(screen.getByTestId("session-pr-progress")).toHaveTextContent("12 of 13 PRs merged");
+		expect(screen.getByRole("link", { name: "MR #9203 draft" })).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "MR #9202 merged" })).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "MR #9218 merged" })).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "MR #9220 merged" })).toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: "MR #8853 merged" })).not.toBeInTheDocument();
+		expect(screen.getByTestId("session-pr-progress")).toHaveTextContent("12 of 13 MRs merged");
 
 		const toggle = screen.getByTestId("session-pr-overflow-toggle");
 		expect(toggle).toHaveTextContent("+9 more");
@@ -954,15 +954,15 @@ describe("SessionsBoardView", () => {
 		expect(onOpen).not.toHaveBeenCalled();
 		expect(toggle).toHaveTextContent("Show less");
 		expect(toggle).toHaveAttribute("aria-expanded", "true");
-		expect(screen.getByRole("link", { name: "PR #8853 merged" })).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "MR #8853 merged" })).toBeInTheDocument();
 
 		fireEvent.click(toggle);
 		expect(onOpen).not.toHaveBeenCalled();
 		expect(toggle).toHaveTextContent("+9 more");
-		expect(screen.queryByRole("link", { name: "PR #8853 merged" })).not.toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: "MR #8853 merged" })).not.toBeInTheDocument();
 	});
 
-	it("caps total PRs while prioritizing open and draft PRs over merged ones", () => {
+	it("caps total MRs while prioritizing open and draft MRs over merged ones", () => {
 		const openNumbers = [101, 102, 103, 104, 105, 106, 107];
 		const prs: BoardPullRequestPresentation[] = [
 			...openNumbers.map((number) => ({
@@ -981,7 +981,7 @@ describe("SessionsBoardView", () => {
 					intakeIssue: (id) => `Issue ${id}`,
 					pr: {
 						more: (count) => `+${count} extra`,
-						short: "PR",
+						short: "MR",
 						showLess: "Collapse",
 						states: { closed: "closed", draft: "draft", merged: "merged", open: "open" },
 					},
@@ -994,17 +994,17 @@ describe("SessionsBoardView", () => {
 		);
 
 		for (const number of [101, 102, 103, 104, 105, 106]) {
-			expect(screen.getByRole("link", { name: `PR #${number} open` })).toBeInTheDocument();
+			expect(screen.getByRole("link", { name: `MR #${number} open` })).toBeInTheDocument();
 		}
-		expect(screen.queryByRole("link", { name: "PR #107 open" })).not.toBeInTheDocument();
-		expect(screen.queryByRole("link", { name: "PR #91 merged" })).not.toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: "MR #107 open" })).not.toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: "MR #91 merged" })).not.toBeInTheDocument();
 
 		const toggle = screen.getByTestId("session-pr-overflow-toggle");
 		expect(toggle).toHaveTextContent("+3 extra");
 		fireEvent.click(toggle);
 		expect(toggle).toHaveTextContent("Collapse");
-		expect(screen.getByRole("link", { name: "PR #107 open" })).toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "PR #91 merged" })).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "MR #107 open" })).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "MR #91 merged" })).toBeInTheDocument();
 	});
 });
 
@@ -1015,19 +1015,19 @@ describe("limitBoardPullRequests", () => {
 		url: `https://example.com/pull/${number}`,
 	});
 
-	it("returns all PRs unchanged when within both merged and total limits", () => {
+	it("returns all MRs unchanged when within both merged and total limits", () => {
 		const prs = [pr(1, "open"), pr(2, "draft"), pr(3, "merged"), pr(4, "merged"), pr(5, "closed")];
 		expect(limitBoardPullRequests(prs)).toEqual({ hiddenCount: 0, visible: prs });
 	});
 
-	it("caps merged and closed PRs to the latest 3 even when there are no open PRs", () => {
+	it("caps merged and closed MRs to the latest 3 even when there are no open MRs", () => {
 		const prs = [1, 2, 3, 4, 5].map((n) => pr(n, "merged"));
 		const result = limitBoardPullRequests(prs);
 		expect(result.hiddenCount).toBe(2);
 		expect(result.visible.map((p) => p.number)).toEqual([3, 4, 5]);
 	});
 
-	it("shrinks settled PR slots when open PRs use most of the total budget", () => {
+	it("shrinks settled MR slots when open MRs use most of the total budget", () => {
 		const prs = [
 			pr(1, "open"),
 			pr(2, "open"),

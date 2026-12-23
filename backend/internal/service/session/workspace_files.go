@@ -800,7 +800,7 @@ func (s *Service) workspaceComparePRs(ctx context.Context, id domain.SessionID) 
 	}
 	prs, err := s.store.ListPRsBySession(ctx, id)
 	if err != nil {
-		return nil, errors.Errorf("list PRs for compare base: %w", err)
+		return nil, errors.Errorf("list MRs for compare base: %w", err)
 	}
 	return prs, nil
 }

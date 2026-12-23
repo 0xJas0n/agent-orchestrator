@@ -529,7 +529,7 @@ describe("SessionsBoard", () => {
 		expect(presentation.lastUserMessageAt).toBe("2026-01-01T09:00:00Z");
 	});
 
-	it("localizes dynamic card actions and pull request lifecycle labels", async () => {
+	it("localizes dynamic card actions and merge request lifecycle labels", async () => {
 		await appI18n.changeLanguage("zh-CN");
 		workspaceQueryMock.mockReturnValue({
 			data: [
@@ -560,7 +560,7 @@ describe("SessionsBoard", () => {
 		try {
 			renderBoard("p1");
 			expect(screen.getByRole("button", { name: "归档 localized worker" })).toBeInTheDocument();
-			expect(screen.getByRole("link", { name: "PR #42 已打开" })).toHaveAttribute(
+			expect(screen.getByRole("link", { name: "MR #42 已打开" })).toHaveAttribute(
 				"href",
 				"https://github.com/acme/repo/pull/42",
 			);
@@ -741,7 +741,7 @@ describe("SessionsBoard", () => {
 	// `displayStatus` comes from its best one, so a settled "Mergeable" card can
 	// carry status `review_pending`. The loader must follow the label the card
 	// actually shows, not the hidden aggregate, or an idle session spins forever.
-	it("does not spin a settled Mergeable card whose worst PR aggregates to review_pending", () => {
+	it("does not spin a settled Mergeable card whose worst MR aggregates to review_pending", () => {
 		workspaceQueryMock.mockReturnValue({
 			data: [
 				workspaceWithSessions([
@@ -1006,7 +1006,7 @@ describe("SessionsBoard", () => {
 			"data-kanban-column",
 			"building",
 		);
-		expect(within(draftCard).getByText("Draft PR").parentElement).toHaveAttribute(
+		expect(within(draftCard).getByText("Draft MR").parentElement).toHaveAttribute(
 			"data-kanban-column",
 			"validating",
 		);
@@ -1084,7 +1084,7 @@ describe("SessionsBoard", () => {
 		expect(card.closest('[data-testid="board-column"]')).toHaveAttribute("data-column", expectedColumn);
 	});
 
-	it("keeps a PR-less exited session in the building lane with an Exited badge", () => {
+	it("keeps an MR-less exited session in the building lane with an Exited badge", () => {
 		workspaceQueryMock.mockReturnValue({
 			data: [
 				workspaceWithSessions([
@@ -1214,7 +1214,7 @@ describe("SessionsBoard", () => {
 	it("opens the archive as a searchable list of sessions", async () => {
 		const archivedSession = terminatedSession();
 		const mergedPr = archivedSession.prs[0];
-		if (!mergedPr) throw new Error("Archived-session fixture requires a pull request");
+		if (!mergedPr) throw new Error("Archived-session fixture requires a merge request");
 		archivedSession.prs = [
 			{
 				...mergedPr,
@@ -1249,7 +1249,7 @@ describe("SessionsBoard", () => {
 		expect(within(row!).getByText("ao/dead-worker")).toBeInTheDocument();
 		// Everything here is archived, so the row does not say so.
 		expect(within(row!).queryByText("Terminated")).not.toBeInTheDocument();
-		expect(within(row!).getByRole("link", { name: "PR #42 merged" })).toHaveAttribute(
+		expect(within(row!).getByRole("link", { name: "MR #42 merged" })).toHaveAttribute(
 			"href",
 			"https://github.com/example/radic/pull/42",
 		);
@@ -1315,7 +1315,7 @@ describe("SessionsBoard", () => {
 		opener.remove();
 	});
 
-	it("hides PR progress for a live merged session that has not actually terminated", () => {
+	it("hides MR progress for a live merged session that has not actually terminated", () => {
 		const liveMergedSession = terminatedSession({
 			id: "s-live-merged",
 			title: "live merged worker",
@@ -1447,7 +1447,7 @@ describe("SessionsBoard", () => {
 		expect(await screen.findByText("Session can no longer be restored")).toBeInTheDocument();
 	});
 
-	it("shows the archive's rows without fetching a PR summary for each", async () => {
+	it("shows the archive's rows without fetching an MR summary for each", async () => {
 		workspaceQueryMock.mockReturnValue({
 			data: [workspaceWithSessions(Array.from({ length: 5 }, (_, index) => terminatedSession({ id: `s-${index}`, title: `archived ${index}` })))],
 			isError: false,
@@ -1462,7 +1462,7 @@ describe("SessionsBoard", () => {
 		// request (or a poll) for a live summary.
 		const summaries = queryClient.getQueryCache().findAll({ queryKey: sessionScmSummaryQueryKey() });
 		expect(summaries.every((query) => query.state.fetchStatus === "idle" && query.state.dataUpdateCount === 0 && query.state.errorUpdateCount === 0)).toBe(true);
-		expect(within(archive).getAllByRole("link", { name: /^PR #\d+/ }).length).toBeGreaterThan(0);
+		expect(within(archive).getAllByRole("link", { name: /^MR #\d+/ }).length).toBeGreaterThan(0);
 	});
 
 	it("shows an archive row error when restore fails", async () => {
@@ -2409,7 +2409,7 @@ describe("SessionsBoard search", () => {
 		await userEvent.type(searchField(), query);
 	}
 
-	it("narrows the cards in place by title, session id, branch and PR number", async () => {
+	it("narrows the cards in place by title, session id, branch and MR number", async () => {
 		searchableBoard();
 		renderBoard("p1");
 		expect(screen.getAllByTestId("board-session-card")).toHaveLength(3);

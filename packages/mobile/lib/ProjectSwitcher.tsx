@@ -64,14 +64,14 @@ export function ProjectSwitcher() {
 	const a11y = {
 		accessibilityRole: "button" as const,
 		accessibilityLabel: `Project, ${label}`,
-		accessibilityHint: "Chooses which project's pull requests are listed",
+		accessibilityHint: "Chooses which project's merge requests are listed",
 	};
 
 	// The whole row is the trigger, as a settings row with a pop-up value is.
 	// It also keeps the menu's host as wide as the list: a host sized to a
 	// shorter name holds that width, and would clip a longer one chosen later.
 	return (
-		<MenuView ref={menu} actions={actions} colorScheme={scheme} title="Show pull requests from" onPressAction={choose} testID="project-switcher">
+		<MenuView ref={menu} actions={actions} colorScheme={scheme} title="Show merge requests from" onPressAction={choose} testID="project-switcher">
 			{Platform.OS === "android" ? (
 				// The row claims the touch on Android, so it ripples and opens the
 				// dropdown itself. On iOS the SwiftUI menu takes the tap.

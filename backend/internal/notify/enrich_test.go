@@ -24,10 +24,10 @@ func TestEnrichReadyToMergePrioritizesPRContext(t *testing.T) {
 		t.Fatalf("enrich ready notification: %v", err)
 	}
 
-	if want := "Fix checkout totals · PR #67"; rec.Title != want {
+	if want := "Fix checkout totals · MR #67"; rec.Title != want {
 		t.Fatalf("title = %q, want %q", rec.Title, want)
 	}
-	if want := "PR from session Checkout flow is ready to merge. CI passed with no blocking review feedback."; rec.Body != want {
+	if want := "MR from session Checkout flow is ready to merge. CI passed with no blocking review feedback."; rec.Body != want {
 		t.Fatalf("body = %q, want %q", rec.Body, want)
 	}
 }
@@ -47,7 +47,7 @@ func TestEnrichReadyToMergeFallsBackWithoutPRTitle(t *testing.T) {
 		t.Fatalf("enrich ready notification: %v", err)
 	}
 
-	if want := "PR #67 is ready to merge"; rec.Title != want {
+	if want := "MR #67 is ready to merge"; rec.Title != want {
 		t.Fatalf("title = %q, want %q", rec.Title, want)
 	}
 }

@@ -43,7 +43,7 @@ type resolveCommentsResponse struct {
 func newPRCommand(ctx *commandContext) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "pr",
-		Short: "Manage pull requests",
+		Short: "Manage merge requests",
 	}
 	cmd.AddCommand(newPRMergeCommand(ctx))
 	cmd.AddCommand(newPRResolveCommentsCommand(ctx))
@@ -55,8 +55,8 @@ func newPRMergeCommand(ctx *commandContext) *cobra.Command {
 	var asJSON, admin bool
 	cmd := &cobra.Command{
 		Use:   "merge <pr-number>",
-		Short: "Merge a pull request",
-		Long: "Merge a tracked pull request at the exact head you reviewed. Both --url and " +
+		Short: "Merge a merge request",
+		Long: "Merge a tracked merge request at the exact head you reviewed. Both --url and " +
 			"--expected-head-sha are required. The daemon rejects a changed head. By default it checks " +
 			"readiness and uses the merge queue where required. With --admin, the CLI first confirms " +
 			"admin merge access, then requests a direct merge subject to provider enforcement.",
@@ -83,7 +83,7 @@ func newPRMergeCommand(ctx *commandContext) *cobra.Command {
 					return err
 				}
 				if !access.CanMergeAsAdmin {
-					return errors.New("could not confirm admin merge access for this pull request")
+					return errors.New("could not confirm admin merge access for this merge request")
 				}
 			}
 			var res mergePRResponse
@@ -95,21 +95,21 @@ func newPRMergeCommand(ctx *commandContext) *cobra.Command {
 			}
 			if res.Queue != nil {
 				if res.Queue.Position > 0 {
-					_, err = fmt.Fprintf(cmd.OutOrStdout(), "added PR #%d to the merge queue at position %d\n", res.PRNumber, res.Queue.Position)
+					_, err = fmt.Fprintf(cmd.OutOrStdout(), "added MR #%d to the merge queue at position %d\n", res.PRNumber, res.Queue.Position)
 					return err
 				}
-				_, err = fmt.Fprintf(cmd.OutOrStdout(), "added PR #%d to the merge queue\n", res.PRNumber)
+				_, err = fmt.Fprintf(cmd.OutOrStdout(), "added MR #%d to the merge queue\n", res.PRNumber)
 				return err
 			}
 			if method := strings.TrimSpace(res.Method); method != "" {
-				_, err = fmt.Fprintf(cmd.OutOrStdout(), "merged PR #%d using %s\n", res.PRNumber, method)
+				_, err = fmt.Fprintf(cmd.OutOrStdout(), "merged MR #%d using %s\n", res.PRNumber, method)
 				return err
 			}
-			_, err = fmt.Fprintf(cmd.OutOrStdout(), "merged PR #%d\n", res.PRNumber)
+			_, err = fmt.Fprintf(cmd.OutOrStdout(), "merged MR #%d\n", res.PRNumber)
 			return err
 		},
 	}
-	cmd.Flags().StringVar(&prURL, "url", "", "Full URL of the tracked pull request (required)")
+	cmd.Flags().StringVar(&prURL, "url", "", "Full URL of the tracked merge request (required)")
 	cmd.Flags().StringVar(&expectedHeadSHA, "expected-head-sha", "", "Head commit SHA reviewed and approved for merge (required)")
 	cmd.Flags().BoolVar(&admin, "admin", false, "Skip readiness checks and the merge queue after confirming admin merge access")
 	ctx.bindJSON(cmd, &asJSON)
@@ -120,7 +120,7 @@ func newPRResolveCommentsCommand(ctx *commandContext) *cobra.Command {
 	var asJSON bool
 	cmd := &cobra.Command{
 		Use:   "resolve-comments <pr-number> [comment-id...]",
-		Short: "Resolve review threads on a pull request (by comment or thread id)",
+		Short: "Resolve review threads on a merge request (by comment or thread id)",
 		Args:  usageArgs(cobra.MinimumNArgs(1)),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			prNumber, err := normalizePRNumber(args[0])
@@ -147,7 +147,7 @@ func newPRResolveCommentsCommand(ctx *commandContext) *cobra.Command {
 			if asJSON {
 				return writeJSON(cmd.OutOrStdout(), res)
 			}
-			_, err = fmt.Fprintf(cmd.OutOrStdout(), "resolved %d review thread(s) on PR #%s\n", res.Resolved, prNumber)
+			_, err = fmt.Fprintf(cmd.OutOrStdout(), "resolved %d review thread(s) on MR #%s\n", res.Resolved, prNumber)
 			return err
 		},
 	}
@@ -159,7 +159,7 @@ func normalizePRNumber(raw string) (string, error) {
 	raw = strings.TrimPrefix(strings.TrimSpace(raw), "#")
 	n, err := strconv.Atoi(raw)
 	if err != nil || n <= 0 {
-		return "", usageError{errors.New("PR number must be a positive integer")}
+		return "", usageError{errors.New("MR number must be a positive integer")}
 	}
 	return strconv.Itoa(n), nil
 }

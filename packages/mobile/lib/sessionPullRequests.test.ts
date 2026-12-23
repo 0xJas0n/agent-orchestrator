@@ -20,7 +20,7 @@ describe("sessionPullRequests", () => {
 });
 
 describe("pullRequestRows", () => {
-	it("builds a row per PR with its title, glyph, tones and words", () => {
+	it("builds a row per MR with its title, glyph, tones and words", () => {
 		const lead = pr(9137, "open");
 		const sum = summary(9137, "Create brand doc");
 		const [row] = pullRequestRows([lead], (n) => (n === 9137 ? sum : undefined));
@@ -33,7 +33,7 @@ describe("pullRequestRows", () => {
 			glyph: "git-pull-request",
 			glyphTone: "success",
 			status,
-			accessibilityLabel: `Pull request 9137, Create brand doc, ${status.text}`,
+			accessibilityLabel: `Merge request 9137, Create brand doc, ${status.text}`,
 		});
 	});
 
@@ -41,8 +41,8 @@ describe("pullRequestRows", () => {
 	it("falls back to the number before summaries load", () => {
 		const rows = pullRequestRows(sessionPullRequests({ prs: FIVE }), () => undefined);
 		// The row already draws `#N` beside the title, so the fallback does not repeat it.
-		expect(rows.map((row) => row.title)).toEqual(FIVE.map(() => "Pull request"));
-		expect(rows[0].accessibilityLabel).toBe(`Pull request 9137, ${rows[0].status.text}`);
+		expect(rows.map((row) => row.title)).toEqual(FIVE.map(() => "Merge request"));
+		expect(rows[0].accessibilityLabel).toBe(`Merge request 9137, ${rows[0].status.text}`);
 		expect(rows.find((row) => row.number === 9125)?.status).toEqual({ text: "Merged", tone: "merged" });
 		expect(rows.find((row) => row.number === 9140)).toMatchObject({ lifecycle: "draft", glyph: "git-pull-request-draft", glyphTone: "passive" });
 		expect(rows.find((row) => row.number === 9001)).toMatchObject({ glyph: "git-pull-request-closed", glyphTone: "error" });
@@ -51,7 +51,7 @@ describe("pullRequestRows", () => {
 });
 
 describe("sessionPullRequestModel", () => {
-	it("is undefined with no PR and leads with the badge's lead", () => {
+	it("is undefined with no MR and leads with the badge's lead", () => {
 		expect(sessionPullRequestModel({}, () => undefined)).toBeUndefined();
 		const sum = summary(9137, "Create brand doc");
 		const model = sessionPullRequestModel({ prs: FIVE }, (n) => (n === 9137 ? sum : undefined))!;
@@ -63,7 +63,7 @@ describe("sessionPullRequestModel", () => {
 });
 
 describe("pullRequestMenuAction", () => {
-	it("menu opens the review for one PR and the list for several", () => {
+	it("menu opens the review for one MR and the list for several", () => {
 		expect(pullRequestMenuAction(0)).toBe("none");
 		expect(pullRequestMenuAction(1)).toBe("review");
 		expect(pullRequestMenuAction(4)).toBe("list");
@@ -72,16 +72,16 @@ describe("pullRequestMenuAction", () => {
 
 // A cached summary can lag the live PR row (or lead it): the row's icon and its
 // status always come from one resolved state, and an ended PR reads as ended.
-describe("pullRequestRows with a stale summary", () => {
+describe("mergeRequestRows with a stale summary", () => {
 	const openSummary = (number: number) => ({ ...summary(number, "Doc"), state: "open" }) as SessionPRSummary;
 	const mergedSummary = (number: number) => ({ ...summary(number, "Doc"), state: "merged" }) as SessionPRSummary;
 
-	it("reads a PR merged since its summary was cached as merged", () => {
+	it("reads an MR merged since its summary was cached as merged", () => {
 		const [row] = pullRequestRows([pr(9137, "merged")], (n) => openSummary(n));
 		expect(row).toMatchObject({ lifecycle: "merged", glyph: "git-merge", glyphTone: "merged", status: { text: "Merged", tone: "merged" } });
 	});
 
-	it("reads a PR closed since its summary was cached as closed", () => {
+	it("reads an MR closed since its summary was cached as closed", () => {
 		const [row] = pullRequestRows([pr(9001, "closed")], (n) => openSummary(n));
 		expect(row).toMatchObject({ lifecycle: "closed", glyph: "git-pull-request-closed", status: { text: "Closed" } });
 	});
@@ -102,7 +102,7 @@ describe("sessionPullRequestModel with merges the phone started", () => {
 	it("says Merging… for the lead and its row while the merge runs", () => {
 		const model = sessionPullRequestModel({ prs: [lead, other] }, summaries, (p) => (p.number === 9137 ? "merging" : undefined))!;
 		expect(model.leadMerging).toBe(true);
-		expect(model.rows[0]).toMatchObject({ number: 9137, lifecycle: "open", status: { text: "Merging…", tone: "merged" }, accessibilityLabel: "Pull request 9137, Create brand doc, Merging…" });
+		expect(model.rows[0]).toMatchObject({ number: 9137, lifecycle: "open", status: { text: "Merging…", tone: "merged" }, accessibilityLabel: "Merge request 9137, Create brand doc, Merging…" });
 		expect(model.rows[1].status.text).toBe("Merged");
 	});
 
@@ -116,7 +116,7 @@ describe("sessionPullRequestModel with merges the phone started", () => {
 	});
 
 	// A session can raise PRs in several repositories: app#12 merging is not lib#12.
-	it("marks only the pull request that merged, not another with the same number", () => {
+	it("marks only the merge request that merged, not another with the same number", () => {
 		const app = { ...pr(12, "open"), url: "https://forge.test/acme/app/pull/12" } as DashboardPR;
 		const lib = { ...pr(12, "open"), url: "https://forge.test/acme/lib/pull/12" } as DashboardPR;
 		const model = sessionPullRequestModel({ prs: [app, lib] }, () => undefined, (p) => (p.url === app.url ? "merged" : undefined))!;
@@ -126,7 +126,7 @@ describe("sessionPullRequestModel with merges the phone started", () => {
 	});
 
 	// The chip names the PR being merged, as the board's pill does.
-	it("leads with a pull request being merged although another would lead", () => {
+	it("leads with a merge request being merged although another would lead", () => {
 		const model = sessionPullRequestModel({ prs: [pr(15, "open"), pr(12, "open")] }, () => undefined, (p) => (p.number === 12 ? "merging" : undefined))!;
 		expect(model.lead.number).toBe(12);
 		expect(model.leadMerging).toBe(true);

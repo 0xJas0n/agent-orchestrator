@@ -380,7 +380,7 @@ describe("drawing AO's automation messages", () => {
 	it("draws a git button and a diff selection as the user's own message, queued until sent", () => {
 		draw(gitActionMessage("createPR", "main", undefined), {}, true);
 		const action = screen.getByTestId("your-action");
-		expect(action).toHaveTextContent("Create PR");
+		expect(action).toHaveTextContent("Create MR");
 		expect(action).toHaveTextContent("main");
 		expect(action).toHaveTextContent("Queued · sends when the agent finishes");
 		cleanup();

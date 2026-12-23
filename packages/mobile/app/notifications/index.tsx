@@ -680,7 +680,7 @@ function NotificationsContent() {
 						<EmptyState
 							icon="check-circle"
 							title="All caught up"
-							message="Updates from workers and pull requests across your machines will appear here when they need you."
+							message="Updates from workers and merge requests across your machines will appear here when they need you."
 						/>
 					)
 				}

@@ -87,7 +87,7 @@ function sessionWith(overrides: Partial<WorkspaceSession> = {}): WorkspaceSessio
 }
 
 describe("sessionPRDisplaySummaries", () => {
-	it("keeps GitHub PR #7 and GitLab MR #7 distinct in the same session", () => {
+	it("keeps GitHub MR #7 and GitLab MR #7 distinct in the same session", () => {
 		// Both providers have a PR/MR numbered 7. Keying by number alone collapses
 		// them into one summary (the second wins), hiding the other. Keying by the
 		// canonical web URL keeps both visible.
@@ -217,7 +217,7 @@ describe("sessionPRDisplaySummaries", () => {
 
 describe("prCommitCount", () => {
 	const details = { detailsObservedAt: "2026-06-15T00:00:00Z" };
-	it("is the provider's count once the PR's details are read", () => {
+	it("is the provider's count once the MR's details are read", () => {
 		expect(prCommitCount({ commitCount: 3, ...details })).toBe(3);
 		expect(prCommitCount({ commitCount: 1, ...details })).toBe(1);
 	});
@@ -227,7 +227,7 @@ describe("prCommitCount", () => {
 		expect(prCommitCount({ commitCount: 5, detailsObservedAt: "" })).toBeUndefined();
 		expect(prCommitCount({ ...noPRDetails(), detailsObservedAt: undefined })).toBeUndefined();
 	});
-	it("is unknown rather than zero or nonsense: a PR always has a commit", () => {
+	it("is unknown rather than zero or nonsense: an MR always has a commit", () => {
 		expect(prCommitCount({ commitCount: 0, ...details })).toBeUndefined();
 		expect(prCommitCount({ commitCount: -2, ...details })).toBeUndefined();
 		expect(prCommitCount({ commitCount: Number.NaN, ...details })).toBeUndefined();
@@ -240,11 +240,11 @@ describe("sessionBranchPR", () => {
 	const branch = (state: Partial<NonNullable<WorkspaceSession["branchState"]>>) =>
 		sessionWith({ branchState: { commits: 3, unpushed: 0, behind: 0, ...state } });
 
-	it("picks the PR whose branch is checked out, not the first open one", () => {
+	it("picks the MR whose branch is checked out, not the first open one", () => {
 		expect(sessionBranchPR(branch({ remoteBranch: "origin/ao/faq-questions", head: "614aaa3" }), [quickNav, faq])?.number).toBe(5);
 	});
 
-	it("keeps the PR while local commits are not pushed yet", () => {
+	it("keeps the MR while local commits are not pushed yet", () => {
 		expect(sessionBranchPR(branch({ remoteBranch: "origin/ao/faq-questions", head: "new0001", unpushed: 1 }), [quickNav, faq])?.number).toBe(5);
 	});
 
@@ -252,12 +252,12 @@ describe("sessionBranchPR", () => {
 		expect(sessionBranchPR(branch({ head: "614aaa3" }), [quickNav, faq])?.number).toBe(5);
 	});
 
-	it("finds none when the checked-out branch has no open PR", () => {
+	it("finds none when the checked-out branch has no open MR", () => {
 		expect(sessionBranchPR(branch({ remoteBranch: "origin/ao/other", head: "fff0001" }), [quickNav, faq])).toBeUndefined();
 		expect(sessionBranchPR(branch({ remoteBranch: "origin/ao/faq-questions" }), [quickNav, { ...faq, state: "merged" }])).toBeUndefined();
 	});
 
-	it("does not match an open PR sharing the tip commit when the checked-out branch is different", () => {
+	it("does not match an open MR sharing the tip commit when the checked-out branch is different", () => {
 		// A new branch created at the head of an open PR shares its tip SHA before new commits.
 		// If branch identity is observed, it must not fall back to SHA and match the original PR.
 		expect(
@@ -268,7 +268,7 @@ describe("sessionBranchPR", () => {
 		).toBeUndefined();
 	});
 
-	it("matches the open PR when the observed branch name matches even if unpushed", () => {
+	it("matches the open MR when the observed branch name matches even if unpushed", () => {
 		expect(
 			sessionBranchPR(
 				branch({ branch: "ao/faq-questions", head: "new0001", unpushed: 1 }),
@@ -277,7 +277,7 @@ describe("sessionBranchPR", () => {
 		).toBe(5);
 	});
 
-	it("does not name-match a placeholder PR summary in the stacked-branch case", () => {
+	it("does not name-match a placeholder MR summary in the stacked-branch case", () => {
 		// When provider details have not loaded, sessionPRFactToSummary sets sourceBranch
 		// to session.branch and leaves headSha empty. The matcher must not attach that
 		// placeholder to the checkout even when the names coincide, or it would point at
@@ -309,7 +309,7 @@ describe("sessionBranchPR", () => {
 		expect(sessionBranchPR(sess, enriched)).toBeUndefined();
 	});
 
-	it("falls back to the first open PR before the daemon reports the branch", () => {
+	it("falls back to the first open MR before the daemon reports the branch", () => {
 		expect(sessionBranchPR(sessionWith(), [quickNav, faq])?.number).toBe(4);
 	});
 });
@@ -342,7 +342,7 @@ describe("prStatusRows", () => {
 		expect(prCardPresentation(pr).readiness?.detail).toBe("GitHub access to this repository is unavailable, so merge readiness cannot be checked.");
 	});
 
-	it("formats the three PR states without exposing raw unknown", () => {
+	it("formats the three MR states without exposing raw unknown", () => {
 		const rows = prStatusRows(
 			summary({
 				ci: { autoInjectCI: true, state: "unknown", failingChecks: [], checks: [] },
@@ -413,7 +413,7 @@ describe("prCardPresentation", () => {
 		expect(presentation.supporting.map((status) => status.label)).toEqual(["Checks passing"]);
 	});
 
-	it("treats a PR that needs no review as mergeable", () => {
+	it("treats an MR that needs no review as mergeable", () => {
 		const presentation = prCardPresentation(
 			summary({ review: { decision: "none", hasUnresolvedHumanComments: false, unresolvedBy: [] } }),
 		);
@@ -426,7 +426,7 @@ describe("prCardPresentation", () => {
 		expect(presentation.statusRows?.find((status) => status.key === "review")?.detail).toBe("No review required");
 	});
 
-	it("names unresolved comments on a PR that needs no review, which its warning stands for", () => {
+	it("names unresolved comments on an MR that needs no review, which its warning stands for", () => {
 		const presentation = prCardPresentation(
 			summary({ review: { decision: "none", hasUnresolvedHumanComments: true, unresolvedBy: [] } }),
 		);
@@ -437,7 +437,7 @@ describe("prCardPresentation", () => {
 		});
 	});
 
-	it.each(["review_required", "changes_requested"] as const)("does not call a %s PR mergeable", (decision) => {
+	it.each(["review_required", "changes_requested"] as const)("does not call a %s MR mergeable", (decision) => {
 		const presentation = prCardPresentation(
 			summary({ review: { decision, hasUnresolvedHumanComments: false, unresolvedBy: [] } }),
 		);
@@ -446,9 +446,9 @@ describe("prCardPresentation", () => {
 	});
 
 	it.each([
-		["review_required", "A required review must be completed before this PR can merge."],
-		["approved", "The review requirement is satisfied, but failing checks still block this PR."],
-	] as const)("only says the review is satisfied on a failing %s PR when it is", (decision, detail) => {
+		["review_required", "A required review must be completed before this MR can merge."],
+		["approved", "The review requirement is satisfied, but failing checks still block this MR."],
+	] as const)("only says the review is satisfied on a failing %s MR when it is", (decision, detail) => {
 		const presentation = prCardPresentation(
 			summary({
 				ci: { autoInjectCI: true, checks: [], state: "failing", failingChecks: [] },
@@ -459,25 +459,25 @@ describe("prCardPresentation", () => {
 		expect(presentation.readiness).toMatchObject({ label: "Not mergeable yet", detail });
 	});
 
-	it.each(["blocked", "unstable"] as const)("does not call a %s PR mergeable", (state) => {
+	it.each(["blocked", "unstable"] as const)("does not call a %s MR mergeable", (state) => {
 		const presentation = prCardPresentation(
 			summary({ mergeability: { state, reasons: [], prUrl: "https://github.com/acme/repo/pull/7" } }),
 		);
 
 		expect(presentation.readiness).toMatchObject({
 			label: "Not mergeable yet",
-			detail: "GitHub currently reports this pull request can't be merged.",
+			detail: "GitHub currently reports this merge request can't be merged.",
 		});
 	});
 
-	it.each(["approved", "none"] as const)("does not call a %s PR with unresolved review comments mergeable", (decision) => {
+	it.each(["approved", "none"] as const)("does not call a %s MR with unresolved review comments mergeable", (decision) => {
 		const presentation = prCardPresentation(
 			summary({ review: { decision, hasUnresolvedHumanComments: true, unresolvedBy: [] } }),
 		);
 
 		expect(presentation.readiness).toMatchObject({
 			label: "Not mergeable yet",
-			detail: "Unresolved review comments must be resolved before this PR can merge.",
+			detail: "Unresolved review comments must be resolved before this MR can merge.",
 		});
 	});
 
@@ -589,7 +589,7 @@ describe("prCardPresentation", () => {
 		expect(presentation.primary).toMatchObject({
 			key: "merge",
 			label: "Merge unavailable",
-			detail: "GitHub currently reports this pull request can't be merged.",
+			detail: "GitHub currently reports this merge request can't be merged.",
 			links: [],
 		});
 	});
@@ -605,8 +605,8 @@ describe("prCardPresentation", () => {
 			}),
 		);
 
-		expect(presentation.primary.detail).toBe("GitLab currently reports this pull request can't be merged.");
-		expect(presentation.readiness?.detail).toBe("GitLab currently reports this pull request can't be merged.");
+		expect(presentation.primary.detail).toBe("GitLab currently reports this merge request can't be merged.");
+		expect(presentation.readiness?.detail).toBe("GitLab currently reports this merge request can't be merged.");
 	});
 });
 
@@ -781,7 +781,7 @@ describe("prCheckedOut", () => {
 	const pr = { headSha: "abc", sourceBranch: "lab/show" } as SessionPRSummary;
 	const branch = (over: Partial<SessionBranchState>) => ({ behind: 0, commits: 1, conflicts: false, unpushed: 0, ...over });
 
-	it("is true on the PR's commit or tracking its branch, even with newer local work", () => {
+	it("is true on the MR's commit or tracking its branch, even with newer local work", () => {
 		expect(prCheckedOut(pr, branch({ head: "abc" }))).toBe(true);
 		expect(prCheckedOut(pr, branch({ head: "def", remoteBranch: "origin/lab/show" }))).toBe(true);
 	});
@@ -796,7 +796,7 @@ describe("prCheckedOut", () => {
 });
 
 describe("prThreadDiffUrl", () => {
-	it("points a GitHub review comment at the PR's files", () => {
+	it("points a GitHub review comment at the MR's files", () => {
 		expect(prThreadDiffUrl("https://github.com/acme/app/pull/24#discussion_r42")).toBe("https://github.com/acme/app/pull/24/files#r42");
 	});
 
@@ -807,7 +807,7 @@ describe("prThreadDiffUrl", () => {
 });
 
 describe("prBrowserUrl", () => {
-	it("normalizes issue-shaped GitHub PR URLs to the pull request page", () => {
+	it("normalizes issue-shaped GitHub MR URLs to the merge request page", () => {
 		expect(
 			prBrowserUrl(
 				summary({
@@ -854,7 +854,7 @@ describe("prBrowserUrl", () => {
 });
 
 describe("sessionPRDisplaySummaries", () => {
-	it("leaves lifecycle timing absent for fallback PR facts until provider times arrive", () => {
+	it("leaves lifecycle timing absent for fallback MR facts until provider times arrive", () => {
 		const [fallback] = sessionPRDisplaySummaries(
 			session([
 				{
@@ -877,44 +877,44 @@ describe("sessionPRDisplaySummaries", () => {
 
 	it("deduplicates repeated API summaries before rendering", () => {
 		const got = sessionPRDisplaySummaries(session([]), [
-			summary({ number: 7, title: "first observed PR #7" }),
-			summary({ number: 7, title: "duplicate PR #7" }),
-			summary({ number: 8, title: "PR #8", url: "https://github.com/acme/repo/pull/8", htmlUrl: "https://github.com/acme/repo/pull/8" }),
+			summary({ number: 7, title: "first observed MR #7" }),
+			summary({ number: 7, title: "duplicate MR #7" }),
+			summary({ number: 8, title: "MR #8", url: "https://github.com/acme/repo/pull/8", htmlUrl: "https://github.com/acme/repo/pull/8" }),
 		]);
 
 		expect(got.map((pr) => pr.number)).toEqual([7, 8]);
-		expect(got[0].title).toBe("first observed PR #7");
+		expect(got[0].title).toBe("first observed MR #7");
 	});
 
-	it("keeps same-number PRs from different repositories distinct", () => {
+	it("keeps same-number MRs from different repositories distinct", () => {
 		const got = sessionPRDisplaySummaries(session([]), [
 			summary({
 				url: "https://github.com/acme/api/pull/7",
 				htmlUrl: "https://github.com/acme/api/pull/7",
 				repo: "acme/api",
 				number: 7,
-				title: "API PR #7",
+				title: "API MR #7",
 			}),
 			summary({
 				url: "https://github.com/acme/web/pull/7",
 				htmlUrl: "https://github.com/acme/web/pull/7",
 				repo: "acme/web",
 				number: 7,
-				title: "Web PR #7",
+				title: "Web MR #7",
 			}),
 		]);
 
-		expect(got.map((pr) => pr.title)).toEqual(["API PR #7", "Web PR #7"]);
+		expect(got.map((pr) => pr.title)).toEqual(["API MR #7", "Web MR #7"]);
 	});
 
-	it("keeps same-number PRs with the same repository basename from different owners distinct", () => {
+	it("keeps same-number MRs with the same repository basename from different owners distinct", () => {
 		const got = sessionPRDisplaySummaries(session([]), [
 			summary({
 				url: "https://github.com/acme/repo/pull/7",
 				htmlUrl: "https://github.com/acme/repo/pull/7",
 				repo: "acme/repo",
 				number: 7,
-				title: "Acme PR #7",
+				title: "Acme MR #7",
 				headSha: "acme-head",
 			}),
 			summary({
@@ -922,12 +922,12 @@ describe("sessionPRDisplaySummaries", () => {
 				htmlUrl: "https://github.com/other/repo/pull/7",
 				repo: "other/repo",
 				number: 7,
-				title: "Other PR #7",
+				title: "Other MR #7",
 				headSha: "other-head",
 			}),
 		]);
 
-		expect(got.map((pr) => pr.title)).toEqual(["Acme PR #7", "Other PR #7"]);
+		expect(got.map((pr) => pr.title)).toEqual(["Acme MR #7", "Other MR #7"]);
 	});
 
 	it("uses the enriched summary for a unique session fact when URL identities differ", () => {
@@ -949,7 +949,7 @@ describe("sessionPRDisplaySummaries", () => {
 					number: 8,
 					url: "https://api.github.com/repos/acme/repo/pulls/8",
 					htmlUrl: "https://github.com/acme/repo/pull/8",
-					title: "enriched PR #8",
+					title: "enriched MR #8",
 				}),
 			],
 		);
@@ -957,7 +957,7 @@ describe("sessionPRDisplaySummaries", () => {
 		expect(got).toHaveLength(1);
 		expect(got[0]).toMatchObject({
 			number: 8,
-			title: "enriched PR #8",
+			title: "enriched MR #8",
 			htmlUrl: "https://github.com/acme/repo/pull/8",
 		});
 	});
@@ -982,19 +982,19 @@ describe("sessionPRDisplaySummaries", () => {
 					htmlUrl: "https://github.com/acme/api/pull/7",
 					repo: "acme/api",
 					number: 7,
-					title: "API PR #7",
+					title: "API MR #7",
 				}),
 				summary({
 					url: "https://github.com/acme/web/pull/7",
 					htmlUrl: "https://github.com/acme/web/pull/7",
 					repo: "acme/web",
 					number: 7,
-					title: "Web PR #7",
+					title: "Web MR #7",
 				}),
 			],
 		);
 
-		expect(got.map((pr) => pr.title)).toEqual(["API PR #7", "Web PR #7"]);
+		expect(got.map((pr) => pr.title)).toEqual(["API MR #7", "Web MR #7"]);
 	});
 
 	it("deduplicates repeated session facts and uses the enriched summary for the surviving card", () => {
@@ -1022,16 +1022,16 @@ describe("sessionPRDisplaySummaries", () => {
 				},
 			]),
 			[
-				summary({ number: 7, title: "enriched PR #7", ci: { autoInjectCI: true, state: "passing", failingChecks: [], checks: [] } }),
-				summary({ number: 7, title: "duplicate enriched PR #7" }),
+				summary({ number: 7, title: "enriched MR #7", ci: { autoInjectCI: true, state: "passing", failingChecks: [], checks: [] } }),
+				summary({ number: 7, title: "duplicate enriched MR #7" }),
 			],
 		);
 
 		expect(got).toHaveLength(1);
-		expect(got[0]).toMatchObject({ number: 7, title: "enriched PR #7", ci: { state: "passing" } });
+		expect(got[0]).toMatchObject({ number: 7, title: "enriched MR #7", ci: { state: "passing" } });
 	});
 
-	it("keeps the next selected session's PR list independent after a duplicated list", () => {
+	it("keeps the next selected session's MR list independent after a duplicated list", () => {
 		const firstSelection = sessionPRDisplaySummaries(
 			session([
 				{
@@ -1246,7 +1246,7 @@ describe("prSummaryParts", () => {
 		});
 	});
 
-	it("falls back to the PR page when review summary and inline comment URLs are missing", () => {
+	it("falls back to the MR page when review summary and inline comment URLs are missing", () => {
 		const parts = prSummaryParts(
 			summary({
 				url: "https://github.com/acme/repo/issues/7",
@@ -1262,7 +1262,7 @@ describe("prSummaryParts", () => {
 		expect(parts.find((part) => part.key === "review")?.links[0]).toMatchObject({
 			label: "alice",
 			href: "https://github.com/acme/repo/pull/7",
-			title: "Open pull request for alice",
+			title: "Open merge request for alice",
 		});
 	});
 
@@ -1292,7 +1292,7 @@ describe("prSummaryParts", () => {
 		});
 	});
 
-	it("links merge conflicts to the PR page instead of the host's conflicts subpage", () => {
+	it("links merge conflicts to the MR page instead of the host's conflicts subpage", () => {
 		const parts = prSummaryParts(
 			summary({
 				url: "https://github.com/acme/repo/issues/7",
@@ -1315,7 +1315,7 @@ describe("prSummaryParts", () => {
 		});
 	});
 
-	it("keeps closed or merged PR summaries to the three status parts", () => {
+	it("keeps closed or merged MR summaries to the three status parts", () => {
 		const parts = prSummaryParts(
 			summary({
 				state: "merged",
@@ -1342,13 +1342,13 @@ describe("prSummaryParts", () => {
 
 		expect(parts.find((part) => part.key === "review")).toMatchObject({
 			status: "None",
-			summary: "Draft PR · Not ready for review",
+			summary: "Draft MR · Not ready for review",
 		});
 	});
 });
 
-describe("pull request repositories", () => {
-	it("reads owner/name from GitHub and GitLab pull request URLs", async () => {
+describe("merge request repositories", () => {
+	it("reads owner/name from GitHub and GitLab merge request URLs", async () => {
 		const { prRepositoryFromUrl } = await import("./pr-display");
 		expect(prRepositoryFromUrl("https://github.com/acme/11x/pull/12")).toBe("acme/11x");
 		expect(prRepositoryFromUrl("https://gitlab.com/acme/app/-/merge_requests/3")).toBe("acme/app");
@@ -1356,7 +1356,7 @@ describe("pull request repositories", () => {
 		expect(prRepositoryFromUrl("not a url")).toBeUndefined();
 	});
 
-	it("tells when a session's pull requests span repositories", async () => {
+	it("tells when a session's merge requests span repositories", async () => {
 		const { prsSpanRepositories } = await import("./pr-display");
 		expect(prsSpanRepositories([{ url: "https://github.com/acme/a/pull/1" }, { url: "https://github.com/acme/a/pull/2" }])).toBe(false);
 		expect(prsSpanRepositories([{ url: "https://github.com/acme/a/pull/1" }, { url: "https://github.com/acme/b/pull/1" }])).toBe(true);
@@ -1379,7 +1379,7 @@ describe("pull request repositories", () => {
 
 // GitHub reports no status rollup for a head nothing checks, which reaches the
 // client as CI "unknown", the same as checks not read yet.
-describe("a PR nothing checks", () => {
+describe("an MR nothing checks", () => {
 	const unknownCI = { autoInjectCI: true, state: "unknown" as const, failingChecks: [], checks: [] };
 	const unchecked = (overrides: Partial<SessionPRSummary> = {}) => summary({ ci: unknownCI, detailsObservedAt: "2026-06-15T00:00:00Z", ...overrides });
 
@@ -1390,7 +1390,7 @@ describe("a PR nothing checks", () => {
 		expect(prHasNoChecks(summary({ detailsObservedAt: "2026-06-15T00:00:00Z" }))).toBe(false);
 	});
 
-	it("waits for checks that may still be starting, right after the PR changed", () => {
+	it("waits for checks that may still be starting, right after the MR changed", () => {
 		const changed = Date.parse("2026-11-12T10:00:00Z");
 		const fresh = unchecked({ updatedAt: "2026-11-12T10:00:00Z" });
 		expect(prHasNoChecks(fresh, changed + 10_000)).toBe(false);
@@ -1399,7 +1399,7 @@ describe("a PR nothing checks", () => {
 		expect(noChecksSettlesAt(summary({ detailsObservedAt: "2026-06-15T00:00:00Z" }))).toBeUndefined();
 	});
 
-	it("can merge from the PR view, while the classic card still waits for checks", () => {
+	it("can merge from the MR view, while the classic card still waits for checks", () => {
 		expect(prSummaryBlockReason(unchecked())).toBeUndefined();
 		expect(prCanMerge(unchecked(), { noChecks: true })).toBe(true);
 		expect(prCanMerge(unchecked())).toBe(false);
@@ -1407,7 +1407,7 @@ describe("a PR nothing checks", () => {
 		expect(prSummaryBlockReason(unchecked({ mergeability: { state: "unknown", reasons: [], prUrl: "" } }))).toBe("checking");
 	});
 
-	it("reads as mergeable with no checks on the PR view card", () => {
+	it("reads as mergeable with no checks on the MR view card", () => {
 		const view = prCardPresentation(unchecked(), { noChecks: true });
 		expect(view.readiness?.label).toBe("Mergeable");
 		expect(view.readinessRows?.map((row) => row.label)).toContain("No checks reported");
@@ -1444,7 +1444,7 @@ describe("prMergeRoute", () => {
 	});
 });
 
-describe("a ready PR only a maintainer can merge", () => {
+describe("a ready MR only a maintainer can merge", () => {
 	it("is ready for a maintainer, not ready to merge, on the card", () => {
 		const presentation = prCardPresentation(summary({ mergeAccess: { permission: "read", via: "none" } }));
 		expect(presentation.primary.label).toBe("Ready for a maintainer");
@@ -1466,7 +1466,7 @@ describe("a ready PR only a maintainer can merge", () => {
 describe("merge queue", () => {
 	const blocked = { state: "blocked" as const, reasons: ["blocked_by_provider"], prUrl: "", conflictFiles: [] };
 
-	it("doesn't call a queued PR blocked, and doesn't offer to merge it again", () => {
+	it("doesn't call a queued MR blocked, and doesn't offer to merge it again", () => {
 		const queued = summary({ mergeQueueRequired: true, mergeability: blocked, mergeQueue: { state: "awaiting_checks", position: 2, estimatedSecondsToMerge: 540 } });
 		expect(prCanMerge(queued)).toBe(false);
 		const view = prCardPresentation(queued);
@@ -1488,21 +1488,21 @@ describe("merge queue", () => {
 		expect(prCardPresentation(summary({ mergeQueue: entry("unmergeable") })).primary.tone).toBe("warning");
 	});
 
-	it("holds a queue PR to the same readiness as any other", () => {
+	it("holds a queue MR to the same readiness as any other", () => {
 		expect(prCanMerge(summary({ mergeQueueRequired: true }))).toBe(true);
 		expect(prCardPresentation(summary({ mergeQueueRequired: true })).primary.label).toBe("Ready to merge");
 		expect(prCanMerge(summary({ mergeQueueRequired: true, mergeability: blocked }))).toBe(false);
 		expect(prCanMerge(summary({ mergeQueueRequired: true, ci: { autoInjectCI: true, state: "failing", failingChecks: [], checks: [] } }))).toBe(false);
 	});
 
-	it("ignores a queue entry left on a PR that is no longer open", () => {
+	it("ignores a queue entry left on an MR that is no longer open", () => {
 		const entry = { state: "queued" as const, position: 1 };
 		expect(prMergeQueueEntry(summary({ state: "merged", mergeQueue: entry }))).toBeUndefined();
-		expect(prCardPresentation(summary({ state: "merged", mergeQueue: entry })).primary.label).toBe("Pull request merged");
+		expect(prCardPresentation(summary({ state: "merged", mergeQueue: entry })).primary.label).toBe("Merge request merged");
 		expect(prMergeQueueEntry(summary({ mergeQueue: entry }))).toEqual(entry);
 	});
 
-	it("changes nothing for a PR whose base has no queue", () => {
+	it("changes nothing for an MR whose base has no queue", () => {
 		expect(prCanMerge(summary())).toBe(true);
 		expect(prCardPresentation(summary()).primary.label).toBe("Ready to merge");
 		expect(prCardPresentation(summary({ mergeability: blocked })).primary.label).toBe("Merge unavailable");
@@ -1510,7 +1510,7 @@ describe("merge queue", () => {
 });
 
 describe("samePRUrl", () => {
-	it("matches one PR spelled two ways, never by number alone", () => {
+	it("matches one MR spelled two ways, never by number alone", () => {
 		expect(samePRUrl("https://github.com/acme/repo/pull/7", "https://github.com/acme/repo/pull/7?tab=files#top")).toBe(true);
 		expect(samePRUrl("https://github.com/acme/repo/issues/7", "https://github.com/acme/repo/pull/7")).toBe(true);
 		expect(samePRUrl("https://github.com/acme/repo/pull/7", "https://github.com/acme/other/pull/7")).toBe(false);
@@ -1581,7 +1581,7 @@ describe("prQuickStatus", () => {
 		expect(prQuickStatus({ state: "open", ci: "unknown", review: "review_required" }, []).label).toBe("Review required");
 	});
 
-	it("says checks are starting on a PR whose checks are still to come", () => {
+	it("says checks are starting on an MR whose checks are still to come", () => {
 		const status = prQuickStatus({ state: "open", ci: "unknown" }, [], "unknown", true);
 		expect(status.label).toBe("Checks starting");
 		expect(status.starting).toBe(true);
@@ -1612,7 +1612,7 @@ describe("prAwaitingChecks", () => {
 		...overrides,
 	}) as unknown as SessionPRSummary;
 
-	it("holds from the PR's last change until it settles as having no checks", () => {
+	it("holds from the MR's last change until it settles as having no checks", () => {
 		expect(prAwaitingChecks(pr(), at + 1_000)).toBe(true);
 		expect(prAwaitingChecks(pr(), at + PR_NO_CHECKS_SETTLE_MS - 1)).toBe(true);
 		expect(prAwaitingChecks(pr(), at + PR_NO_CHECKS_SETTLE_MS)).toBe(false);
@@ -1641,7 +1641,7 @@ describe("prDetailsStatus", () => {
 	});
 
 	// The local daemon and the AO Cloud control plane both read details from GitHub.
-	it("waits for a GitHub PR's details, and says so once their reads failed", () => {
+	it("waits for a GitHub MR's details, and says so once their reads failed", () => {
 		expect(prDetailsStatus(summary())).toBe("pending");
 		expect(prDetailsStatus(summary(), { failed: true })).toBe("unavailable");
 	});

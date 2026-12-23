@@ -229,7 +229,7 @@ export function useArchivedPRs(sources: readonly ArchivedPRSource[], options: { 
 			// and the stream is no longer complete, so the next check reads it all.
 			update(key, (stream) => ({
 				...stream, total: stream.rows.length, loading: false, complete: false, version: null,
-				error: userFacingError(cause, "Couldn't load past pull requests."),
+				error: userFacingError(cause, "Couldn't load past merge requests."),
 			}));
 		}
 	}, [configForHost, update]);

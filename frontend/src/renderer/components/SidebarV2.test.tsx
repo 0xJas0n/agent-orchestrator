@@ -613,7 +613,7 @@ describe("Sessions view menu (group by, density)", () => {
 		expect(screen.queryByTestId("sidebar-projects-scroller")).not.toBeInTheDocument();
 	});
 
-	it("puts a detailed row's PRs where its branch or project would be", () => {
+	it("puts a detailed row's MRs where its branch or project would be", () => {
 		useSidebarViewStore.setState({ groupBy: "none", density: "detailed" });
 		const facts = (number: number, overrides: Partial<WorkspaceSession["prs"][number]> = {}) => ({
 			url: `https://github.com/acme/app/pull/${number}`,
@@ -630,7 +630,7 @@ describe("Sessions view menu (group by, density)", () => {
 		renderSidebar({ workspaces: [{ ...workspace, sessions: [withPRs] }] });
 
 		const detail = screen.getByRole("button", { name: "Open fix login" }).querySelector("[data-session-detail]");
-		expect(detail?.querySelector("[data-session-detail-text]")).toHaveTextContent("#7 CI failing · 2 PRs");
+		expect(detail?.querySelector("[data-session-detail-text]")).toHaveTextContent("#7 CI failing · 2 MRs");
 		expect(detail?.querySelector('[data-session-agent="claude-code"]')).not.toBeNull();
 	});
 
@@ -1045,7 +1045,7 @@ describe("Sessions view menu (group by, density)", () => {
 		const proj0: WorkspaceSummary = { ...botProject("Alpha"), id: "proj-0", path: "/tmp/alpha", sessions: [olderOrch] };
 		const proj1: WorkspaceSummary = { ...botProject("Project One"), sessions: [newerOrch] };
 		botLastMessages["proj-1-orchestrator"] = {
-			text: "PR #42 is ready for review",
+			text: "MR #42 is ready for review",
 			at: "2026-06-02T12:00:00Z",
 			fromUser: false,
 			assistantMessageTimes: [Date.parse("2026-06-02T11:55:00Z"), Date.parse("2026-06-02T12:00:00Z")],
@@ -1056,7 +1056,7 @@ describe("Sessions view menu (group by, density)", () => {
 
 		const rows = () => Array.from(document.querySelectorAll("[data-orchestrator-row]"), (row) => row.getAttribute("data-orchestrator-row"));
 		expect(rows()).toEqual(["proj-1", "proj-0"]);
-		expect(document.querySelector('[data-orchestrator-row="proj-1"] [data-orchestrator-detail]')).toHaveTextContent("PR #42 is ready for review");
+		expect(document.querySelector('[data-orchestrator-row="proj-1"] [data-orchestrator-detail]')).toHaveTextContent("MR #42 is ready for review");
 		expect(document.querySelector('[data-orchestrator-row="proj-1"] [data-unread-count]')).toHaveTextContent("2");
 		expect(document.querySelector('[data-orchestrator-row="proj-1"]')).toHaveClass("text-foreground");
 		expect(document.querySelector('[data-orchestrator-row="proj-0"] [data-orchestrator-detail]')).toBeNull();

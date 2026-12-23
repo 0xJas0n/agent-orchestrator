@@ -81,7 +81,7 @@ export function describePushToggle(status: PushStatus | null, server: ServerTarg
 		return {
 			value: true,
 			disabled: false,
-			footer: "You'll be alerted when an agent needs you or a PR is ready.",
+			footer: "You'll be alerted when an agent needs you or an MR is ready.",
 			blocked: false,
 		};
 	}
@@ -96,7 +96,7 @@ export function describePushToggle(status: PushStatus | null, server: ServerTarg
 	return {
 		value: false,
 		disabled: false,
-		footer: "Turn on alerts for agents that need input and PR updates.",
+		footer: "Turn on alerts for agents that need input and MR updates.",
 		blocked: false,
 	};
 }

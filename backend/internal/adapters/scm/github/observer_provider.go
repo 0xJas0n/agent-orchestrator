@@ -101,7 +101,7 @@ func (p *Provider) ListPRsByRepo(ctx context.Context, repo ports.SCMRepo, update
 		repository, _ := data["repository"].(map[string]any)
 		pulls, _ := repository["pullRequests"].(map[string]any)
 		if pulls == nil {
-			return nil, errors.Errorf("%w: repository %s not in PR list response", ErrNotFound, repoFullName(repo))
+			return nil, errors.Errorf("%w: repository %s not in MR list response", ErrNotFound, repoFullName(repo))
 		}
 		for _, node := range nodes(pulls["nodes"]) {
 			pr := listPullToSCM(node, str(repository["nameWithOwner"]))
@@ -115,7 +115,7 @@ func (p *Provider) ListPRsByRepo(ctx context.Context, repo ports.SCMRepo, update
 		}
 		cursor := pageInfoEndCursor(pulls)
 		if cursor == "" {
-			return nil, errors.Errorf("github scm: PR list page for %s missing end cursor", repoFullName(repo))
+			return nil, errors.Errorf("github scm: MR list page for %s missing end cursor", repoFullName(repo))
 		}
 		vars["after"], vars["first"] = cursor, prListPageSize
 	}
@@ -185,7 +185,7 @@ func (p *Provider) openPullsByHead(ctx context.Context, repo ports.SCMRepo, bran
 		}
 		var pulls []restListPull
 		if err := json.Unmarshal(resp.Body, &pulls); err != nil {
-			return nil, errors.Errorf("github scm: decode branch PR list: %w", err)
+			return nil, errors.Errorf("github scm: decode branch MR list: %w", err)
 		}
 		return pulls, nil
 	}
@@ -400,7 +400,7 @@ func (p *Provider) FetchPullRequests(ctx context.Context, refs []ports.SCMPRRef)
 				Host:     ref.Repo.Host,
 				Repo:     repoFullName(ref.Repo),
 				PR:       ports.SCMPRObservation{Number: ref.Number, URL: ref.URL},
-				Error:    errors.Errorf("%w: pull request %s#%d not in batch response", ErrNotFound, repoFullName(ref.Repo), ref.Number),
+				Error:    errors.Errorf("%w: merge request %s#%d not in batch response", ErrNotFound, repoFullName(ref.Repo), ref.Number),
 			}
 			continue
 		}
@@ -676,7 +676,7 @@ func (p *Provider) fetchRemainingCheckContexts(ctx context.Context, ref ports.SC
 		repoData, _ := data["repo"].(map[string]any)
 		pagePR, _ := repoData["pullRequest"].(map[string]any)
 		if pagePR == nil {
-			return errors.Errorf("%w: pull request not found in check context response", ErrNotFound)
+			return errors.Errorf("%w: merge request not found in check context response", ErrNotFound)
 		}
 		pageContexts := statusContexts(pagePR)
 		if pageContexts == nil {
@@ -1123,7 +1123,7 @@ func (p *Provider) fetchReviewThreadPage(ctx context.Context, ref ports.SCMPRRef
 	repoData, _ := data["repo"].(map[string]any)
 	pr, _ := repoData["pullRequest"].(map[string]any)
 	if pr == nil {
-		return nil, nil, "", nil, errors.Errorf("%w: pull request not found in review response", ErrNotFound)
+		return nil, nil, "", nil, errors.Errorf("%w: merge request not found in review response", ErrNotFound)
 	}
 	decision := string(reviewDecisionFromGraphQL(pr))
 	reviewSummaries, _ := pr["reviewSummaries"].(map[string]any)

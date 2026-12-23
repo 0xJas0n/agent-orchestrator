@@ -186,7 +186,7 @@ function ReviewDetailContent() {
 		return () => clearTimeout(timer);
 	}, [autoReviewFailureId, dismissedAutoFailureId]);
 	useLayoutEffect(() => navigation.setOptions({
-		title: review ? `PR #${review.prNumber}` : "Pull request",
+		title: review ? `MR #${review.prNumber}` : "Merge request",
 		headerTitleStyle: { color: t.textPrimary, fontFamily: "DMSans_600SemiBold", fontWeight: "600" },
 	}), [navigation, review?.prNumber, t.textPrimary]);
 	// Memoized: each new element re-registers the header's items, and the page
@@ -196,7 +196,7 @@ function ReviewDetailContent() {
 	const harness = data?.reviewerHarness;
 	const headerItems = useMemo(() => reviewPRUrl ? (
 		<Stack.Toolbar placement="right">
-			<Stack.Toolbar.Button icon={toolbarIcon("openExternal")} accessibilityLabel={`Open pull request ${reviewPRNumber} in GitHub`} onPress={() => void openGitHub(reviewPRUrl)} />
+			<Stack.Toolbar.Button icon={toolbarIcon("openExternal")} accessibilityLabel={`Open merge request ${reviewPRNumber} in GitHub`} onPress={() => void openGitHub(reviewPRUrl)} />
 			{guest ? null : <Stack.Toolbar.Button icon={toolbarIcon("more")} accessibilityLabel="More review actions" onPress={() => router.push({ pathname: "/sheets/review-actions", params: { sessionId, prUrl: reviewPRUrl, reviewer: harness ?? "", hostId: routeHostId } })} />}
 		</Stack.Toolbar>
 	) : null, [guest, harness, reviewPRNumber, reviewPRUrl, routeHostId, router, sessionId]);
@@ -282,9 +282,9 @@ function ReviewDetailContent() {
 	};
 
 	if (!hostMatches) return <View style={styles.center}><EmptyState icon="git-pull-request" title="Review belongs to another machine" message="Open it from that machine's session." /></View>;
-	if (signedOut) return <View style={styles.center}><EmptyState icon="git-pull-request" title="Signed out of Orchestrator Cloud" message="Sign in from Settings to see this pull request." /></View>;
+	if (signedOut) return <View style={styles.center}><EmptyState icon="git-pull-request" title="Signed out of Orchestrator Cloud" message="Sign in from Settings to see this merge request." /></View>;
 	if (!data && !error) return <View style={styles.center}><Spinner size="large" accessibilityLabel="Loading review" /></View>;
-	if (!data || !review) return <EmptyState icon={error ? "warning" : "git-pull-request"} iconColor={error ? t.red : undefined} title={error ? "Could not load review" : "No review found"} message={error || "Orchestrator has no review state for this pull request yet."} action={<Button title="Try again" icon="refresh" onPress={() => void load()} />} />;
+	if (!data || !review) return <EmptyState icon={error ? "warning" : "git-pull-request"} iconColor={error ? t.red : undefined} title={error ? "Could not load review" : "No review found"} message={error || "Orchestrator has no review state for this merge request yet."} action={<Button title="Try again" icon="refresh" onPress={() => void load()} />} />;
 	// One button for the whole session, as on desktop. Automatic review does not lock it.
 	const primaryAction = reviewNowAction(data, review);
 	const openReviewer = () => {
@@ -390,7 +390,7 @@ function ReviewDetailContent() {
 	const method = methodOffered ? mergeMethod : "squash";
 	const closedPR = pr?.state === "merged" || pr?.state === "closed";
 	// Kept with the merge, so a page opened after it failed still says why.
-	const mergeError = trackedMerge?.status === "failed" && pr ? userFacingError(trackedMerge.error, `Could not merge PR #${pr.number}.`) : "";
+	const mergeError = trackedMerge?.status === "failed" && pr ? userFacingError(trackedMerge.error, `Could not merge MR #${pr.number}.`) : "";
 	// The swipe itself is the confirmation; only the screen reader path asks again.
 	// Everything after the call runs whether or not this page is still shown.
 	const runMerge = async (): Promise<boolean> => {
@@ -416,8 +416,8 @@ function ReviewDetailContent() {
 	};
 	const confirmMerge = () => {
 		if (!pr || !merge?.canMerge || mutation || !connection()) return;
-		const how = pr.mergeQueueRequired ? `This adds PR #${pr.number} to the merge queue.` : `This will ${method === "squash" ? "squash-merge" : method === "rebase" ? "rebase and merge" : "merge"} PR #${pr.number} in the remote repository.`;
-		Alert.alert(`Merge PR #${pr.number}?`, how, [
+		const how = pr.mergeQueueRequired ? `This adds MR #${pr.number} to the merge queue.` : `This will ${method === "squash" ? "squash-merge" : method === "rebase" ? "rebase and merge" : "merge"} MR #${pr.number} in the remote repository.`;
+		Alert.alert(`Merge MR #${pr.number}?`, how, [
 			{ text: "Cancel", style: "cancel" },
 			{ text: "Merge", onPress: () => void runMerge() },
 		]);
@@ -445,9 +445,9 @@ function ReviewDetailContent() {
 	const changeState = (action: PRStateAction) => {
 		if (!pr || mutation) return;
 		if (action !== "close") { void runStateAction(action); return; }
-		Alert.alert(`Close PR #${pr.number}?`, `This closes PR #${pr.number} without merging it. You can reopen it later.`, [
+		Alert.alert(`Close MR #${pr.number}?`, `This closes MR #${pr.number} without merging it. You can reopen it later.`, [
 			{ text: "Cancel", style: "cancel" },
-			{ text: "Close pull request", style: "destructive", onPress: () => void runStateAction("close") },
+			{ text: "Close merge request", style: "destructive", onPress: () => void runStateAction("close") },
 		]);
 	};
 	const removeFromQueue = async () => {
@@ -464,7 +464,7 @@ function ReviewDetailContent() {
 			setLeftQueue(pr.url);
 			await load(true);
 		} catch (value) {
-			setError(userFacingError(value, `Could not remove PR #${pr.number} from the merge queue.`));
+			setError(userFacingError(value, `Could not remove MR #${pr.number} from the merge queue.`));
 		} finally {
 			setMutation(undefined);
 		}
@@ -483,7 +483,7 @@ function ReviewDetailContent() {
 		...(controls.restore ? [{ id: "restore", label: "Restore reviewer", icon: "refresh" as const, onPress: () => void restoreReviewer() }] : []),
 		...(controls.stop && !autoReviewEnabled ? [{ id: "stop", label: "Stop reviewer session", icon: "stop" as const, destructive: true, onPress: confirmKillReviewer }] : []),
 	];
-	const closedNote = closedPR ? `No new reviews: this pull request is ${pr?.state}.` : undefined;
+	const closedNote = closedPR ? `No new reviews: this merge request is ${pr?.state}.` : undefined;
 
 	return (
 		<View style={styles.screen}>
@@ -491,12 +491,12 @@ function ReviewDetailContent() {
 		<ScrollView style={styles.scroll} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} {...refreshControlColors(t)} />}>
 			{pr ? <PRHeader pr={pr} now={now} canChangeState={canChangeState} changing={stateChanging} onStateAction={changeState} /> : <>
 				{/* The PR's summary hasn't been read: what the review knows of it. */}
-				<ListSectionHeader label="Pull request" />
+				<ListSectionHeader label="Merge request" />
 				<View style={styles.row}>
 					<View style={styles.main}>
 						<View style={styles.eyebrow}>
 							<Feather name="git-pull-request" size={iconSize.sm} color={t.textSecondary} />
-							<Text style={styles.eyebrowText} numberOfLines={1}>PR #{review.prNumber}</Text>
+							<Text style={styles.eyebrowText} numberOfLines={1}>MR #{review.prNumber}</Text>
 						</View>
 						<Text style={styles.title} numberOfLines={2}>{review.title}</Text>
 					</View>
@@ -507,7 +507,7 @@ function ReviewDetailContent() {
 					value={section}
 					options={[{ key: "overview", label: prSectionLabel("overview", 0) }, { key: "comments", label: prSectionLabel("comments", block?.openCount ?? 0) }]}
 					onChange={(next) => { haptics.select(); setSection(next); }}
-					accessibilityLabel="Pull request section"
+					accessibilityLabel="Merge request section"
 					testID="pr-section"
 				/>
 			</View>
@@ -664,7 +664,7 @@ function RequestMerge({ backend, sessionId, pr, refreshKey }: { backend: ReviewB
 			if (isAppActive()) readRef.current?.();
 		} catch (cause) {
 			if (!mountedRef.current) return;
-			setFailure(userFacingError(cause, `Could not ask to merge PR #${pr.number}.`));
+			setFailure(userFacingError(cause, `Could not ask to merge MR #${pr.number}.`));
 		} finally {
 			if (mountedRef.current) setBusy(false);
 		}
@@ -758,10 +758,10 @@ const STATE_AFTER: Partial<Record<PRStateAction, SessionPRSummary["state"]>> = {
 
 function stateFailure(action: PRStateAction, number: number): string {
 	switch (action) {
-		case "ready": return `Could not mark PR #${number} ready for review.`;
-		case "draft": return `Could not convert PR #${number} to a draft.`;
-		case "close": return `Could not close PR #${number}.`;
-		default: return `Could not reopen PR #${number}.`;
+		case "ready": return `Could not mark MR #${number} ready for review.`;
+		case "draft": return `Could not convert MR #${number} to a draft.`;
+		case "close": return `Could not close MR #${number}.`;
+		default: return `Could not reopen MR #${number}.`;
 	}
 }
 

@@ -21,7 +21,7 @@ vi.mock("react-native", async () => {
 		ActivityIndicator: "ActivityIndicator", RefreshControl: "RefreshControl", View: "View", Text: "Text", Platform: { OS: "ios" },
 		StyleSheet: { create: (styles: object) => styles, hairlineWidth: 1 },
 		Pressable: ({ children, ...props }: { children?: React.ReactNode; accessibilityRole?: string; accessibilityLabel?: string }) => {
-			if (props.accessibilityRole === "button" && props.accessibilityLabel?.includes("Pull request")) fixture.cardRenders.push(props.accessibilityLabel);
+			if (props.accessibilityRole === "button" && props.accessibilityLabel?.includes("Merge request")) fixture.cardRenders.push(props.accessibilityLabel);
 			return React.createElement("Pressable", props, children);
 		},
 		SectionList: ({ sections, renderItem, ...props }: { sections: { key: string; data: unknown[] }[]; renderItem: (args: { item: unknown; index: number; section: { key: string; data: unknown[] } }) => React.ReactNode }) =>
@@ -112,7 +112,7 @@ it("says a row is merging while its merge runs, and moves it out of Open once it
 	let land!: () => void;
 	let merged!: Promise<void>;
 	act(() => { merged = trackPRMerge(prMergeKey("mac", "https://github.com/ao/test/pull/7"), () => new Promise<void>((resolve) => { land = resolve; })); });
-	const cards = () => renderer!.root.findAll((node) => (node.type as unknown) === "Pressable" && String(node.props.accessibilityLabel).includes("Pull request 7")).map((node) => String(node.props.accessibilityLabel));
+	const cards = () => renderer!.root.findAll((node) => (node.type as unknown) === "Pressable" && String(node.props.accessibilityLabel).includes("Merge request 7")).map((node) => String(node.props.accessibilityLabel));
 	expect(cards()).toEqual([expect.stringContaining("Task on mac"), expect.stringContaining("Task on windows")]);
 	expect(cards()[0]).toContain("Merging");
 	expect(cards()[1]).not.toContain("Merging");
@@ -122,14 +122,14 @@ it("says a row is merging while its merge runs, and moves it out of Open once it
 });
 
 // A page now, mounted only when opened, so its details load straight away.
-it("loads PR details as the page opens, without reloading them on its first focus", () => {
+it("loads MR details as the page opens, without reloading them on its first focus", () => {
 	act(() => { renderer = create(<PRsScreen />); });
 	expect(fixture.summaryTargets.at(-1)).toHaveLength(2);
 	act(() => fixture.focus?.());
 	expect(fixture.reload).not.toHaveBeenCalled();
 });
 
-it("revalidates PR details on a later return but not on quick ones", () => {
+it("revalidates MR details on a later return but not on quick ones", () => {
 	const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
 	act(() => { renderer = create(<PRsScreen />); });
 	act(() => fixture.focus?.());
@@ -143,7 +143,7 @@ it("revalidates PR details on a later return but not on quick ones", () => {
 	expect(fixture.reload).toHaveBeenCalledTimes(1);
 });
 
-it("does not rebuild PR sections or redraw cards when only host sync/notifications change", () => {
+it("does not rebuild MR sections or redraw cards when only host sync/notifications change", () => {
 	act(() => { renderer = create(<PRsScreen />); });
 	const before = renderer!.root.findByType("SectionList" as never).props.sections;
 	fixture.cardRenders = [];
@@ -152,7 +152,7 @@ it("does not rebuild PR sections or redraw cards when only host sync/notificatio
 	expect(renderer!.root.findByType("SectionList" as never).props.sections).toBe(before);
 	expect(fixture.cardRenders).toEqual([]);
 });
-it("keeps matching PR numbers on different hosts and updates only the changed worker", () => {
+it("keeps matching MR numbers on different hosts and updates only the changed worker", () => {
 	act(() => { renderer = create(<PRsScreen />); });
 	expect(fixture.cardRenders).toHaveLength(2);
 	fixture.cardRenders = [];
@@ -165,37 +165,37 @@ it("keeps matching PR numbers on different hosts and updates only the changed wo
 it("redraws only the card whose rich summary has loaded", () => {
 	act(() => { renderer = create(<PRsScreen />); });
 	fixture.cardRenders = [];
-	fixture.summaries.set("mac", { number: 7, state: "open", title: "Rich PR title", changedFiles: 0, additions: 0, deletions: 0 } as SessionPRSummary);
+	fixture.summaries.set("mac", { number: 7, state: "open", title: "Rich MR title", changedFiles: 0, additions: 0, deletions: 0 } as SessionPRSummary);
 	act(() => renderer!.update(<PRsScreen />));
 	expect(fixture.cardRenders).toHaveLength(1);
-	expect(fixture.cardRenders[0]).toContain("Rich PR title");
+	expect(fixture.cardRenders[0]).toContain("Rich MR title");
 });
 // The app drops a machine's verified connection on every app switch, and the
 // cards read their detail through it: they fell back to their thin version
 // until the connection was verified again.
 it("keeps a card's rich summary while its machine's connection is away", () => {
-	fixture.summaries.set("mac", { number: 7, state: "open", title: "Rich PR title", changedFiles: 0, additions: 0, deletions: 0 } as SessionPRSummary);
+	fixture.summaries.set("mac", { number: 7, state: "open", title: "Rich MR title", changedFiles: 0, additions: 0, deletions: 0 } as SessionPRSummary);
 	act(() => { renderer = create(<PRsScreen />); });
-	expect(fixture.cardRenders.some((label) => label.includes("Rich PR title"))).toBe(true);
+	expect(fixture.cardRenders.some((label) => label.includes("Rich MR title"))).toBe(true);
 	fixture.cardRenders = [];
 	const connected = fixture.configForHost.getMockImplementation()!;
 	try {
 		fixture.configForHost.mockImplementation(((hostId: string) => hostId === "mac" ? null : connected()) as never);
 		fixture.hostStates = fixture.hostStates.map((host) => host.hostId === "mac" ? { ...host, connection: "closed" } : host);
 		act(() => renderer!.update(<PRsScreen />));
-		expect(fixture.cardRenders.filter((label) => !label.includes("Rich PR title") && label.includes("Task on mac"))).toEqual([]);
+		expect(fixture.cardRenders.filter((label) => !label.includes("Rich MR title") && label.includes("Task on mac"))).toEqual([]);
 	} finally {
 		fixture.configForHost.mockImplementation(connected);
 	}
 });
 
-it("scopes PRs to the requested host and project", () => {
+it("scopes MRs to the requested host and project", () => {
 	fixture.params = { hostId: "windows", projectId: "same-project" };
 	act(() => { renderer = create(<PRsScreen />); });
 	expect(fixture.cardRenders).toHaveLength(1);
 	expect(fixture.cardRenders[0]).toContain("windows");
 });
-it("retains the default PR scroll buffer", () => {
+it("retains the default MR scroll buffer", () => {
 	act(() => { renderer = create(<PRsScreen />); });
 	const list = renderer!.root.findByType("SectionList" as never);
 	expect(list.props.windowSize).toBeUndefined();
@@ -208,7 +208,7 @@ it("shows the first load inside the list", () => {
 	fixture.hostStates = fixture.hostStates.map((host) => ({ ...host, sessions: [], loading: true }));
 	act(() => { renderer = create(<PRsScreen />); });
 	const list = renderer!.root.findByType("SectionList" as never);
-	expect(list.props.ListEmptyComponent.props.children.props.accessibilityLabel).toBe("Loading pull requests");
+	expect(list.props.ListEmptyComponent.props.children.props.accessibilityLabel).toBe("Loading merge requests");
 });
 
 it("heads the list with the Open / Merged / All filter and its counts", () => {
@@ -270,7 +270,7 @@ it("shows the pull-to-refresh spinner for a pull until the refresh lands", async
 });
 
 // iOS has no system confirmation for a copy; the page shows one.
-it("confirms a copied pull-request link without redrawing the cards", () => {
+it("confirms a copied merge-request link without redrawing the cards", () => {
 	act(() => { renderer = create(<PRsScreen />); });
 	fixture.cardRenders = [];
 	act(() => renderer!.root.findAllByType("MenuView" as never)[0].props.onPressAction({ nativeEvent: { event: "copyLink" } }));
@@ -301,11 +301,11 @@ it("keeps the plain empty state when a machine fails but Orchestrator Cloud answ
 	const emptyTitle = () => renderer!.root.findByType("SectionList" as never).props.ListEmptyComponent.props.title;
 	try {
 		act(() => { renderer = create(<PRsScreen />); });
-		expect(emptyTitle()).not.toBe("No pull requests");
+		expect(emptyTitle()).not.toBe("No merge requests");
 		act(() => renderer!.unmount());
 		withCloud.cloud = { orgId: "org" };
 		act(() => { renderer = create(<PRsScreen />); });
-		expect(emptyTitle()).toBe("No pull requests");
+		expect(emptyTitle()).toBe("No merge requests");
 	} finally {
 		delete withCloud.cloud;
 	}
@@ -313,7 +313,7 @@ it("keeps the plain empty state when a machine fails but Orchestrator Cloud answ
 
 // The poll carries live workers only, so a PR merged or closed by a session
 // that has ended comes from the machine's archive, read as the page opens.
-it("lists the merged PRs of ended sessions, read before Merged is opened", async () => {
+it("lists the merged MRs of ended sessions, read before Merged is opened", async () => {
 	fixture.hostStates = fixture.hostStates.map((host, index) => index === 0 ? { ...host, archive: { total: 5, byProject: {} } } : host);
 	const ended: HostedSession = { ...session("mac"), id: "ended", isTerminated: true, pr: undefined, prs: [{ number: 3, url: "https://github.com/ao/test/pull/3", state: "merged" }] };
 	const release = new Map<string, (page: PRStatePage) => void>();
@@ -347,7 +347,7 @@ it("lists the merged PRs of ended sessions, read before Merged is opened", async
 // opened, then jumped to include the archive (Merged 19 became Merged 153).
 // The daemon's totals count sessions, and one session can own several PRs, so
 // the counts come from the read rows, the same PRs the list shows.
-it("counts ended sessions' PRs, not their sessions, before any filter opens", async () => {
+it("counts ended sessions' MRs, not their sessions, before any filter opens", async () => {
 	fixture.hostStates = fixture.hostStates.map((host, index) => index === 0 ? { ...host, archive: { total: 3, byProject: {} } } : host);
 	fixture.allSessions = [session("mac"), { ...session("windows"), pr: { number: 8, url: "https://github.com/ao/test/pull/8", state: "merged" } }];
 	const ended = (id: string, prs: { number: number; state: "merged" | "closed" }[]): HostedSession =>
@@ -370,7 +370,7 @@ it("counts ended sessions' PRs, not their sessions, before any filter opens", as
 	expect(fixture.getArchivedPRSessions).toHaveBeenCalledTimes(2);
 });
 
-it("adds the closed PRs of ended sessions under All", async () => {
+it("adds the closed MRs of ended sessions under All", async () => {
 	fixture.hostStates = fixture.hostStates.map((host, index) => index === 0 ? { ...host, archive: { total: 5, byProject: {} } } : host);
 	const ended = (id: string, number: number, state: "merged" | "closed"): HostedSession =>
 		({ ...session("mac"), id, isTerminated: true, pr: undefined, prs: [{ number, url: `https://github.com/ao/test/pull/${number}`, state }] });

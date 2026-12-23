@@ -77,7 +77,7 @@ export function cloudSessionMenuGroups(state: CloudSessionMenuState): Conversati
 	const worker: ConversationMenuItem[] = [
 		...(state.shared ? [] : [item("pin")]),
 		...(state.canShare && !state.shared && !state.terminated ? [item("share")] : []),
-		...(state.pullRequest ? [{ ...item("pull_requests"), subtitle: `Pull request #${state.pullRequest.number}` }] : []),
+		...(state.pullRequest ? [{ ...item("pull_requests"), subtitle: `Merge request #${state.pullRequest.number}` }] : []),
 	];
 	// As a local chat's sheet: the switch sits with the session, above Archive.
 	const switchItem = state.terminated || !state.interfaceSwitch ? [] : [item(state.interfaceSwitch.to === "tui" ? "switch_tui" : "switch_chat")];

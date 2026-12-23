@@ -164,7 +164,7 @@ describe("theme-aware helpers", () => {
 	it("labels every status the daemon actually sends", () => {
 		expect(statusVisual(darkTheme, "no_signal").label).toBe("No signal");
 		expect(statusVisual(darkTheme, "exited").label).toBe("Exited");
-		expect(statusVisual(darkTheme, "draft").label).toBe("Draft PR");
+		expect(statusVisual(darkTheme, "draft").label).toBe("Draft MR");
 		expect(statusVisual(darkTheme, "unknown").label).toBe("Unknown");
 	});
 

@@ -91,7 +91,7 @@ func (p *Provider) StoreAttachments(ctx context.Context, batch ports.SCMAttachme
 	if err != nil {
 		return ports.SCMStoredAttachments{}, err
 	}
-	message := fmt.Sprintf("Attach files to PR #%d [skip ci]\n\nFiles attached to a pull request comment from AO (Agent Orchestrator).", ref.Number)
+	message := fmt.Sprintf("Attach files to MR #%d [skip ci]\n\nFiles attached to a merge request comment from AO (Agent Orchestrator).", ref.Number)
 	commitSHA, err := p.createAttachmentCommit(ctx, ref.Repo, message, treeSHA)
 	if err != nil {
 		return ports.SCMStoredAttachments{}, err
@@ -140,7 +140,7 @@ func (p *Provider) DiscardAttachments(ctx context.Context, ref ports.SCMPRRef, h
 
 func validAttachmentRef(ref ports.SCMPRRef) error {
 	if ref.Number <= 0 || strings.TrimSpace(ref.Repo.Owner) == "" || strings.TrimSpace(ref.Repo.Name) == "" {
-		return errors.Errorf("github scm: invalid pull request reference")
+		return errors.Errorf("github scm: invalid merge request reference")
 	}
 	return nil
 }

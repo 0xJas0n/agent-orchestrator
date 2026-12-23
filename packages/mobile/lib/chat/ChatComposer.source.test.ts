@@ -235,7 +235,7 @@ describe("composer chips", () => {
 	it("shows the session's state as chips that say where they lead", () => {
 		expect(composer).toContain("const chips = presence || prChip || changes || device || contextMeter || quotaChip ?");
 		expect(composer).toContain('accessibilityHint="Lists who has this session open" onPress={presence.onPress}');
-		expect(composer).toContain(`accessibilityHint={prChip.rows.length > 1 ? "Lists this worker's pull requests" : "Opens the pull request review"} onPress={openPullRequests}`);
+		expect(composer).toContain(`accessibilityHint={prChip.rows.length > 1 ? "Lists this worker's merge requests" : "Opens the merge request review"} onPress={openPullRequests}`);
 		expect(composer).toContain('accessibilityHint="Opens the changed files" onPress={changes.onOpen}');
 		expect(composer).toContain('accessibilityHint="Opens the device screen" onPress={device.onOpen}');
 		expect(composer).toContain('accessibilityHint="Opens context and usage" onPress={onOpenUsage}');
@@ -243,7 +243,7 @@ describe("composer chips", () => {
 
 	// The row scrolls sideways with no indicator, and the quota chip is the only
 	// quota warning: last, behind a PR and a changes chip, it starts off screen.
-	it("puts the quota chip right after the people chip, ahead of the PR, changes and context chips", () => {
+	it("puts the quota chip right after the people chip, ahead of the MR, changes and context chips", () => {
 		const at = (marker: string) => {
 			const index = composer.indexOf(marker);
 			expect(index, marker).toBeGreaterThan(-1);

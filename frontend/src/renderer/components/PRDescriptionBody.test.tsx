@@ -144,7 +144,7 @@ describe("PRDescriptionBody", () => {
 
   it("does not promise details that only the local GitHub observer fetches", () => {
     renderDescription(summary({ provider: "gitlab" }));
-    expect(screen.getByText("Not available for this pull request yet.")).toBeInTheDocument();
+    expect(screen.getByText("Not available for this merge request yet.")).toBeInTheDocument();
   });
 
   it("says when the body was cut short", () => {
@@ -152,7 +152,7 @@ describe("PRDescriptionBody", () => {
     expect(screen.getByText("The description is shortened.")).toBeInTheDocument();
   });
 
-  it("says a PR has no description once details are loaded", () => {
+  it("says an MR has no description once details are loaded", () => {
     renderDescription(loaded());
     expect(screen.getByText("No description")).toBeInTheDocument();
     expect(document.querySelector('[data-ruto-scene="prDescription"]')).toBeInTheDocument();

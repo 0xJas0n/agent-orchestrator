@@ -1308,7 +1308,7 @@ describe("CommandPalette actions", () => {
 	});
 });
 
-describe("CommandPalette PR and review actions", () => {
+describe("CommandPalette MR and review actions", () => {
 	const openPr = {
 		url: "https://github.com/o/r/pull/7",
 		number: 7,
@@ -1325,7 +1325,7 @@ describe("CommandPalette PR and review actions", () => {
 		prUrl: openPr.url,
 		status,
 		targetSha: "sha",
-		title: "PR 7",
+		title: "MR 7",
 	});
 
 	const mockReviews = (reviews: unknown[]) => {
@@ -1351,21 +1351,21 @@ describe("CommandPalette PR and review actions", () => {
 		return input;
 	}
 
-	it("opens the PR URL externally and closes", async () => {
+	it("opens the MR URL externally and closes", async () => {
 		await openPaletteWithQuery("open pr");
-		fireEvent.click(await screen.findByText(rowTitle("Open PR #7")));
+		fireEvent.click(await screen.findByText(rowTitle("Open MR #7")));
 		await waitFor(() => expect(openExternalMock).toHaveBeenCalledWith("https://github.com/o/r/pull/7"));
 		await waitFor(() => expect(paletteInput()).toBeNull());
 	});
 
-	it("copies the PR URL to the clipboard and closes", async () => {
+	it("copies the MR URL to the clipboard and closes", async () => {
 		await openPaletteWithQuery("copy pr");
-		fireEvent.click(await screen.findByText(rowTitle("Copy PR URL #7")));
+		fireEvent.click(await screen.findByText(rowTitle("Copy MR URL #7")));
 		await waitFor(() => expect(writeTextMock).toHaveBeenCalledWith("https://github.com/o/r/pull/7"));
 		await waitFor(() => expect(paletteInput()).toBeNull());
 	});
 
-	it("triggers a review for the PR's session and closes", async () => {
+	it("triggers a review for the MR's session and closes", async () => {
 		mockReviews([reviewState("needs_review")]);
 		await openPaletteWithQuery("review");
 		fireEvent.click(await screen.findByText(rowTitle("Review latest commit #7")));
@@ -1413,7 +1413,7 @@ describe("CommandPalette PR and review actions", () => {
 		await openPaletteWithQuery("#7");
 		// Open PR / Copy PR URL don't depend on review state; the mutating
 		// review action must not render until we actually know it's safe.
-		expect(await screen.findByText(rowTitle("Open PR #7"))).toBeInTheDocument();
+		expect(await screen.findByText(rowTitle("Open MR #7"))).toBeInTheDocument();
 		expect(screen.queryByText(rowTitle(/run review|re-run review|reviewing/i))).toBeNull();
 		await waitFor(() =>
 			expect(getMock).toHaveBeenCalledWith("/api/v1/sessions/{sessionId}/reviews", {
@@ -1466,7 +1466,7 @@ describe("CommandPalette PR and review actions", () => {
 
 		// The stale cached "needs_review" data must not surface as an enabled
 		// Run review action while the background refetch is still settling.
-		expect(await screen.findByText(rowTitle("Open PR #7"))).toBeInTheDocument();
+		expect(await screen.findByText(rowTitle("Open MR #7"))).toBeInTheDocument();
 		expect(screen.queryByText(rowTitle(/run review|re-run review/i))).toBeNull();
 		await waitFor(() =>
 			expect(getMock).toHaveBeenCalledWith("/api/v1/sessions/{sessionId}/reviews", {
@@ -1511,7 +1511,7 @@ describe("CommandPalette PR and review actions", () => {
 		act(() => useUiStore.getState().setCommandPaletteOpen(true));
 		const input = await screen.findByPlaceholderText(/search sessions/i);
 		fireEvent.change(input, { target: { value: "#7" } });
-		expect(await screen.findByText(rowTitle("Open PR #7"))).toBeInTheDocument();
+		expect(await screen.findByText(rowTitle("Open MR #7"))).toBeInTheDocument();
 		expect(screen.queryByText(rowTitle(/run review|re-run review/i))).toBeNull();
 		await act(async () => {
 			rejectReviews(new Error("network error"));

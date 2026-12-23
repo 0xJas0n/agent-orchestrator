@@ -83,9 +83,9 @@ test("Tab inserts the suggested next message for editing, and Enter sends the ed
 	await expect(composer).toBeFocused();
 	await expect(suggestion).toBeHidden();
 	expect(sent).toEqual([]);
-	await page.keyboard.type(" Include the fix in this PR.");
+	await page.keyboard.type(" Include the fix in this MR.");
 	await composer.press("Enter");
-	await expect.poll(() => sent).toEqual([`${prompt} Include the fix in this PR.`]);
+	await expect.poll(() => sent).toEqual([`${prompt} Include the fix in this MR.`]);
 });
 
 test("typing hides the suggestion and clearing the draft restores it for Tab acceptance @T0", async ({ page }) => {
@@ -162,7 +162,7 @@ test("a delayed suggestion does not overwrite a draft already being typed @T0", 
 
 test("a long suggestion wraps within the empty composer at a narrow window width @T0", async ({ page }) => {
 	await page.setViewportSize({ width: 480, height: 900 });
-	const longPrompt = "Fix the reconnect test to accept either acknowledgment or command as its first frame, add coverage for both frame orders, and rerun the browser runtime package race tests before updating the pull request with the result.";
+	const longPrompt = "Fix the reconnect test to accept either acknowledgment or command as its first frame, add coverage for both frame orders, and rerun the browser runtime package race tests before updating the merge request with the result.";
 	const { composer, suggestion } = await openChat(page, Promise.resolve(), longPrompt);
 	await expect(suggestion).toHaveText(longPrompt);
 	await expect(composer).toHaveText("");

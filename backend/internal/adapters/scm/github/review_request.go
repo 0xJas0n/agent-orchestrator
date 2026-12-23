@@ -19,7 +19,7 @@ func (p *Provider) RequestReview(ctx context.Context, request ports.SCMReviewReq
 		return errors.Errorf("github scm: review requester is not configured")
 	}
 	if request.PR.Number <= 0 || strings.TrimSpace(request.PR.Repo.Owner) == "" || strings.TrimSpace(request.PR.Repo.Name) == "" {
-		return errors.Errorf("github scm: invalid pull request reference")
+		return errors.Errorf("github scm: invalid merge request reference")
 	}
 	reviewer := strings.TrimSpace(strings.TrimPrefix(request.Reviewer, "@"))
 	if reviewer == "" {

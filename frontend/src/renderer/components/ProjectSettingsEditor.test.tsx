@@ -39,7 +39,7 @@ describe.each([false, true])("shared settings page, Cloud=%s", (cloud) => {
 		const save = vi.fn().mockReturnValue(new Promise<object>((resolve) => { finish = resolve; }));
 		const { onSaveState } = setup(cloud, save);
 		await edit("Project name", "New name");
-		await userEvent.click(screen.getByRole("switch", { name: "Auto review PRs" }));
+		await userEvent.click(screen.getByRole("switch", { name: "Auto review MRs" }));
 		const nameRow = screen.getByTestId("setting-displayName");
 		const toggleRow = screen.getByTestId("setting-autoReview");
 		expect(within(nameRow).queryByText(/Unsaved changes/)).not.toBeInTheDocument();
@@ -92,7 +92,7 @@ describe.each([false, true])("shared settings page, Cloud=%s", (cloud) => {
 		const save = vi.fn().mockRejectedValueOnce(new Error("Save rejected")).mockResolvedValue({});
 		const { onSaveState, unmount } = setup(cloud, save);
 		await edit("Project name", "Draft name");
-		await userEvent.click(screen.getByRole("switch", { name: "Auto review PRs" }));
+		await userEvent.click(screen.getByRole("switch", { name: "Auto review MRs" }));
 		fireEvent.submit(document.getElementById("project-settings-form")!);
 		await waitFor(() => expect(onSaveState).toHaveBeenLastCalledWith(expect.objectContaining({ phase: "failed", error: "Save rejected" })));
 		expect(within(screen.getByTestId("setting-displayName")).getByText(/Unsaved changes.*Save rejected/)).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe.each([false, true])("shared settings page, Cloud=%s", (cloud) => {
 		unmount();
 		setup(cloud, save, { ...initialValues, displayName: "Draft name", autoReview: false });
 		expect(screen.getByText("Draft name")).toBeInTheDocument();
-		expect(screen.getByRole("switch", { name: "Auto review PRs" })).not.toBeChecked();
+		expect(screen.getByRole("switch", { name: "Auto review MRs" })).not.toBeChecked();
 		expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
 	});
 
@@ -122,13 +122,13 @@ describe.each([false, true])("shared settings page, Cloud=%s", (cloud) => {
 	it("reopens with saved values after a refused change", async () => {
 		const save = vi.fn().mockRejectedValue(new Error("Save rejected"));
 		const { onSaveState, unmount } = setup(cloud, save);
-		await userEvent.click(screen.getByRole("switch", { name: "Auto review PRs" }));
+		await userEvent.click(screen.getByRole("switch", { name: "Auto review MRs" }));
 		fireEvent.submit(document.getElementById("project-settings-form")!);
 		await waitFor(() => expect(onSaveState).toHaveBeenLastCalledWith(expect.objectContaining({ phase: "failed" })));
 		expect(within(screen.getByTestId("setting-autoReview")).getByText(/Unsaved changes.*Save rejected/)).toBeInTheDocument();
 		unmount();
 		setup(cloud);
-		expect(screen.getByRole("switch", { name: "Auto review PRs" })).toBeChecked();
+		expect(screen.getByRole("switch", { name: "Auto review MRs" })).toBeChecked();
 		expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
 	});
 
@@ -136,7 +136,7 @@ describe.each([false, true])("shared settings page, Cloud=%s", (cloud) => {
 		if (cloud) return;
 		const save = vi.fn().mockResolvedValue({});
 		const { onSaveState } = setup(cloud, save, { ...initialValues, orchestratorAgent: "" });
-		await userEvent.click(screen.getByRole("switch", { name: "Auto review PRs" }));
+		await userEvent.click(screen.getByRole("switch", { name: "Auto review MRs" }));
 		fireEvent.submit(document.getElementById("project-settings-form")!);
 		await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
 		await waitFor(() => expect(onSaveState).toHaveBeenLastCalledWith(expect.objectContaining({ phase: "saved", dirty: false })));
