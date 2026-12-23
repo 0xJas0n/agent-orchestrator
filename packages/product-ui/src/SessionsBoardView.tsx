@@ -5,6 +5,7 @@ import {
 	type HTMLAttributes,
 	type ReactNode,
 } from "react";
+import { BoardLaneMoves } from "./BoardLaneMoves";
 import type { ExternalLinkComponent } from "./external-link";
 import {
 	CircleDotIcon,
@@ -164,9 +165,14 @@ export function SessionsBoardGridView<TSession extends BoardSessionPresentation>
 	}
 
 	return (
-		<div
+		<BoardLaneMoves
 			className="board-horizontal-scrollbar scrollbar-none h-full overflow-x-auto overflow-y-hidden"
-			data-testid="board-horizontal-scroll"
+			columns={columns}
+			sessions={sessions.map((session) => ({
+				id: session.id,
+				lane: toKanbanColumn(session.kanbanColumn, session.status),
+				settled: !session.statusReadiness || session.statusReadiness === "ready",
+			}))}
 		>
 			<div className="relative grid h-full min-w-[64rem] grid-cols-4 divide-x divide-border-strong xl:min-w-0">
 				<div
@@ -183,7 +189,7 @@ export function SessionsBoardGridView<TSession extends BoardSessionPresentation>
 					/>
 				))}
 			</div>
-		</div>
+		</BoardLaneMoves>
 	);
 }
 
@@ -210,18 +216,18 @@ function BoardColumnView<TSession extends BoardSessionPresentation>({
 			data-testid="board-column"
 			data-column={column.column}
 		>
-			<div className="flex h-12 shrink-0 items-center gap-2.5 px-4" data-telemetry-zone="board.column_header">
+			<div className="flex h-12 shrink-0 items-center gap-2.5 px-4" data-lane-header="" data-telemetry-zone="board.column_header">
 				<span
 					data-testid="board-column-swatch"
 					className="size-[var(--size-swatch)] rounded-full"
 					style={{ backgroundColor: column.dot }}
 				/>
-				<span className={cn("text-xs font-medium", column.titleClassName)}>
+				<span className={cn("text-xs font-medium", column.titleClassName)} data-lane-label="">
 					{column.label}
 				</span>
-				<span className="ml-auto tabular-nums text-xs leading-none text-passive">{ordered.length}</span>
+				<span className="ml-auto tabular-nums text-xs leading-none text-passive" data-lane-count="">{ordered.length}</span>
 			</div>
-			<div className="scrollbar-none min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-3" data-telemetry-zone="board.column_body">
+			<div className="scrollbar-none min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-3" data-lane-body="" data-telemetry-zone="board.column_body">
 				<div className="flex min-h-full flex-col gap-2.5">
 					{ordered.map((session) => (
 						<Fragment key={session.id}>{renderSessionCard(session)}</Fragment>
