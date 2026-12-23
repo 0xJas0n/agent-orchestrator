@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { CircleAlert, CircleCheck, CircleStop, Loader2, SpinningIcon } from "@/components/app-icons";
 import { useBackgroundTaskOutput, useBackgroundTasks, type BackgroundTask } from "../hooks/useBackgroundTasks";
 import { fetchActivityOutput } from "../hooks/useConversation";
-import { isTestCommand, parseTestCounts, testVerdict, type TestCounts } from "../lib/test-runs";
+import { awaitsApproval, isBackgroundLaunch, isTestCommand, parseTestCounts, testVerdict, type TestCounts } from "../lib/test-runs";
 import type { ConversationActivity, ConversationItem } from "../types/conversation";
 import type { WorkspaceSession } from "../types/workspace";
 import { supportsBackgroundTasks } from "./BackgroundTasks";
@@ -17,14 +17,16 @@ type TestRun = { key: string; command: string; startedAt?: number } & (
 	| { source: "task"; task: BackgroundTask }
 );
 
-const isRunning = (run: TestRun) => (run.source === "activity" ? run.activity.status : run.task.state) === "running";
+// Some providers report a command that is executing as `pending` until it ends.
+const isActive = (activity: ConversationActivity) => activity.status === "running" || activity.status === "pending";
+const isRunning = (run: TestRun) => (run.source === "activity" ? isActive(run.activity) : run.task.state === "running");
 
 function testRuns(items: readonly ConversationItem[], tasks: readonly BackgroundTask[]): TestRun[] {
 	const runs: TestRun[] = [];
 	for (const item of items) {
 		if (item.kind !== "activity" || item.activityKind !== "command") continue;
 		const command = item.detail?.command;
-		if (!command || !isTestCommand(command)) continue;
+		if (!command || !isTestCommand(command) || isBackgroundLaunch(item) || awaitsApproval(item, items)) continue;
 		runs.push({ key: item.id, command, startedAt: Date.parse(item.createdAt), source: "activity", activity: item });
 	}
 	// A provider may list a command still in the timeline as a task too.
@@ -48,7 +50,9 @@ function formatDuration(ms: number): string {
 export function SessionTestRuns({ session, hostId, items }: { session: WorkspaceSession; hostId?: string; items: readonly ConversationItem[] }) {
 	const { t } = useTranslation();
 	const tasksQuery = useBackgroundTasks(session.id, supportsBackgroundTasks(session), false, hostId);
-	const runs = testRuns(items, tasksQuery.data?.tasks ?? []);
+	// A disabled or failing query keeps its last reading, where a task may still look like it runs.
+	const tasks = supportsBackgroundTasks(session) && !tasksQuery.isError ? tasksQuery.data?.tasks : undefined;
+	const runs = testRuns(items, tasks ?? []);
 	// Only runs seen running show a result, so opening a chat never replays old ones.
 	const seen = useRef(new Map<string, number | null>());
 	const [, setTick] = useState(0);
@@ -89,7 +93,7 @@ export function SessionTestRuns({ session, hostId, items }: { session: Workspace
 type RowProps = { run: TestRun; sessionId: string; hostId?: string; elapsed: string | null };
 
 function ActivityRun({ run, activity, sessionId, hostId, elapsed }: RowProps & { activity: ConversationActivity }) {
-	const running = activity.status === "running";
+	const running = isActive(activity);
 	const detail = activity.detail;
 	// A timeline page keeps only the ends of a long output; counting needs all of it.
 	const full = useQuery({

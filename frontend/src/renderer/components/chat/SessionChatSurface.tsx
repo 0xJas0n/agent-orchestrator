@@ -81,6 +81,8 @@ import { AGENT_SWITCH_FAILED } from "../../lib/composer-send-failure";
 import { uiUsage } from "../../lib/ui-usage-telemetry";
 import { SessionBackgroundTasks } from "../BackgroundTasks";
 import { SessionTestRuns } from "../TestRuns";
+import { isTestRunItem } from "../../lib/test-runs";
+import { useStableValue } from "../../lib/stable-list";
 import { useConnectorRestartStore, type ReadyConnector } from "../../stores/connector-restart-store";
 import { ChatConnectorsMenu } from "./ChatConnectorsMenu";
 import { ConnectorProposalDock, connectorAskIn } from "./ConnectorProposalDock";
@@ -1001,10 +1003,12 @@ export const SessionChatSurface = memo(function SessionChatSurface({
 	useEffect(() => {
 		if (switchNoticeShown) uiUsage.errorShown("composer_send_failed", "inline", "composer", AGENT_SWITCH_FAILED);
 	}, [switchNoticeShown, switchError]);
+	// `composerNotice` must not change on every streamed delta: it re-renders the composer.
+	const testRunItems = useStableValue((snapshot?.items ?? NO_ITEMS).filter(isTestRunItem));
 	const composerNotice = useMemo(
 		() => (
 			<>
-				<SessionTestRuns key={`test-runs-${session.id}`} session={session} hostId={hostId} items={snapshot?.items ?? NO_ITEMS} />
+				<SessionTestRuns key={`test-runs-${session.id}`} session={session} hostId={hostId} items={testRunItems} />
 				<SessionBackgroundTasks session={session} hostId={hostId} onOpenTask={openBackgroundTask} />
 				<SessionRestoreComposerRow key={`restore-row-${session.id}`} session={session} hostId={hostId} readOnly={newWorkDisabled || savedCopy} />
 				{interfaceSwitch?.errorNotice ?? (switchError ? (
@@ -1025,7 +1029,7 @@ export const SessionChatSurface = memo(function SessionChatSurface({
 		[
 			session,
 			hostId,
-			snapshot?.items,
+			testRunItems,
 			openBackgroundTask,
 			newWorkDisabled,
 			savedCopy,

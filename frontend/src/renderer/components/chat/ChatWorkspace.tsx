@@ -122,7 +122,7 @@ import {
 } from "../../lib/chat-drafts";
 import { purgeFileAttachments, purgeFileAttachmentsForSession } from "../../hooks/useFileAttachments";
 import { setChatDraftBoundary } from "../../lib/chat-draft-boundary";
-import { sameContent, useStableList } from "../../lib/stable-list";
+import { sameContent, useStableList, useStableValue } from "../../lib/stable-list";
 import { revealSelectedTab, useTabScrollEdges } from "../../hooks/useTabScrollEdges";
 import { useSidebarChromeClearanceRef } from "../../hooks/useSidebarChromeGeometry";
 import { apiErrorCode, apiErrorMessage, getApiBaseUrl, subscribeApiBaseUrl } from "../../lib/api-client";
@@ -9230,13 +9230,6 @@ function useStableCallback<Args extends unknown[], Result>(
 	return useCallback((...args: Args) => latest.current?.(...args), []);
 }
 
-
-/** Retain an unchanged JSON-shaped value across snapshot refreshes. */
-function useStableValue<T>(value: T): T {
-	const previous = useRef(value);
-	if (!sameContent(previous.current, value)) previous.current = value;
-	return previous.current;
-}
 
 /** A settling turn's rows from just before the fold, and the one at the top of the view. */
 // A turn a fork can copy: finished, not still running.
