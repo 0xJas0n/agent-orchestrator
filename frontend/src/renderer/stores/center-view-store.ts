@@ -11,6 +11,8 @@ type CenterViewState = {
 	reviewerChatIds: Record<string, string | null>;
 	fileTabs: Record<string, SessionFileTabState>;
 	fileRequests: Record<string, Record<string, CenterFileOpenRequest>>;
+	/** Cloud reviewers already brought forward once, keyed by session and handle. */
+	openedCloudReviewers: Record<string, true>;
 };
 
 /** What each session has in front in its center pane. SessionView unmounts off its route, so it cannot own this. */
@@ -19,6 +21,7 @@ export const useCenterViewStore = create<CenterViewState>(() => ({
 	reviewerChatIds: {},
 	fileTabs: {},
 	fileRequests: {},
+	openedCloudReviewers: {},
 }));
 
 const apply = <T>(next: SetStateAction<T>, current: T) => (typeof next === "function" ? (next as (value: T) => T)(current) : next);
