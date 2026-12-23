@@ -134,8 +134,8 @@ export const mockWorkspaces: WorkspaceSummary[] = [
 				commitMessage: "wire readme browser preview",
 				prs: [
 					demoPr(319, "open", "passing", "none"),
-					demoPr(320, "open", "pending", "none", "unknown"),
-					demoPr(321, "draft", "pending", "none", "unknown"),
+					demoPr(320, "draft", "pending", "none", "unknown"),
+					demoPr(321, "merged", "passing", "changes_requested"),
 				],
 			},
 			{
@@ -183,9 +183,9 @@ export const mockWorkspaces: WorkspaceSummary[] = [
 				provider: "grok",
 				branch: "demo/new-task-flake",
 				status: "ci_failed",
-				kanbanColumn: "validating",
-				displayStatus: "Fixing CI failures",
-				autoInjectCI: true,
+				kanbanColumn: "needs_review",
+				displayStatus: "CI failing",
+				autoInjectCI: false,
 				createdAt: hoursAgo(8),
 				updatedAt: minutesAgo(46),
 				activity: { state: "idle", lastActivityAt: minutesAgo(46) },

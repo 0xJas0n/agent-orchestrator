@@ -1,15 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { openInspector } from "./support/open-inspector";
 
-// dev:web (VITE_NO_ELECTRON=1) serves lib/mock-data.ts. The api-gateway
-// workspace owns a "stacked-auth" session ("auth stack") carrying three PRs:
-// #41 open, #42 draft, #40 merged — the multi-PR-per-session case this suite
-// guards across the inspector rail.
+// dev:web (VITE_NO_ELECTRON=1) serves lib/mock-data.ts. The "demo-review-stack"
+// session carries three PRs: #319 open, #320 draft, #321 merged.
 
 test("the inspector rail stacks every MR a session owns, actionable-first", async ({ page }) => {
-	await page.goto("/");
-	await page.getByRole("button", { name: "Open auth stack" }).click();
-	await expect(page).toHaveURL(/sessions\/stacked-auth/);
+	await page.goto("/#/projects/ao-demo/sessions/demo-review-stack");
 
 	const inspector = await openInspector(page);
 
@@ -17,8 +13,7 @@ test("the inspector rail stacks every MR a session owns, actionable-first", asyn
 	await expect(inspector.getByText("Merge requests (3)")).toBeVisible();
 
 	// One card per PR, ordered open → draft → merged (the merged base sinks).
-	// Scope to the PR section: the Activity timeline also renders "Opened PR #n".
-	const prSection = inspector.locator("section.inspector-section", { hasText: "Merge requests (3)" });
-	const cards = prSection.locator("text=/^MR #\\d+$/");
-	await expect(cards).toHaveText(["MR #41", "MR #42", "MR #40"]);
+	// Scope to the cards: the Activity timeline also renders "Opened PR #n".
+	const cards = inspector.getByRole("article").getByText(/^MR #\d+$/);
+	await expect(cards).toHaveText(["MR #319", "MR #320", "MR #321"]);
 });

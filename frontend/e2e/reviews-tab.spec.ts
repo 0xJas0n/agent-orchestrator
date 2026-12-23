@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { serveMockScmSummary } from "./support/mock-scm";
 import { openInspector, openInspectorPanel } from "./support/open-inspector";
 
 // dev:web (VITE_NO_ELECTRON=1) serves lib/mock-data.ts. Use stable session URLs
@@ -35,6 +36,7 @@ test("reviewer controls and comment rows fit the inspector at minimum width", as
 		window.localStorage.setItem("ao.inspector.widthPx", "350");
 	});
 	await page.setViewportSize({ height: 900, width: 1100 });
+	await serveMockScmSummary(page, "demo-needs-input");
 	await page.goto("/#/projects/ao-demo/sessions/demo-needs-input");
 
 	const inspector = await openInspector(page);
