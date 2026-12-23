@@ -36,6 +36,7 @@ import {
 import type { ConversationActivity } from "../../types/conversation";
 import { EASE_OUT, MOTION_S } from "@/lib/motion";
 import { Pressable } from "../ui/pressable";
+import { ClippedPeek, ExpandableText, useRowPeek } from "./ExpandableText";
 
 /** At most this many avatars stack in the header; the count says the rest. */
 const STACKED_AVATARS = 3;
@@ -261,14 +262,14 @@ function TeamSummary({ counts }: { counts: StateCounts }) {
 	}
 	if (parts.length === 0) return null;
 	return (
-		<span className="min-w-0 truncate text-xs tabular-nums">
+		<ExpandableText className="text-xs tabular-nums">
 			{parts.map((part, index) => (
 				<Fragment key={part.key}>
 					{index > 0 ? <span className="text-passive"> · </span> : null}
 					<span className={part.className}>{part.text}</span>
 				</Fragment>
 			))}
-		</span>
+		</ExpandableText>
 	);
 }
 
@@ -291,9 +292,11 @@ export function SubagentRowButton({
 	expanded?: boolean;
 	}) {
 	const elapsed = elapsedLabel(agent, now);
-	return (
+	const peek = useRowPeek({ hasBody: true, open: Boolean(expanded), onToggle: onClick });
+	const row = (
 		<Pressable
 			type="button"
+			ref={peek.row.ref}
 			onClick={onClick}
 			aria-expanded={expanded}
 			data-thread-anchor=""
@@ -326,6 +329,13 @@ export function SubagentRowButton({
 				/>
 			</span>
 		</Pressable>
+	);
+	if (expanded === undefined) return <ClippedPeek>{row}</ClippedPeek>;
+	return (
+		<>
+			{row}
+			{peek.fullText}
+		</>
 	);
 }
 

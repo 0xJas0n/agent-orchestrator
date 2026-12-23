@@ -9,6 +9,7 @@ import { artifactDragProps } from "../../lib/reference-drag";
 import { useUiStore } from "../../stores/ui-store";
 import { artifactFileIcon } from "../artifact-file-icon";
 import { Pressable } from "../ui/pressable";
+import { ClippedPeek, ExpandableText } from "./ExpandableText";
 import { useChatArtifactFiles, useChatArtifactLinks, useChatArtifactRow, useChatArtifactsLoaded, useChatRemoteHost } from "./chat-image-source";
 
 /**
@@ -63,11 +64,11 @@ export function ReportedArtifactRow({ artifact }: { artifact: ReportedArtifact }
 			<div className={ROW_CLASS} data-testid="reported-artifact-row" title={unavailable}>
 				<Icon aria-hidden="true" className="size-icon-sm shrink-0 text-passive" />
 				<span className="shrink-0 font-medium text-muted-foreground">{t("chat.artifact.label")}</span>{" "}
-				<span className="min-w-0 shrink truncate text-muted-foreground">{artifact.name}</span>
+				<ExpandableText className="shrink text-muted-foreground">{artifact.name}</ExpandableText>
 				{unavailable ? (
 					<>
 						<span aria-hidden="true" className="shrink-0 text-passive">·</span>
-						<span className="min-w-0 flex-1 truncate text-muted-foreground">{unavailable}</span>
+						<ExpandableText className="flex-1 text-muted-foreground">{unavailable}</ExpandableText>
 					</>
 				) : null}
 				{follows ? <FollowArtifactList sessionId={chatArtifacts.sessionId} /> : null}
@@ -89,6 +90,7 @@ export function ReportedArtifactRow({ artifact }: { artifact: ReportedArtifact }
 	// The button's name is its visible text, "Artifact <name>", so voice control
 	// and screen readers name it as it reads on screen.
 	return (
+		<ClippedPeek>
 		<Pressable
 			className={cn("group rounded-md focus-visible:ring-1 focus-visible:ring-ring", ROW_CLASS)}
 			data-testid="reported-artifact-row"
@@ -101,5 +103,6 @@ export function ReportedArtifactRow({ artifact }: { artifact: ReportedArtifact }
 			{/* A flex row never draws this space; it keeps the name "Artifact <name>". */}{" "}
 			<span className="min-w-0 truncate text-muted-foreground group-hover:text-foreground">{artifact.name}</span>
 		</Pressable>
+		</ClippedPeek>
 	);
 }

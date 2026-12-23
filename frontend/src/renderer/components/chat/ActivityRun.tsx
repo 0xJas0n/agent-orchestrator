@@ -20,6 +20,7 @@ import { ChevronRight, Loader2, SpinningIcon, RunKindEdit, RunKindExecute, RunKi
 import { cn } from "../../lib/utils";
 import { ToolImageThumbsRow } from "./ToolImageThumbs";
 import { Pressable } from "../ui/pressable";
+import { useRowPeek } from "./ExpandableText";
 import { ActivityRail, ActivityRow, ActivityTransition, RevealedChatActivity } from "./ChatTimelineItems";
 import { useChatEntrance } from "./chat-entrance";
 import {
@@ -102,6 +103,7 @@ export const ActivityRun = memo(function ActivityRun({
 		return <ActivityRow activity={activities[0]!} />;
 	}
 
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => updateOverride(disclosureKey ?? "", !open) });
 	return (
 		<motion.div
 			initial={reducedMotion || !entering ? false : { opacity: 0 }}
@@ -112,8 +114,7 @@ export const ActivityRun = memo(function ActivityRun({
 			<ToolImageThumbsRow activities={activities} onToggle={() => updateOverride(disclosureKey ?? "", !open)}>
 			{(withThumbs) => (
 			<Pressable
-				onClick={() => updateOverride(disclosureKey ?? "", !open)}
-				aria-expanded={open}
+				{...peek.row}
 				data-thread-parent={open ? "" : undefined}
 				className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-run-toggle", withThumbs && "w-auto min-w-0")}
 			>
@@ -166,6 +167,7 @@ export const ActivityRun = memo(function ActivityRun({
 			</Pressable>
 			)}
 			</ToolImageThumbsRow>
+			{peek.fullText}
 
 			<AnimatePresence initial={false}>
 				{open ? (
@@ -356,13 +358,13 @@ function ActivitySubgroup({
 	}
 	const summary = summarizeSubgroup(activities);
 
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => updateOverride(!open) });
 	return (
 		<div className="activity-subgroup">
 			<ToolImageThumbsRow activities={activities} onToggle={() => updateOverride(!open)}>
 			{(withThumbs) => (
 			<Pressable
-				onClick={() => updateOverride(!open)}
-				aria-expanded={open}
+				{...peek.row}
 				data-thread-parent={open ? "" : undefined}
 				className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-subgroup-toggle", withThumbs && "w-auto min-w-0")}
 			>
@@ -382,6 +384,7 @@ function ActivitySubgroup({
 			</Pressable>
 			)}
 			</ToolImageThumbsRow>
+			{peek.fullText}
 			<AnimatePresence initial={false}>
 				{open ? (
 					<motion.div

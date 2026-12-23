@@ -24,6 +24,7 @@ import { ChevronDown } from "@/components/app-icons";
 import { cn } from "../../lib/utils";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { Pressable } from "../ui/pressable";
+import { useRowPeek } from "./ExpandableText";
 import type { ConversationPlan, PlanStepStatus } from "../../types/conversation";
 import { syncEdgeFade as syncViewportEdgeFade } from "../../hooks/useEdgeFade";
 import { EASE_OUT, MOTION_S, SHELL_SPRING } from "@/lib/motion";
@@ -128,6 +129,7 @@ export const TurnPlan = memo(function TurnPlan({
 	// Folded, the header still says where the agent is.
 	const currentStep = !expanded && !allDone ? plan.steps[activeStep]?.text : undefined;
 
+	const peek = useRowPeek({ hasBody: true, open: expanded, onToggle: toggle });
 	return (
 		<section
 			aria-label="Agent plan"
@@ -139,8 +141,7 @@ export const TurnPlan = memo(function TurnPlan({
 		>
 			{/* The whole header is the toggle, so the target is the row rather than an icon. */}
 			<Pressable
-				onClick={toggle}
-				aria-expanded={expanded}
+				{...peek.row}
 				aria-label={expanded ? "Collapse plan" : "Expand plan"}
 				className="group/plan flex h-10 w-full items-center gap-2.5 px-3"
 			>
@@ -162,6 +163,7 @@ export const TurnPlan = memo(function TurnPlan({
 					)}
 				/>
 			</Pressable>
+			{peek.fullText}
 
 			<AnimatePresence initial={false}>
 				{expanded ? (

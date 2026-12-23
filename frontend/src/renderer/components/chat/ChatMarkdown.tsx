@@ -103,6 +103,7 @@ import { HighlightedCode } from "./HighlightedCode";
 import { MermaidBlock } from "./MermaidBlock";
 import { formulaHtml, MathFormula, useKatex } from "./MathFormula";
 import { CopyButton } from "./CopyButton";
+import { ClippedPeek } from "./ExpandableText";
 import { CHAT_BOX_CLASS, ChatBoxHeader } from "./ChatBox";
 import { ChatFileIcon, FileChip } from "./ChatFileIcon";
 import { COMPOSER_CHIP_LINK_CLASS, ComposerChipFace, composerChipClass, LinkedSessionChipFace } from "./ComposerChip";
@@ -1467,6 +1468,7 @@ export function ReplyArtifactCards({ hrefs }: { hrefs: readonly string[] }) {
 				const row = { ...artifact, sessionId: session.id, sessionTitle: "", cloud: session.cloud, hostId: session.hostId };
 				return (
 					<li key={href} className="w-40 min-w-0">
+						<ClippedPeek>
 						<HoverCard>
 							<HoverCardTrigger asChild>
 								<button
@@ -1486,6 +1488,7 @@ export function ReplyArtifactCards({ hrefs }: { hrefs: readonly string[] }) {
 							</HoverCardTrigger>
 							<ArtifactLinkPreviewCard href={href} sourceHostId={sessionLinkHostId} sourceKind={sessionLinkSourceKind} />
 						</HoverCard>
+						</ClippedPeek>
 					</li>
 				);
 			})}
