@@ -5630,6 +5630,8 @@
 	"usage.limits.paceRanOut": "À ce rythme, déjà épuisé",
 	"usage.limits.paceRunsOut": "À ce rythme, épuisé dans {{value}}",
 	"usage.limits.used": "utilisé",
+	"usage.limits.sidebarSession": "5 h",
+	"usage.limits.sidebarWeekly": "Semaine",
 	"usage.limits.barLabel": "{{window}} : {{value}} utilisé",
 	"usage.limits.resetsIn": "Réinitialisation dans {{value}}",
 	"usage.limits.empty": "Aucun compte ne signale de limites pour l’instant",

@@ -171,6 +171,7 @@ import { recordManualWorkerOpen } from "../lib/session-management-telemetry";
 import { captureRendererException } from "../lib/telemetry";
 import { FooterDevicesMenu } from "./FooterDevicesMenu";
 import { SidebarToastSlot } from "./SidebarToastSlot";
+import { SidebarUsageLimits } from "./SidebarUsageLimits";
 import { NotificationCenter } from "./NotificationCenter";
 import { useNotificationsRevampEnabled } from "../lib/notifications-revamp";
 import { SidebarHarnessUpdateBadge, SidebarHarnessUpdateRail } from "./SidebarHarnessUpdate";
@@ -1624,18 +1625,21 @@ export const SidebarV2 = memo(function SidebarV2({
 							{footerBell}
 						</div>
 					) : (
-						<div className={FOOTER_BOTTOM_ROW_CLASS}>
-							<FooterAppMenu
-								onOpenSettings={() => selection.goGlobalSettings()}
-								onOpenUsage={selection.goUsage}
-								tabIndex={isCollapsed ? -1 : 0}
-							/>
-							<FooterDevicesMenu onOpenDevicesPage={selection.goMobileDevices} tabIndex={isCollapsed ? -1 : 0} />
-							{footerBell}
-							<SidebarStripButton data-telemetry-id="sidebar.settings" label={t("shell.settings")} onClick={() => selection.goGlobalSettings()} shortcut="open-settings" tooltipSide="top">
-								<Settings aria-hidden="true" />
-							</SidebarStripButton>
-						</div>
+						<>
+							<SidebarUsageLimits tabIndex={isCollapsed ? -1 : 0} />
+							<div className={FOOTER_BOTTOM_ROW_CLASS}>
+								<FooterAppMenu
+									onOpenSettings={() => selection.goGlobalSettings()}
+									onOpenUsage={selection.goUsage}
+									tabIndex={isCollapsed ? -1 : 0}
+								/>
+								<FooterDevicesMenu onOpenDevicesPage={selection.goMobileDevices} tabIndex={isCollapsed ? -1 : 0} />
+								{footerBell}
+								<SidebarStripButton data-telemetry-id="sidebar.settings" label={t("shell.settings")} onClick={() => selection.goGlobalSettings()} shortcut="open-settings" tooltipSide="top">
+									<Settings aria-hidden="true" />
+								</SidebarStripButton>
+							</div>
+						</>
 					)}
 				</div>
 				{/* Keep the collapsed icon rail in its own slot instead of pairing it
@@ -1654,6 +1658,7 @@ export const SidebarV2 = memo(function SidebarV2({
 							status={updateStatus}
 							tabIndex={isCollapsed ? 0 : -1}
 						/>
+						<SidebarUsageLimits rail tabIndex={isCollapsed ? 0 : -1} />
 						<CloudSignInRailButton tabIndex={isCollapsed ? 0 : -1} />
 						<CloudAccountRailButton tabIndex={isCollapsed ? 0 : -1} />
 						<FooterDevicesMenu

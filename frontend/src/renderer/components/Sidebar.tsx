@@ -163,6 +163,7 @@ import { recordManualWorkerOpen } from "../lib/session-management-telemetry";
 import { captureRendererException } from "../lib/telemetry";
 import { AwakeMenuItem, awakeNeedsAttention, useFooterStayAwake } from "./AwakeControl";
 import { SidebarToastSlot } from "./SidebarToastSlot";
+import { SidebarUsageLimits } from "./SidebarUsageLimits";
 import { NotificationCenter } from "./NotificationCenter";
 import { useNotificationsRevampEnabled } from "../lib/notifications-revamp";
 import { SidebarHarnessUpdateBadge, SidebarHarnessUpdateRail } from "./SidebarHarnessUpdate";
@@ -1569,14 +1570,17 @@ export const Sidebar = memo(function Sidebar({
 							{footerBell}
 						</div>
 					) : (
-						<FooterAccountRow
-							notifications={footerBell}
-							onConnectMobile={() => selection.goConnectMobile()}
-							onOpenSettings={() => selection.goGlobalSettings()}
-							onOpenUsage={selection.goUsage}
-							usageActive={selection.isUsage}
-							tabIndex={isCollapsed ? -1 : 0}
-						/>
+						<>
+							<SidebarUsageLimits tabIndex={isCollapsed ? -1 : 0} />
+							<FooterAccountRow
+								notifications={footerBell}
+								onConnectMobile={() => selection.goConnectMobile()}
+								onOpenSettings={() => selection.goGlobalSettings()}
+								onOpenUsage={selection.goUsage}
+								usageActive={selection.isUsage}
+								tabIndex={isCollapsed ? -1 : 0}
+							/>
+						</>
 					)}
 				</div>
 				{/* Keep the collapsed icon rail in its own slot instead of pairing it
@@ -1595,6 +1599,7 @@ export const Sidebar = memo(function Sidebar({
 							status={updateStatus}
 							tabIndex={isCollapsed ? 0 : -1}
 						/>
+						<SidebarUsageLimits rail tabIndex={isCollapsed ? 0 : -1} />
 						<CloudSignInRailButton tabIndex={isCollapsed ? 0 : -1} />
 						<CloudAccountRailButton tabIndex={isCollapsed ? 0 : -1} />
 						<Tooltip>
