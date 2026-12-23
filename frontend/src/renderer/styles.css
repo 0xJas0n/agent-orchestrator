@@ -4487,6 +4487,11 @@ html[data-new-desktop-ui] .chat-tree.subagent-thread > li:last-child > div > [da
 	background: color-mix(in srgb, var(--color-text-primary) 3%, var(--solid-bg-primary, var(--color-bg-primary)));
 }
 
+/* Stacked strips read as one, divided by the upper one's edge. */
+.chat-composer-tasks + .chat-composer-tasks {
+	border-radius: 0;
+}
+
 .chat-composer-floating-stack:has(.chat-composer-tasks) + .cursor-chat-composer {
 	box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-text-primary) 7%, transparent);
 }

@@ -122,7 +122,7 @@ function Row({ command, counts, elapsed, verdict }: { command: string; counts: T
 	const icon = "size-icon-md shrink-0";
 	return (
 		<li className="my-0.5 flex h-7 min-w-0 items-center gap-2" data-test-run={verdict ?? "running"}>
-			{verdict === null ? <SpinningIcon icon={Loader2} className={`${icon} text-muted-foreground`} />
+			{verdict === null ? <SpinningIcon icon={Loader2} className={`${icon} animate-spin text-muted-foreground motion-reduce:animate-none`} />
 				: verdict === "passed" ? <CircleCheck aria-hidden="true" className={`${icon} text-success`} />
 					: verdict === "failed" ? <CircleAlert aria-hidden="true" className={`${icon} text-destructive`} />
 						: <CircleStop aria-hidden="true" className={`${icon} text-muted-foreground`} />}
