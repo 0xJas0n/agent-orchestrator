@@ -327,6 +327,10 @@ func (c *Controller) PromoteQueuedTurn(
 		release()
 		return PromoteQueuedTurnResult{}, errors.Errorf("%w: %s", ErrTurnNotQueued, turnID)
 	}
+	if c.isPlanCommand(ctx, queued.Text) {
+		release()
+		return PromoteQueuedTurnResult{}, errors.Errorf("%w: /plan starts its own turn", ErrTurnNotSteerable)
+	}
 	settleUncertain := func(cause error) error {
 		// A transport error commonly cancels the request context after the provider
 		// may already have accepted the steer. The durable safety transition must
@@ -449,7 +453,9 @@ func (c *Controller) Steer(ctx context.Context, msg ports.ChatUserMessage) (Stee
 }
 
 func (c *Controller) steerLocked(ctx context.Context, msg ports.ChatUserMessage) (SteerResult, error) {
-
+	if c.isPlanCommand(ctx, msg.Text) {
+		return SteerResult{}, errors.Errorf("%w: /plan starts its own turn", ErrTurnNotSteerable)
+	}
 	requestJSON, err := encodeSteerDeliveryRequest(msg)
 	if err != nil {
 		return SteerResult{}, err
