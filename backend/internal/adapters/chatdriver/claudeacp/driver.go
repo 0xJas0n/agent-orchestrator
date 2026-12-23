@@ -246,11 +246,11 @@ func claudeReadOnlySession(cfg acpdriver.LaunchConfig) acpdriver.ReadOnlySession
 // reviewerPermissionPolicy allows once the exact submit commands the review
 // prompt dictates and rejects every other request, as the reviewer pane's
 // PermissionRequest hook does. It handles every request, so none waits for a
-// human: without a usable option it cancels. Bash is the only tool Claude's ACP
-// adapter reports as an execute call.
+// human: without a usable option it cancels.
 func reviewerPermissionPolicy(workerSessionID string) acpdriver.PermissionPolicy {
 	return func(_ ports.PermissionMode, params acpsdk.RequestPermissionRequest) (acpsdk.PermissionOptionId, bool) {
-		if params.ToolCall.Kind != nil && *params.ToolCall.Kind == acpsdk.ToolKindExecute {
+		// The adapter omits kind here, and the tool_call carrying it may not be processed yet.
+		if params.ToolCall.Kind == nil || *params.ToolCall.Kind == acpsdk.ToolKindExecute {
 			input, _ := params.ToolCall.RawInput.(map[string]any)
 			if command, _ := input["command"].(string); claudecode.ReviewerSubmitCommandAllowed(command, workerSessionID) {
 				if id, ok := permissionOption(params.Options, acpsdk.PermissionOptionKindAllowOnce); ok {
