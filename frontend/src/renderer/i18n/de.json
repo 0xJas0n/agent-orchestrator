@@ -6962,6 +6962,7 @@
 	"backgroundTasks.state.ended": "Status unbekannt",
 	"backgroundTasks.stopAction": "Stoppen",
 	"backgroundTasks.panel.back": "Alle Hintergrundaufgaben",
+	"backgroundTasks.panel.copyCommand": "Befehl kopieren",
 	"backgroundTasks.panel.finished": "Beendet",
 	"backgroundTasks.panel.group": "{{label}} · {{n}}",
 	"backgroundTasks.panel.groupWithNote": "{{label}} · {{n}} · {{note}}",

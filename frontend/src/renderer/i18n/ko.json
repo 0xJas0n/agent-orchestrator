@@ -6962,6 +6962,7 @@
 	"backgroundTasks.state.ended": "상태 알 수 없음",
 	"backgroundTasks.stopAction": "중지",
 	"backgroundTasks.panel.back": "모든 백그라운드 작업",
+	"backgroundTasks.panel.copyCommand": "명령 복사",
 	"backgroundTasks.panel.finished": "종료됨",
 	"backgroundTasks.panel.group": "{{label}} · {{n}}",
 	"backgroundTasks.panel.groupWithNote": "{{label}} · {{n}} · {{note}}",

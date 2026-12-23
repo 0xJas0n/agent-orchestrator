@@ -41,7 +41,7 @@ describe("background task panel", () => {
 		expect(screen.getByRole("region", { name: "Dev server on port 3000" })).toBeVisible();
 		expect(screen.getByText("Running")).toBeVisible();
 		expect(screen.getByText("12m")).toBeVisible();
-		expect(screen.getByText("npm run dev -- --port 3000")).toBeVisible();
+		expect(document.querySelector("code")).toHaveTextContent("npm run dev -- --port 3000");
 		expect(screen.getByText("2 lines")).toBeVisible();
 		expect(screen.getByRole("region", { name: "Output" })).toHaveTextContent("Local: http://localhost:3000/");
 		expect(outputMock).toHaveBeenCalledWith("s", "dev", undefined, { enabled: true, live: true, over: false });

@@ -6962,6 +6962,7 @@
 	"backgroundTasks.state.ended": "状態不明",
 	"backgroundTasks.stopAction": "停止",
 	"backgroundTasks.panel.back": "すべてのバックグラウンドタスク",
+	"backgroundTasks.panel.copyCommand": "コマンドをコピー",
 	"backgroundTasks.panel.finished": "終了",
 	"backgroundTasks.panel.group": "{{label}} · {{n}}",
 	"backgroundTasks.panel.groupWithNote": "{{label}} · {{n}} · {{note}}",
