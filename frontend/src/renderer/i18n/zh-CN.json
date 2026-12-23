@@ -5447,6 +5447,8 @@
 	"usage.limits.paceRanOut": "按此速度已用完",
 	"usage.limits.paceRunsOut": "按此速度将在 {{value}}后用完",
 	"usage.limits.used": "已用",
+	"usage.limits.sidebarSession": "5 小时",
+	"usage.limits.sidebarWeekly": "本周",
 	"usage.limits.barLabel": "{{window}}：已用 {{value}}",
 	"usage.limits.resetsIn": "{{value}}后重置",
 	"usage.limits.empty": "还没有账户报告限额",

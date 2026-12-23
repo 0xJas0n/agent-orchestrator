@@ -74,3 +74,19 @@ export function limitWindowPace(window: Pick<AgentAccountLimitWindow, "resetsAt"
 	const reset = Date.parse(window.resetsAt);
 	return paceToReset(reset - window.durationMinutes * 60_000, reset, Date.parse(fetchedAt), window.usedPercent);
 }
+
+/** The two windows of each provider's default account that the sidebar meters. A provider without either is left out. */
+export function compactLimits(accounts: readonly AgentAccount[]) {
+	return groupAccounts(accounts).flatMap(({ provider, accounts: [account] }) => {
+		if (!account.signedIn) return [];
+		const windows = account.limits?.windows ?? [];
+		// Model-scoped windows are labelled "Scope · Window"; the account-wide one wins, else the fullest.
+		const pick = (matches: (minutes: number) => boolean) => {
+			const found = windows.filter((window) => window.durationMinutes && matches(window.durationMinutes));
+			return found.find((window) => !window.label.includes(" · ")) ?? found.sort((a, b) => b.usedPercent - a.usedPercent)[0];
+		};
+		const session = pick((minutes) => minutes <= 5 * 60);
+		const weekly = pick((minutes) => minutes >= 7 * 24 * 60);
+		return session || weekly ? [{ provider, session, weekly }] : [];
+	});
+}

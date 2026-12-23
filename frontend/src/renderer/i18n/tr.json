@@ -5408,6 +5408,8 @@
 	"usage.limits.paceRanOut": "Bu hızla limit tükenmiş durumda",
 	"usage.limits.paceRunsOut": "Bu hızla {{value}} sonra tükenir",
 	"usage.limits.used": "kullanıldı",
+	"usage.limits.sidebarSession": "5 sa",
+	"usage.limits.sidebarWeekly": "Hafta",
 	"usage.limits.barLabel": "{{window}}: {{value}} kullanıldı",
 	"usage.limits.resetsIn": "{{value}} sonra sıfırlanır",
 	"usage.limits.empty": "Henüz hiçbir hesap limit bildirmiyor",

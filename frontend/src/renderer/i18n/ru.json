@@ -5887,6 +5887,8 @@
 	"usage.limits.paceRanOut": "В таком темпе лимит уже закончился",
 	"usage.limits.paceRunsOut": "В таком темпе лимит закончится через {{value}}",
 	"usage.limits.used": "использовано",
+	"usage.limits.sidebarSession": "5 ч",
+	"usage.limits.sidebarWeekly": "Неделя",
 	"usage.limits.barLabel": "{{window}}: использовано {{value}}",
 	"usage.limits.resetsIn": "Сброс через {{value}}",
 	"usage.limits.empty": "Ни один аккаунт пока не сообщает лимиты",

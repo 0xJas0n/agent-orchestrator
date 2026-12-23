@@ -5629,6 +5629,8 @@
 	"usage.limits.paceRanOut": "A este ritmo ya se agotó",
 	"usage.limits.paceRunsOut": "A este ritmo se agota en {{value}}",
 	"usage.limits.used": "usado",
+	"usage.limits.sidebarSession": "5 h",
+	"usage.limits.sidebarWeekly": "Semana",
 	"usage.limits.barLabel": "{{window}}: {{value}} usado",
 	"usage.limits.resetsIn": "Se reinicia en {{value}}",
 	"usage.limits.empty": "Ninguna cuenta informa de límites todavía",

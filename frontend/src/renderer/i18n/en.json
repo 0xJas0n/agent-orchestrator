@@ -5533,6 +5533,8 @@
 	"usage.limits.paceRanOut": "At this pace it has run out",
 	"usage.limits.paceRunsOut": "At this pace it runs out in {{value}}",
 	"usage.limits.used": "used",
+	"usage.limits.sidebarSession": "5h",
+	"usage.limits.sidebarWeekly": "Week",
 	"usage.limits.barLabel": "{{window}}: {{value}} used",
 	"usage.limits.resetsIn": "Resets in {{value}}",
 	"usage.limits.empty": "No accounts report limits yet",

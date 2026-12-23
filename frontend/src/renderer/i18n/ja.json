@@ -5465,6 +5465,8 @@
 	"usage.limits.paceRanOut": "このペースではすでに使い切っています",
 	"usage.limits.paceRunsOut": "このペースでは {{value}} 後に使い切ります",
 	"usage.limits.used": "使用済み",
+	"usage.limits.sidebarSession": "5時間",
+	"usage.limits.sidebarWeekly": "週",
 	"usage.limits.barLabel": "{{window}}: {{value}} 使用済み",
 	"usage.limits.resetsIn": "{{value}} 後にリセット",
 	"usage.limits.empty": "上限を報告しているアカウントはまだありません",

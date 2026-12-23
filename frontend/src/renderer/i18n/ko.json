@@ -5465,6 +5465,8 @@
 	"usage.limits.paceRanOut": "이 속도면 이미 소진됨",
 	"usage.limits.paceRunsOut": "이 속도면 {{value}} 후 소진",
 	"usage.limits.used": "사용됨",
+	"usage.limits.sidebarSession": "5시간",
+	"usage.limits.sidebarWeekly": "주간",
 	"usage.limits.barLabel": "{{window}}: {{value}} 사용됨",
 	"usage.limits.resetsIn": "{{value}} 후 초기화",
 	"usage.limits.empty": "아직 한도를 보고한 계정이 없습니다",

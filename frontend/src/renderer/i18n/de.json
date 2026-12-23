@@ -5465,6 +5465,8 @@
 	"usage.limits.paceRanOut": "Bei diesem Tempo bereits aufgebraucht",
 	"usage.limits.paceRunsOut": "Bei diesem Tempo aufgebraucht in {{value}}",
 	"usage.limits.used": "verbraucht",
+	"usage.limits.sidebarSession": "5 Std.",
+	"usage.limits.sidebarWeekly": "Woche",
 	"usage.limits.barLabel": "{{window}}: {{value}} verbraucht",
 	"usage.limits.resetsIn": "Zurückgesetzt in {{value}}",
 	"usage.limits.empty": "Noch keine Konten mit Limits",
