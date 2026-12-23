@@ -156,6 +156,7 @@ import { ActivityTitle, ArtifactLinkReport, ChatMarkdown, ReplyArtifactCards, Se
 import { HighlightedCode } from "./HighlightedCode";
 import { ProviderMark } from "./ProviderMark";
 import { CopyButton } from "./CopyButton";
+import { ClippedPeek, ExpandableText, useRowPeek } from "./ExpandableText";
 import { CHAT_BOX_CLASS, ChatBoxHeader } from "./ChatBox";
 import { FileDiffCard, FileReadCard, fileCardPath, readFileLines } from "./ChatFileCard";
 import { ChatFileIcon } from "./ChatFileIcon";
@@ -631,12 +632,9 @@ function TwoRowTimelineMarker({
 			<div className={cn("flex min-w-0 items-baseline gap-x-2 gap-y-0.5 text-xs text-passive", wrapDetail && "flex-wrap")}>
 				<span className="shrink-0">{message}</span>
 				{detail ? (
-					<span
-						className={cn("min-w-0", wrapDetail ? "text-pretty" : "truncate", detailTone)}
-						title={detail}
-					>
+					<ExpandableText clamp={wrapDetail ? "text-pretty" : "truncate"} className={detailTone} title={detail}>
 						{detail}
-					</span>
+					</ExpandableText>
 				) : null}
 			</div>
 			<span aria-hidden="true" className="h-px w-full bg-border" />
@@ -674,16 +672,16 @@ export function CompactionMarker({ activity }: { activity: ConversationActivity 
 		<div
 			data-chat-activity-id={activity.id}
 			data-testid="compaction-row"
-			className="-mx-1 flex h-7 min-w-0 select-none items-center gap-2 px-1 text-sm text-muted-foreground"
+			className="-mx-1 flex min-h-7 min-w-0 select-none items-center gap-2 px-1 text-sm text-muted-foreground"
 		>
 			<span aria-hidden="true" className={STEP_MARK_SLOT_CLASS}>
 				<ScrollText className="size-icon-xs" />
 			</span>
 			<span className="shrink-0">{label}</span>
 			{detail ? (
-				<span className="min-w-0 truncate tabular-nums text-passive" title={detail}>
+				<ExpandableText className="tabular-nums text-passive" title={detail}>
 					{detail}
-				</span>
+				</ExpandableText>
 			) : null}
 		</div>
 	);
@@ -714,7 +712,7 @@ function HandoffSide({ harness, model, effort, compactWindow, bright }: { harnes
 	return (
 		<span className={cn("flex min-w-0 items-center gap-1.5", bright ? "text-foreground" : undefined)}>
 			<ProviderMark provider={harness} />
-			<span className="truncate">{name.replace(/\s*\b1M\b/g, "")}</span>
+			<ExpandableText>{name.replace(/\s*\b1M\b/g, "")}</ExpandableText>
 			{effort ? <span className="shrink-0 text-muted-foreground">{formatEffortLabel(effort, t)}</span> : null}
 			{compactWindow ? <span className="shrink-0 text-muted-foreground" title="Compacts on its own at this size">· {compactWindow.toUpperCase()}</span> : null}
 		</span>
@@ -1254,8 +1252,8 @@ export function LoginStatusNote({ status, retry }: {
 			<RetryTurnButton retry={retry} />
 			{/* The row is one line, so a failed retry says why where its button is. */}
 			{retry.error ? (
-				<span role="alert" title={retry.error} className="min-w-0 truncate text-xs leading-5 text-destructive">
-					{retry.error}
+				<span role="alert" className="flex min-w-0">
+					<ExpandableText title={retry.error} className="text-xs leading-5 text-destructive">{retry.error}</ExpandableText>
 				</span>
 			) : null}
 		</div>
@@ -1616,7 +1614,7 @@ function ReplyCodeCard({ line: command, plain = false }: { line: string; plain?:
 		<div className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2" data-reply-command={run ? (run.failed ? "failed" : "passed") : ""}>
 			{plain ? null : <SquareTerminal aria-hidden="true" className="size-icon-sm shrink-0 text-muted-foreground" />}
 			{/* A code line keeps its indentation, which a YAML or Python line needs. */}
-			<code className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-pre font-mono text-xs text-foreground" title={command}>{command}</code>
+			<ExpandableText as="code" clamp="truncate whitespace-pre" text={command} className="flex-1 font-mono text-xs text-foreground" title={command}>{command}</ExpandableText>
 			{run ? (
 				<span className={cn("flex shrink-0 items-center gap-1 text-xs", run.failed ? "text-destructive" : "text-success")}>
 					{run.failed ? <X aria-hidden="true" className="size-icon-xs" /> : <Check aria-hidden="true" className="size-icon-xs" />}
@@ -1905,9 +1903,9 @@ export function HumanMessage({
 			) : null}
 						{carried ? carried.batches.map((batch, index) => <ArtifactCommentsLine batch={batch} createdAt={message.createdAt} key={`${index}:${batch.path}`} queued={queued} />) : null}
 			{message.authorName && !aside ? (
-				<span className="max-w-full truncate px-1 text-xs text-muted-foreground" data-chat-message-author>
+				<ExpandableText className="max-w-full px-1 text-xs text-muted-foreground" data-chat-message-author="">
 					{message.authorName}
-				</span>
+				</ExpandableText>
 			) : null}
 			{/* A queued message reads as not-yet-sent rather than as sent-and-ignored:
 			    the agent has not seen it, and the timeline should not imply it has. */}
@@ -2076,10 +2074,10 @@ export function FromCommentThreadCard({ thread, className }: { thread: NonNullab
 			) : null}
 			{thread.quote || thread.anchorExcerpt ? (
 				// Under a request, the quote is context: a few lines of it (the message is in the conversation).
-				<div className={cn("border-l-2 border-(--color-comment-quote-edge) pl-2 text-control text-foreground", thread.framed && "line-clamp-3")} data-from-comment-quote="">
+				<ExpandableText as="div" clamp={thread.framed ? "line-clamp-3" : ""} className="border-l-2 border-(--color-comment-quote-edge) pl-2 text-control text-foreground" data-from-comment-quote="">
 					{/* The answer's markdown reads as it is drawn: **bold** without its asterisks. */}
 					{thread.quote ? `“${thread.quote}”` : markdownPreviewLines(thread.anchorExcerpt ?? "").join(" ")}
-				</div>
+				</ExpandableText>
 			) : null}
 			{thread.sinceSent ? (
 				<p className="text-caption text-muted-foreground" data-from-comment-since="">
@@ -2182,6 +2180,7 @@ function AutomationMessageFrame({
 	};
 	return (
 		<div className="cursor-chat-origin-message min-w-0">
+			<ClippedPeek>
 			<div className="group/origin-message relative flex min-h-7 w-full min-w-0 items-center justify-end gap-1.5 text-xs text-muted-foreground">
 				<Pressable
 					aria-expanded={open}
@@ -2209,6 +2208,7 @@ function AutomationMessageFrame({
 					className={cn("pointer-events-none size-icon-xs shrink-0 transition-transform duration-normal group-hover/origin-message:text-foreground motion-reduce:transition-none", open && "rotate-90")}
 				/>
 			</div>
+			</ClippedPeek>
 			<div
 				id={bodyId}
 				inert={!open}
@@ -2701,6 +2701,7 @@ export function LiveResponseStatus({ entranceKey, startedAt, startupLabel, faile
 			    the label's entrance and the status region are not remounted each time a
 			    step with details takes over from Thinking and hands back. When there is
 			    something to open, the toggle lies over the whole row. */}
+			<ClippedPeek>
 			<div className={cn(rowClass, "group/live relative")}>
 				{row}
 				{expandable && step ? (
@@ -2724,6 +2725,7 @@ export function LiveResponseStatus({ entranceKey, startedAt, startupLabel, faile
 					/>
 				) : null}
 			</div>
+			</ClippedPeek>
 			<AnimatePresence initial={false}>
 				{stepOpen && step ? (
 					<motion.div
@@ -2739,13 +2741,14 @@ export function LiveResponseStatus({ entranceKey, startedAt, startupLabel, faile
 				) : null}
 			</AnimatePresence>
 			{reconnect?.detail && !startupLabel ? (
-				<p
-					className="truncate pl-5 text-xs leading-5 text-muted-foreground"
+				<ExpandableText
+					as="p"
+					className="pl-5 text-xs leading-5 text-muted-foreground"
 					title={reconnect.detail}
 					data-testid="live-turn-status"
 				>
 					{linkifiedProviderErrorText(reconnect.detail)}
-				</p>
+				</ExpandableText>
 			) : null}
 			<AnimatePresence initial={false}>
 				{children ? (
@@ -2941,16 +2944,15 @@ function AOActionRow({ activity }: { activity: ConversationActivity }) {
 	const hasBody = !bare && (lines.length > 0 || Boolean(href));
 	const inlineLink = bare && href && descriptor?.linkLabelKey ? { href, label: t(descriptor.linkLabelKey) } : undefined;
 	const open = override ?? false;
+	const peek = useRowPeek({ hasBody, open, onToggle: () => setOverride(!open) });
 	return (
 		<div className="flex min-w-0 max-w-full flex-col">
 			<div className="flex min-w-0 items-center gap-2">
 				<Pressable
-					onClick={() => setOverride(!open)}
-					disabled={!hasBody}
-					aria-expanded={hasBody ? open : undefined}
+					{...peek.row}
 					data-step-open={open && hasBody ? "" : undefined}
 					aria-label={descriptor?.ariaLabel ?? label}
-					className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-row-toggle", !hasBody && "cursor-default", inlineLink && "w-auto min-w-0")}
+					className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-row-toggle", !peek.openable && "cursor-default", inlineLink && "w-auto min-w-0")}
 				>
 					<Bot aria-hidden="true" className="activity-row-icon size-icon-sm shrink-0 text-passive" />
 					<span className="activity-row-label min-w-0 truncate text-control font-normal text-muted-foreground">{label}</span>
@@ -2963,12 +2965,12 @@ function AOActionRow({ activity }: { activity: ConversationActivity }) {
 					{descriptor?.state === "running" ? (
 						<SpinningIcon aria-hidden="true" className="size-icon-xs animate-spin text-passive" icon={Loader2} />
 					) : null}
-					{hasBody ? (
+					{peek.openable ? (
 						<ChevronRight
 							aria-hidden="true"
 							className={cn(
 								"size-icon-xs shrink-0 text-passive transition-transform group-hover/run:text-muted-foreground",
-								open && "rotate-90",
+								peek.expanded && "rotate-90",
 							)}
 						/>
 					) : null}
@@ -2977,6 +2979,7 @@ function AOActionRow({ activity }: { activity: ConversationActivity }) {
 					<SessionLabelLink href={inlineLink.href} className="shrink-0 text-xs">{inlineLink.label}</SessionLabelLink>
 				) : null}
 			</div>
+			{peek.fullText}
 			<AnimatePresence initial={false}>
 				{open && hasBody ? (
 					<motion.div
@@ -3092,6 +3095,7 @@ function GenericActivityRow({
 	// An edit of several files opens onto them hung on a thread from its row. Folded
 	// repeats keep each call's list in its own body, so they draw the plain step line.
 	const threadedFiles = activity.activityKind === "file_change" && files.length > 1 && repeats.length === 0;
+	const peek = useRowPeek({ hasBody, open, onToggle: () => toggle(!open) });
 
 	return (
 		<div
@@ -3109,9 +3113,7 @@ function GenericActivityRow({
 			style={{ "--step-icon-x": compactSummary || notice ? "7px" : "18.5px" } as CSSProperties}
 		>
 			<Pressable
-				onClick={() => toggle(!open)}
-				disabled={!hasBody}
-				aria-expanded={hasBody ? open : undefined}
+				{...peek.row}
 				data-thread-parent={open && threadedFiles ? "" : undefined}
 				data-step-open={open && hasBody && !threadedFiles ? "" : undefined}
 				className={cn(
@@ -3122,7 +3124,7 @@ function GenericActivityRow({
 							: "flex min-h-[35px] w-full min-w-0 select-none items-center gap-[9px] px-[11px] py-2 text-left text-xs",
 					"activity-row-toggle",
 					hasBody && !compactSummary && "hover:text-foreground",
-					!hasBody && "cursor-default",
+					!peek.openable && "cursor-default",
 				)}
 			>
 				{compactSummary ? (
@@ -3217,16 +3219,17 @@ function GenericActivityRow({
 					showDisclosure={!compactSummary}
 				/>
 				</span>
-				{compactSummary && hasBody ? (
+				{compactSummary && peek.openable ? (
 					<ChevronRight
 						aria-hidden="true"
 						className={cn(
 							"size-icon-xs shrink-0 text-passive transition-transform group-hover/run:text-muted-foreground",
-							open && "rotate-90",
+							peek.expanded && "rotate-90",
 						)}
 					/>
 				) : null}
 			</Pressable>
+			{peek.fullText}
 
 			<AnimatePresence initial={false}>
 				{open && hasBody ? (
@@ -3548,10 +3551,10 @@ function CommandExploreBody({ activity, showCommand = true }: { activity: Conver
 
 			{command && showCommand ? (
 				<div data-command-line="" className="group/cmdline flex min-w-0 items-center">
-					<pre data-no-swipe-nav="" title={command} className="m-0 min-w-0 truncate font-mono text-xs leading-normal text-muted-foreground">
+					<ExpandableText as="pre" text={command} data-no-swipe-nav="" title={command} className="m-0 font-mono text-xs leading-normal text-muted-foreground">
 						<span aria-hidden="true" className="select-none text-passive">$ </span>
 						{command}
-					</pre>
+					</ExpandableText>
 					{/* Instant reveal: animating the width would re-lay out the command every frame. */}
 					<span
 						data-command-copy=""
@@ -3924,6 +3927,7 @@ function FileChangeRow({ file, cwd, name }: {
 	const status = diffStatusMark[file.status ?? "modified"] ?? diffStatusMark.modified;
 	const hasPatch = Boolean(file.patch);
 	const accessibleName = `${status.label} ${file.path}`;
+	const peek = useRowPeek({ hasBody: hasPatch, open, onToggle: () => setOpen((prev) => !prev) });
 
 	const line = (
 		<>
@@ -3946,7 +3950,9 @@ function FileChangeRow({ file, cwd, name }: {
 	if (!hasPatch) {
 		return (
 			<li className="activity-file-inset flex min-h-7 items-center gap-1.5 py-0.5 pr-1" aria-label={accessibleName}>
-				{line}
+				<ClippedPeek>
+					<span className="flex min-w-0 items-center gap-1.5">{line}</span>
+				</ClippedPeek>
 			</li>
 		);
 	}
@@ -3954,8 +3960,7 @@ function FileChangeRow({ file, cwd, name }: {
 	return (
 		<li className="flex flex-col">
 			<Pressable
-				onClick={() => setOpen((prev) => !prev)}
-				aria-expanded={open}
+				{...peek.row}
 				aria-label={accessibleName}
 				className="activity-file-inset activity-row-toggle group/run flex min-h-7 items-center gap-1.5 rounded-sm py-0.5 pr-1 text-left"
 			>
@@ -3968,6 +3973,7 @@ function FileChangeRow({ file, cwd, name }: {
 					)}
 				/>
 			</Pressable>
+			{peek.fullText}
 			{/* A file row has no icon for a step line, so its diff hangs on the edit's thread. */}
 			{open ? (
 				<div className="activity-file-inset">
@@ -4206,19 +4212,18 @@ function GenericMcpToolRow({ activity }: { activity: ConversationActivity }) {
 	const failed = activity.status === "failed" || detail?.success === false || Boolean(detail?.error);
 	const hasBody = mcpToolHasBody(activity);
 
+	const peek = useRowPeek({ hasBody, open, onToggle: toggle });
 	return (
 		<div className="min-w-0 max-w-full" data-chat-activity-id={activity.id}>
 			<ToolImageThumbsRow activities={single} onToggle={hasBody ? toggle : undefined}>
 			{(withThumbs) => (
 			<Pressable
-				onClick={toggle}
-				disabled={!hasBody}
-				aria-expanded={hasBody ? open : undefined}
+				{...peek.row}
 				data-step-open={open && hasBody ? "" : undefined}
 				className={cn(
 					ACTIVITY_SUMMARY_BUTTON_CLASS,
 					"activity-row-toggle",
-					!hasBody && "cursor-default",
+					!peek.openable && "cursor-default",
 					withThumbs && "w-auto min-w-0",
 				)}
 			>
@@ -4297,16 +4302,17 @@ function GenericMcpToolRow({ activity }: { activity: ConversationActivity }) {
 					<span className="activity-row-target shrink-0 text-xs text-passive">stopped</span>
 				) : null}
 				{/* Anything that opens shows it, whatever its state says. */}
-				{hasBody ? (
+				{peek.openable ? (
 					<ChevronRight
 						aria-hidden="true"
-						className={cn("size-icon-xs shrink-0 self-center text-passive transition-transform group-hover/run:text-muted-foreground group-hover/cmdrow:text-muted-foreground", open && "rotate-90")}
+						className={cn("size-icon-xs shrink-0 self-center text-passive transition-transform group-hover/run:text-muted-foreground group-hover/cmdrow:text-muted-foreground", peek.expanded && "rotate-90")}
 					/>
 				) : null}
 				</span>
 			</Pressable>
 			)}
 			</ToolImageThumbsRow>
+			{peek.fullText}
 
 			<AnimatePresence initial={false}>
 				{open && hasBody ? (
@@ -4387,16 +4393,15 @@ function AOToolRow({ view }: { view: AOToolView }) {
 	const reducedMotion = useReducedMotion();
 	const failed = view.state === "failed";
 	const hasBody = Boolean((failed && view.error) || view.lines?.length || view.text);
+	const peek = useRowPeek({ hasBody, open, onToggle: () => setOpen((prev) => !prev) });
 	const hasMutedLines = Boolean(view.lines?.some((entry) => entry.tone !== "error"));
 
 	return (
 		<div className="min-w-0 max-w-full">
 			<Pressable
-				onClick={() => setOpen((prev) => !prev)}
-				disabled={!hasBody}
-				aria-expanded={hasBody ? open : undefined}
+				{...peek.row}
 				data-step-open={open && hasBody ? "" : undefined}
-				className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-row-toggle", !hasBody && "cursor-default")}
+				className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-row-toggle", !peek.openable && "cursor-default")}
 			>
 				<Bot aria-hidden="true" className="activity-row-icon size-icon-sm shrink-0 text-passive" />
 				<strong
@@ -4410,13 +4415,14 @@ function AOToolRow({ view }: { view: AOToolView }) {
 				) : null}
 				{view.state === "running" ? (
 					<SpinningIcon aria-label="running" className="size-icon-xs shrink-0 animate-spin text-passive" icon={Loader2} />
-				) : hasBody ? (
+				) : peek.openable ? (
 					<ChevronRight
 						aria-hidden="true"
-						className={cn("size-icon-xs shrink-0 text-passive transition-transform group-hover/run:text-muted-foreground", open && "rotate-90")}
+						className={cn("size-icon-xs shrink-0 text-passive transition-transform group-hover/run:text-muted-foreground", peek.expanded && "rotate-90")}
 					/>
 				) : null}
 			</Pressable>
+			{peek.fullText}
 
 			<AnimatePresence initial={false}>
 				{open && hasBody ? (
@@ -4681,13 +4687,13 @@ function AutoReviewRow({ activity }: { activity: ConversationActivity }) {
 		? "The agent asked to do this and the provider declined on your behalf. You were not asked."
 		: "The agent asked to do this and the provider allowed it on your behalf. You were not asked.";
 
+	const peek = useRowPeek({ hasBody, open, onToggle: () => setOpen((prev) => !prev) });
+
 	return (
 		<div className="flex min-w-0 max-w-full flex-col">
 			<Pressable
-				onClick={() => setOpen((prev) => !prev)}
-				disabled={!hasBody}
-				aria-expanded={hasBody ? open : undefined}
-				className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-row-toggle", !hasBody && "cursor-default")}
+				{...peek.row}
+				className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-row-toggle", !peek.openable && "cursor-default")}
 			>
 				<Icon
 					aria-hidden="true"
@@ -4714,7 +4720,7 @@ function AutoReviewRow({ activity }: { activity: ConversationActivity }) {
 							className={cn(STEP_TARGET_CHIP_CLASS, "max-w-[18rem]", !summarized && "font-mono")}
 							title={activity.summary}
 						>
-							<span className="min-w-0 truncate">{shown}</span>
+							<span className="min-w-0 truncate" data-full-text={activity.summary}>{shown}</span>
 						</span>
 					);
 				})() : null}
@@ -4729,16 +4735,17 @@ function AutoReviewRow({ activity }: { activity: ConversationActivity }) {
 						{risk} risk
 					</span>
 				) : null}
-				{hasBody ? (
+				{peek.openable ? (
 					<ChevronRight
 						aria-hidden="true"
 						className={cn(
 							"size-icon-xs shrink-0 text-passive transition-transform group-hover/run:text-muted-foreground",
-							open && "rotate-90",
+							peek.expanded && "rotate-90",
 						)}
 					/>
 				) : null}
 			</Pressable>
+			{peek.fullText}
 
 			<AnimatePresence initial={false}>
 				{open && hasBody ? (
@@ -5644,7 +5651,7 @@ function ResolvedApprovalRow({
 				<Mark aria-hidden="true" className="activity-row-icon size-icon-sm shrink-0 text-passive" />
 				<span className="flex min-w-0 items-baseline gap-2">
 					<span className="activity-row-label shrink-0 text-control text-muted-foreground">{outcome.label}</span>
-					<span className="activity-row-target min-w-0 truncate font-mono text-xs text-muted-foreground" title={title}>{command}</span>
+					<ExpandableText text={command} className="activity-row-target font-mono text-xs text-muted-foreground" title={title}>{command}</ExpandableText>
 				</span>
 			</div>
 		</div>
@@ -5810,6 +5817,7 @@ export function TurnArtifacts({
 					const tileClass = "group flex w-full min-w-0 flex-col gap-1.5 rounded-md text-left focus-visible:ring-1 focus-visible:ring-ring";
 					return (
 						<li key={artifact.path} className="min-w-0">
+							<ClippedPeek>
 							{onOpenArtifact ? (
 								<Pressable
 									aria-label={`Open ${artifact.name}, ${verb.toLowerCase()} in this turn`}
@@ -5823,6 +5831,7 @@ export function TurnArtifacts({
 							) : (
 								<div className={tileClass} title={artifact.path} {...artifactDragProps(row)}>{body}</div>
 							)}
+							</ClippedPeek>
 						</li>
 					);
 				})}
@@ -5957,6 +5966,7 @@ export function TurnChangedFiles({
 
 					return (
 						<li key={`${file.status}-${file.oldPath ?? ""}-${file.path}`}>
+<ClippedPeek>
 							{/* A file outside the worktree is still listed, since the turn
 							    did write it, but the Files panel cannot open it, so it is
 							    not offered as a link. */}
@@ -6028,7 +6038,8 @@ export function TurnChangedFiles({
 									) : null}
 								</div>
 							)}
-						</li>
+						</ClippedPeek>
+</li>
 					);
 				})}
 			</ul>
@@ -6093,7 +6104,7 @@ function FileLocationLabel({
 		const newChip = (
 			<span className={cn(STEP_FILE_CHIP_CLASS, !oldPath && className)} data-step-file-chip="file" title="">
 				<ChatFileIcon path={path} />
-				<span className="min-w-0 truncate">{name ?? fileBasename(path)}</span>
+				<span className="min-w-0 truncate" data-full-text={path}>{name ?? fileBasename(path)}</span>
 			</span>
 		);
 		const chips = !oldPath || oldPath === path ? newChip : (
@@ -6126,6 +6137,7 @@ function FileLocationLabel({
 					)}
 					tabIndex={focusable ? 0 : undefined}
 					title=""
+					data-full-text={path}
 				>
 					{showFullPath ? <WorkspacePathSegments path={path} nameClassName="text-foreground" /> : fileBasename(path)}
 				</span>
@@ -6168,7 +6180,7 @@ function StepChipView({ chip, ...props }: ComponentPropsWithRef<"span"> & { chip
 			) : (
 				<ChatFileIcon path={chip.path} />
 			)}
-			<span className="min-w-0 truncate">{chip.text}</span>
+			<span className="min-w-0 truncate" data-full-text={chip.path}>{chip.text}</span>
 		</span>
 	);
 }
@@ -6232,7 +6244,7 @@ function StepTarget({ text, title, site, extraCount, icon, parts, tooltip = true
 							className={cn(STEP_TARGET_CHIP_CLASS, "max-w-[15rem]")}
 							title=""
 						>
-							<span className="min-w-0 truncate">{text}</span>
+							<span className="min-w-0 truncate" data-full-text={title}>{text}</span>
 						</span>
 					</>
 				) : null}
@@ -6245,7 +6257,7 @@ function StepTarget({ text, title, site, extraCount, icon, parts, tooltip = true
 				className={cn(STEP_TARGET_CHIP_CLASS, mono ? "max-w-[18rem] font-mono" : "max-w-[20rem]")}
 				title=""
 			>
-				<span className="min-w-0 truncate">{text}</span>
+				<span className="min-w-0 truncate" data-full-text={title}>{text}</span>
 			</span>
 		);
 		content = extraCount ? (

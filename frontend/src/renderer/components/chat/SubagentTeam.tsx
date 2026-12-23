@@ -36,6 +36,7 @@ import {
 import type { ConversationActivity } from "../../types/conversation";
 import { EASE_OUT, MOTION_S } from "@/lib/motion";
 import { Pressable } from "../ui/pressable";
+import { useClippedPeek, useRowPeek } from "./ExpandableText";
 
 /** At most this many avatars stack in the header; the count says the rest. */
 const STACKED_AVATARS = 3;
@@ -125,6 +126,7 @@ export function SubagentTeam({
 	// The list starts closed, working or finished; the header opens it.
 	const open = isOpen(teamKey, false);
 	const counts = countStates(agents);
+	const teamPeek = useRowPeek({ hasBody: true, open, onToggle: () => setOpen(teamKey, !open) });
 
 	return (
 		<motion.div
@@ -136,8 +138,7 @@ export function SubagentTeam({
 		>
 			<Pressable
 				type="button"
-				onClick={() => setOpen(teamKey, !open)}
-				aria-expanded={open}
+				{...teamPeek.row}
 				// The thread under an opened team starts at its first mark (18px wide).
 				data-thread-parent={open ? "" : undefined}
 				// One line: the count, the states beside it, then the chevron right after them,
@@ -173,6 +174,7 @@ export function SubagentTeam({
 					)}
 				/>
 			</Pressable>
+			{teamPeek.fullText}
 
 			<AnimatePresence initial={false}>
 				{open ? (
@@ -291,9 +293,12 @@ export function SubagentRowButton({
 	expanded?: boolean;
 	}) {
 	const elapsed = elapsedLabel(agent, now);
-	return (
+	const peek = useRowPeek({ hasBody: true, open: Boolean(expanded), onToggle: onClick });
+	const clip = useClippedPeek<HTMLButtonElement>();
+	const row = (
 		<Pressable
 			type="button"
+			ref={expanded === undefined ? clip.ref : peek.row.ref}
 			onClick={onClick}
 			aria-expanded={expanded}
 			data-thread-anchor=""
@@ -326,6 +331,23 @@ export function SubagentRowButton({
 				/>
 			</span>
 		</Pressable>
+	);
+	if (expanded === undefined) {
+		return (
+			<>
+				<div className="flex min-w-0 items-center gap-1">
+					{row}
+					{clip.toggle}
+				</div>
+				{clip.fullText}
+			</>
+		);
+	}
+	return (
+		<>
+			{row}
+			{peek.fullText}
+		</>
 	);
 }
 

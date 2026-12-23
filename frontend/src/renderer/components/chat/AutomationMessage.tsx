@@ -55,6 +55,7 @@ import type { SessionGitActionKind } from "../../stores/session-git-action-store
 import { AgentAvatar } from "../AgentAvatar";
 import { PRAvatar } from "../PRComments";
 import { Pressable } from "../ui/pressable";
+import { ClippedPeek, ExpandableText } from "./ExpandableText";
 import type { ConversationActivity, ConversationItem, ConversationMessage } from "../../types/conversation";
 import { FileChip } from "./ChatFileIcon";
 import { ChatMarkdown, FileReference, SessionLabelLink, useChatBrowserOpen, useWorkspaceFile } from "./ChatMarkdown";
@@ -673,9 +674,11 @@ function FileRefChip({ path, line, end }: { path: string; line?: number; end?: n
 	const name = path.slice(path.lastIndexOf("/") + 1);
 	const at = line ? (end && end !== line ? `:${line}–${end}` : `:${line}`) : "";
 	return (
-		<FileReference path={path} line={line} className="group inline-block max-w-full truncate rounded align-bottom">
-			<FileChip path={path} plain={!openable}>{name}{at}</FileChip>
-		</FileReference>
+		<ClippedPeek>
+			<FileReference path={path} line={line} className="group inline-block max-w-full truncate rounded align-bottom">
+				<FileChip path={path} plain={!openable}>{name}{at}</FileChip>
+			</FileReference>
+		</ClippedPeek>
 	);
 }
 
@@ -687,9 +690,9 @@ function FileFeedbackBody({ comments }: { comments: readonly FileFeedback[] }) {
 				<div key={index} className="min-w-0">
 					<FileRefChip path={comment.path} line={comment.line} />
 					{comment.code || comment.quote ? (
-						<p className="mt-1 truncate font-mono text-xs text-muted-foreground" title={comment.code ?? comment.quote}>
+						<ExpandableText as="p" text={comment.code ?? comment.quote} className="mt-1 font-mono text-xs text-muted-foreground" title={comment.code ?? comment.quote}>
 							{comment.code ?? comment.quote}
-						</p>
+						</ExpandableText>
 					) : comment.wholeFile ? (
 						<p className="mt-1 text-xs text-muted-foreground">{t("chat.automation.entireFile")}</p>
 					) : null}
@@ -738,13 +741,13 @@ function GitActionBody({
 				{base && action !== "updateBase" ? (
 					<>
 						<ChevronRight aria-hidden="true" className="size-icon-xs shrink-0 text-muted-foreground" />
-						<span className="truncate font-mono text-xs text-muted-foreground">{base}</span>
+						<ExpandableText className="font-mono text-xs text-muted-foreground">{base}</ExpandableText>
 					</>
 				) : null}
 				{destination ? (
 					<>
 						<ChevronRight aria-hidden="true" className="size-icon-xs shrink-0 text-muted-foreground" />
-						<span className="truncate font-mono text-xs text-muted-foreground">{destination}</span>
+						<ExpandableText className="font-mono text-xs text-muted-foreground">{destination}</ExpandableText>
 					</>
 				) : null}
 			</span>
@@ -766,7 +769,7 @@ function BrowserFeedbackBody({ annotations }: { annotations: ParsedBrowserAnnota
 		<>
 			<span className={PAGE_CHIP} title={annotations.pageUrl || annotations.pageTitle}>
 				<MousePointer2 aria-hidden="true" className="size-icon-xs shrink-0" />
-				<span className="truncate">{annotations.pageTitle}</span>
+				<ExpandableText>{annotations.pageTitle}</ExpandableText>
 			</span>
 			<ol className="mt-1.5 flex flex-col gap-1">
 				{annotations.items.map((item) => (
@@ -939,9 +942,9 @@ function FeedbackComment({ comment, prUrl }: { comment: ReviewComment; prUrl?: s
 					<>
 						<span aria-hidden="true" className="shrink-0 text-passive">·</span>
 						{open ? (
-							<Pressable onClick={open} title={comment.path} className="min-w-0 truncate rounded hover:text-foreground">{where}</Pressable>
+							<ClippedPeek><Pressable onClick={open} title={comment.path} className="block max-w-full truncate rounded hover:text-foreground">{where}</Pressable></ClippedPeek>
 						) : (
-							<span className="min-w-0 truncate" title={comment.path}>{where}</span>
+							<ExpandableText title={comment.path}>{where}</ExpandableText>
 						)}
 					</>
 				) : null}
@@ -1110,6 +1113,7 @@ function PullRequestFeedbackLine({ entries, queued }: { entries: readonly PullRe
 	}
 	return (
 		<div ref={rootRef} className="min-w-0" data-testid="pull-request-feedback">
+			<ClippedPeek>
 			<div className={cn("relative flex min-h-7 w-full min-w-0 items-center justify-end gap-1.5 text-xs text-muted-foreground", hasDetails && "group/pr-feedback")}>
 				{hasDetails ? (
 					/* The whole row toggles, not just its text. The PR link sits above this, so it still opens the PR. */
@@ -1137,6 +1141,7 @@ function PullRequestFeedbackLine({ entries, queued }: { entries: readonly PullRe
 					/>
 				) : null}
 			</div>
+			</ClippedPeek>
 			{hasDetails ? (
 				/* Grid rows 0fr to 1fr: the line never moves and nothing is measured. */
 				<div
@@ -1174,9 +1179,11 @@ function FailedCheckLine({ check }: { check: FailedCheck }) {
 		<li className="min-w-0 text-xs">
 			<div className="flex min-w-0 items-center gap-2">
 				<CircleX aria-hidden="true" className="size-icon-xs shrink-0 text-status-exited" />
-				<ForgeLink url={check.url} className="min-w-0 truncate font-medium text-foreground">
-					{check.name}
-				</ForgeLink>
+				<ClippedPeek>
+					<ForgeLink url={check.url} className="block max-w-full truncate font-medium text-foreground">
+						{check.name}
+					</ForgeLink>
+				</ClippedPeek>
 				{check.log ? (
 					<Pressable
 						aria-expanded={open}
@@ -1225,6 +1232,7 @@ export function ArtifactCommentsLine({ batch, createdAt, queued }: { batch: Arti
 	};
 	return (
 		<div ref={rootRef} className="min-w-0" data-testid="artifact-comments-line">
+			<ClippedPeek>
 			<div className="group/artifact-comments relative flex min-h-7 w-full min-w-0 items-center justify-end gap-1.5 text-xs text-muted-foreground">
 				<Pressable
 					aria-expanded={open}
@@ -1259,6 +1267,7 @@ export function ArtifactCommentsLine({ batch, createdAt, queued }: { batch: Arti
 					className={cn("pointer-events-none size-icon-xs shrink-0 transition-transform duration-normal group-hover/artifact-comments:text-foreground motion-reduce:transition-none", open && "rotate-90")}
 				/>
 			</div>
+			</ClippedPeek>
 			<div
 				id={bodyId}
 				inert={!open}
@@ -1274,7 +1283,7 @@ export function ArtifactCommentsLine({ batch, createdAt, queued }: { batch: Arti
 								<li key={index} className="flex min-w-0 gap-2.5 px-3 py-2 text-xs">
 									<span aria-hidden="true" className="mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full bg-logo-accent text-caption font-semibold text-logo-accent-foreground tabular-nums">{index + 1}</span>
 									<div className="min-w-0 flex-1">
-										{placeLabel(comment.place) ? <p className="truncate text-caption text-muted-foreground">{placeLabel(comment.place)}</p> : null}
+										{placeLabel(comment.place) ? <ExpandableText as="p" className="text-caption text-muted-foreground">{placeLabel(comment.place)}</ExpandableText> : null}
 										<p className="whitespace-pre-wrap break-words text-foreground">{comment.feedback}</p>
 									</div>
 								</li>
@@ -1373,6 +1382,7 @@ function ReviewDoneEvent({ automation, createdAt, queued }: { automation: Review
 
 	return (
 		<div ref={rootRef} className="min-w-0" data-testid="review-done-event" data-verdict={automation.verdict}>
+			<ClippedPeek>
 			<div className={cn("relative flex min-h-7 w-full min-w-0 items-center justify-end gap-1.5 text-xs text-muted-foreground", hasDetails && "group/review-done")}>
 				{hasDetails ? (
 					<Pressable
@@ -1446,10 +1456,11 @@ function ReviewDoneEvent({ automation, createdAt, queued }: { automation: Review
 					/>
 				) : null}
 			</div>
+			</ClippedPeek>
 			{!open && automation.verdict === "failed" && automation.reason ? (
-				<p className="mt-0.5 truncate text-right text-xs text-muted-foreground" title={automation.reason}>
+				<ExpandableText as="p" className="mt-0.5 text-right text-xs text-muted-foreground" title={automation.reason}>
 					{automation.reason}
-				</p>
+				</ExpandableText>
 			) : null}
 			{hasDetails ? (
 				<div
@@ -1469,7 +1480,7 @@ function ReviewDoneEvent({ automation, createdAt, queued }: { automation: Review
 								{hasMeta ? (
 									<div className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
 										{automation.model ? (
-											<span className="min-w-0 truncate font-mono">{automation.model}</span>
+											<ExpandableText className="font-mono">{automation.model}</ExpandableText>
 										) : null}
 										{automation.model && automation.commit ? (
 											<span aria-hidden="true" className="shrink-0 text-passive">·</span>

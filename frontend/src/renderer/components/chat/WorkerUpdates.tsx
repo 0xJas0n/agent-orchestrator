@@ -29,6 +29,7 @@ import { useProjectOrchestratorBot } from "../projectbots/ProjectBotsSidebar";
 import { AgentAvatar } from "../AgentAvatar";
 import { AGENT_LABELS, type AgentId } from "../../lib/agent-options";
 import { Pressable } from "../ui/pressable";
+import { ClippedPeek, ExpandableText, useClippedPeek, useRowPeek } from "./ExpandableText";
 import { isSubagentSpawn } from "./subagent-team";
 
 export interface WorkerUpdate {
@@ -395,16 +396,20 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 	// An older message names its sender only by session id; the session supplies its project and title.
 	const href = sessionHref({ sessionId: update.sessionId, projectId: update.projectId ?? session?.workspaceId });
 	const name = <span className="block truncate">{update.name === update.sessionId ? session?.title || update.name : update.name}</span>;
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => setOpen((current) => !current) });
+	const clip = useClippedPeek<HTMLDivElement>();
 	const details = (
 		<>
 			{artifacts.map((path) => (
-				<p key={path} className="ml-6 flex h-6 min-w-0 items-center gap-1.5 text-muted-foreground">
+				<div key={path} className="ml-6 flex min-h-6 min-w-0 items-center gap-1.5 text-muted-foreground">
 					<ChatFileIcon path={path} className="shrink-0" />
 					{/* A listed artifact links to its preview; one the session no longer lists stays a name. */}
-					<span className="min-w-0 truncate" title={path}>
-						<ArtifactPathCode text={artifactReference(path, update.sessionId)}>{path.split("/").at(-1)}</ArtifactPathCode>
-					</span>
-				</p>
+					<ClippedPeek>
+						<span className="block min-w-0 truncate" title={path} data-full-text={path}>
+							<ArtifactPathCode text={artifactReference(path, update.sessionId)}>{path.split("/").at(-1)}</ArtifactPathCode>
+						</span>
+					</ClippedPeek>
+				</div>
 			))}
 			{open ? (
 				<div className="mb-2 ml-6 mt-1 min-w-0">
@@ -419,7 +424,7 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 		const time = formatTime(update.createdAt);
 		return (
 			<div className="min-w-0 text-xs" data-testid="worker-update">
-				<div data-thread-anchor="" className="group relative flex min-w-0 items-center gap-2 py-1.5 text-muted-foreground">
+				<div ref={clip.ref} data-thread-anchor="" className="group relative flex min-w-0 items-center gap-2 py-1.5 text-muted-foreground">
 					<span aria-hidden="true" className="flex shrink-0">
 						{session?.provider
 							? <AgentAvatar provider={session.provider} decorative className="size-icon-md" />
@@ -457,29 +462,32 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 							className={cn("size-icon-xs shrink-0 text-passive transition-transform group-hover:text-muted-foreground motion-reduce:transition-none", open && "rotate-90")}
 						/>
 					</Pressable>
+					{clip.toggle}
 				</div>
+				{clip.fullText}
 				{details}
 			</div>
 		);
 	}
 	return (
 		<div className="min-w-0 text-xs" data-testid="worker-update">
-			<div className="group -mx-1.5 flex h-7 w-[calc(100%+0.75rem)] min-w-0 items-center gap-2 rounded-md px-1.5 text-muted-foreground transition-colors hover:bg-interactive-hover">
+			<div className="group -mx-1.5 flex min-h-7 w-[calc(100%+0.75rem)] min-w-0 items-center gap-2 rounded-md px-1.5 text-muted-foreground transition-colors hover:bg-interactive-hover">
 				<Bot aria-hidden="true" className="size-icon-sm shrink-0" />
 				{/* The sender opens its session, as the "[from …]" label on a worker message does; the rest of the row expands. */}
-				{href ? (
+				<ClippedPeek className="max-w-[40%] shrink-0">
+{href ? (
 					<SessionLabelLink
 						href={href}
-						className="max-w-[40%] shrink-0 font-medium text-foreground decoration-foreground/40 underline-offset-2 hover:underline"
+						className="min-w-0 font-medium text-foreground decoration-foreground/40 underline-offset-2 hover:underline"
 					>
 						{name}
 					</SessionLabelLink>
 				) : (
-					<span className="max-w-[40%] shrink-0 font-medium text-foreground">{name}</span>
+					<span className="min-w-0 font-medium text-foreground">{name}</span>
 				)}
+</ClippedPeek>
 				<Pressable
-					aria-expanded={open}
-					onClick={() => setOpen((current) => !current)}
+					{...peek.row}
 					className="flex h-full min-w-0 flex-1 items-center gap-2 rounded"
 				>
 					{state ? (
@@ -493,6 +501,7 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 					/>
 				</Pressable>
 			</div>
+			{peek.fullText}
 			{details}
 		</div>
 	);
@@ -640,11 +649,11 @@ export function BackgroundWorkerRow({ update, count, at, open, onOpenChange, chi
 	const session = useWorkerSession(update.sessionId, update.projectId);
 	const name = update.name === update.sessionId ? session?.title || update.name : update.name;
 	const stateLabel = pastState(t, update.state);
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => onOpenChange(!open) });
 	return (
 		<div className="min-w-0 text-xs" data-testid="background-worker">
 			<Pressable
-				aria-expanded={open}
-				onClick={() => onOpenChange(!open)}
+				{...peek.row}
 				className="group -mx-1.5 flex h-7 w-[calc(100%+0.75rem)] min-w-0 items-center gap-2 rounded-md px-1.5 text-left text-muted-foreground transition-colors hover:bg-interactive-hover"
 			>
 				<Bot aria-hidden="true" className="size-icon-sm shrink-0" />
@@ -657,6 +666,7 @@ export function BackgroundWorkerRow({ update, count, at, open, onOpenChange, chi
 				<span className="shrink-0 tabular-nums">{formatTime(at)}</span>
 				<ChevronRight aria-hidden="true" className={cn("size-icon-xs shrink-0 transition-transform motion-reduce:transition-none", open && "rotate-90")} />
 			</Pressable>
+			{peek.fullText}
 			{open ? <div className="mb-1 ml-[22px] flex min-w-0 flex-col">{children}</div> : null}
 		</div>
 	);
@@ -678,11 +688,11 @@ export function BackgroundTurnRow({ items, open, onOpenChange, children }: {
 	const name = top && (top.name === top.sessionId ? session?.title || top.name : top.name);
 	const stateLabel = pastState(t, top?.state);
 	const result = splitHeadline(finalReply(items)).headline;
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => onOpenChange(!open) });
 	return (
 		<div className="min-w-0 text-xs" data-testid="background-turn">
 			<Pressable
-				aria-expanded={open}
-				onClick={() => onOpenChange(!open)}
+				{...peek.row}
 				className="group -mx-1.5 flex w-[calc(100%+0.75rem)] min-w-0 flex-col rounded-md px-1.5 py-1 text-left text-muted-foreground transition-colors hover:bg-interactive-hover"
 			>
 				<span className="flex h-5 w-full min-w-0 items-center gap-2">
@@ -711,6 +721,7 @@ export function BackgroundTurnRow({ items, open, onOpenChange, children }: {
 				</span>
 				{!open && result.length > 12 ? <span className="block w-full truncate pl-[22px] text-passive">{result}</span> : null}
 			</Pressable>
+			{peek.fullText}
 			{open ? (
 				<div className="mb-2 ml-[22px] mt-1 flex min-w-0 flex-col gap-2.5">
 					{updates.length > 0 ? <WorkerUpdateRows updates={updates} initiallyOpen /> : null}
@@ -880,11 +891,11 @@ export function Folded({ watch, children }: { watch: unknown; children: ReactNod
 export function TaskNamedLine({ title }: { title: string }) {
 	const { t } = useTranslation();
 	return (
-		<p className="flex h-7 min-w-0 items-center gap-2 text-xs text-muted-foreground">
+		<p className="flex min-h-7 min-w-0 items-center gap-2 text-xs text-muted-foreground">
 			<Tag aria-hidden="true" className="size-icon-sm shrink-0" />
-			<span className="min-w-0 truncate">
+			<ExpandableText>
 				<Trans t={t} i18nKey="chat.taskNamed" values={{ title }} components={{ task: <span className="font-medium text-foreground" /> }} />
-			</span>
+			</ExpandableText>
 		</p>
 	);
 }
@@ -1051,8 +1062,9 @@ function SpawnedAgentCard({ spawn }: { spawn: SpawnedWorker }) {
 			{href ? <ChevronRight aria-hidden="true" className="size-icon-md shrink-0 text-passive" /> : null}
 		</>
 	);
-	if (!href) return <div className={AGENT_CARD_CLASS} data-testid="spawned-agent">{body}</div>;
+	if (!href) return <ClippedPeek><div className={AGENT_CARD_CLASS} data-testid="spawned-agent">{body}</div></ClippedPeek>;
 	return (
+		<ClippedPeek>
 		<SessionLabelLink
 			href={href}
 			preview={{ side: "top", align: "start", detail: session?.provisionState === "failed" ? session.provisionError : undefined }}
@@ -1060,6 +1072,7 @@ function SpawnedAgentCard({ spawn }: { spawn: SpawnedWorker }) {
 		>
 			<span className="contents" data-testid="spawned-agent">{body}</span>
 		</SessionLabelLink>
+		</ClippedPeek>
 	);
 }
 
@@ -1166,7 +1179,9 @@ export function SpawnedAgentRow({ spawn, as: Row = "li", arrow = true }: {
 		</>
 	);
 	return (
-		<Row data-testid="spawned-agent" className="flex h-[26px] min-w-0 max-w-full items-center gap-2 text-control font-medium text-foreground">
+		<Row data-testid="spawned-agent" className="min-w-0 max-w-full text-control font-medium text-foreground">
+		<ClippedPeek>
+		<div className="flex h-[26px] min-w-0 items-center gap-2">
 			{arrow ? <CornerDownRight aria-hidden="true" className="size-icon-sm shrink-0 text-muted-foreground" /> : null}
 			{href ? (
 				<SessionLabelLink
@@ -1181,6 +1196,8 @@ export function SpawnedAgentRow({ spawn, as: Row = "li", arrow = true }: {
 			) : (
 				<span className={SPAWN_LINK_CLASS}>{content}</span>
 			)}
+		</div>
+		</ClippedPeek>
 		</Row>
 	);
 }

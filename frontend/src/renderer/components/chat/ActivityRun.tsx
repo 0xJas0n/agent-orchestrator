@@ -20,6 +20,7 @@ import { ChevronRight, Loader2, SpinningIcon, RunKindEdit, RunKindExecute, RunKi
 import { cn } from "../../lib/utils";
 import { ToolImageThumbsRow } from "./ToolImageThumbs";
 import { Pressable } from "../ui/pressable";
+import { useRowPeek } from "./ExpandableText";
 import { ActivityRail, ActivityRow, ActivityTransition, RevealedChatActivity } from "./ChatTimelineItems";
 import { useChatEntrance } from "./chat-entrance";
 import {
@@ -97,6 +98,7 @@ export const ActivityRun = memo(function ActivityRun({
 			subgroups: groupSimilarActivities(hierarchy.map((node) => node.activity)),
 		};
 	}, [activities]);
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => updateOverride(disclosureKey ?? "", !open) });
 	const summary = summarize(activities);
 	if (activities.length === 1 && hierarchy[0]?.children.length === 0) {
 		return <ActivityRow activity={activities[0]!} />;
@@ -112,8 +114,7 @@ export const ActivityRun = memo(function ActivityRun({
 			<ToolImageThumbsRow activities={activities} onToggle={() => updateOverride(disclosureKey ?? "", !open)}>
 			{(withThumbs) => (
 			<Pressable
-				onClick={() => updateOverride(disclosureKey ?? "", !open)}
-				aria-expanded={open}
+				{...peek.row}
 				data-thread-parent={open ? "" : undefined}
 				className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-run-toggle", withThumbs && "w-auto min-w-0")}
 			>
@@ -166,6 +167,7 @@ export const ActivityRun = memo(function ActivityRun({
 			</Pressable>
 			)}
 			</ToolImageThumbsRow>
+			{peek.fullText}
 
 			<AnimatePresence initial={false}>
 				{open ? (
@@ -343,6 +345,7 @@ function ActivitySubgroup({
 	useEffect(() => {
 		if (holdsRevealed && !open) updateOverride(true);
 	}, [holdsRevealed, revealed]);
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => updateOverride(!open) });
 	const hasNestedAgent = activities.some((activity) =>
 		nodesByActivityID.get(activity.id)?.children.length,
 	);
@@ -361,8 +364,7 @@ function ActivitySubgroup({
 			<ToolImageThumbsRow activities={activities} onToggle={() => updateOverride(!open)}>
 			{(withThumbs) => (
 			<Pressable
-				onClick={() => updateOverride(!open)}
-				aria-expanded={open}
+				{...peek.row}
 				data-thread-parent={open ? "" : undefined}
 				className={cn(ACTIVITY_SUMMARY_BUTTON_CLASS, "activity-subgroup-toggle", withThumbs && "w-auto min-w-0")}
 			>
@@ -382,6 +384,7 @@ function ActivitySubgroup({
 			</Pressable>
 			)}
 			</ToolImageThumbsRow>
+			{peek.fullText}
 			<AnimatePresence initial={false}>
 				{open ? (
 					<motion.div

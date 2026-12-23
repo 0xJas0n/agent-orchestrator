@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/utils";
+import { ExpandableText } from "./ExpandableText";
 import type { SessionProvisionStep } from "../../types/workspace";
 import { Button } from "../ui/button";
 
@@ -83,9 +84,9 @@ export function SessionStartup({
 								className="flex min-h-5 items-center text-xs"
 							>
 								<span className="sr-only">{t(`chat.startup.status.${status}`)}:</span>
-								<span
+								<ExpandableText
 									className={cn(
-										"min-w-0 truncate",
+										"min-w-0",
 										status === "pending" && "text-passive",
 										status === "running" && "text-foreground",
 										status === "done" && "text-muted-foreground",
@@ -93,7 +94,7 @@ export function SessionStartup({
 									)}
 								>
 									{label}
-								</span>
+								</ExpandableText>
 							</li>
 						);
 					})}

@@ -1,4 +1,5 @@
 import { FileText, Image as ImageIcon, Tag } from "@/components/app-icons";
+import { ExpandableText } from "./ExpandableText";
 import { cn } from "../../lib/utils";
 import { ChatImage, ChatImageAttachmentRow } from "./ChatImage";
 import { ATTACHMENT_TILE_CLASS } from "./messageAttachments";
@@ -52,7 +53,7 @@ export function ConversationContentItems({
 					const label = item.type === "image" ? item.mimeType || imageLabel : item.name || item.uri || item.type;
 					return (
 						<li key={key} title={item.uri || label} className={ATTACHMENT_TILE_CLASS}>
-							<span className="line-clamp-2 text-foreground">{label}</span>
+							<ExpandableText clamp="line-clamp-2" className="text-foreground">{label}</ExpandableText>
 							<Icon aria-hidden="true" className="size-icon-sm shrink-0" />
 						</li>
 					);

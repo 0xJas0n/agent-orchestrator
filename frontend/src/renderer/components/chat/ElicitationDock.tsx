@@ -11,6 +11,7 @@ import { forgetQuestionDraft, keepQuestionDraft, questionDraft } from "./questio
 import { REPLY_BUBBLE_CLASS } from "./chatBubble";
 import type { ConversationActivity } from "../../types/conversation";
 import { Button } from "../ui/button";
+import { ExpandableText } from "./ExpandableText";
 import { CloseButton } from "../ui/close-button";
 import { Pressable } from "../ui/pressable";
 
@@ -344,7 +345,7 @@ function URLRequest({
 				{parsed ? (
 					<div className="flex min-h-10 min-w-0 items-center gap-2.5 px-3 py-2">
 						<div className="min-w-0 flex-1">
-							<p className="truncate text-xs leading-relaxed text-foreground">{parsed.hostname}</p>
+							<ExpandableText as="p" className="text-xs leading-relaxed text-foreground">{parsed.hostname}</ExpandableText>
 							<p className="mt-0.5 break-all font-mono text-caption leading-relaxed text-muted-foreground">
 								{parsed.href}
 							</p>

@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
 import { Pressable } from "../ui/pressable";
+import { ClippedPeek, ExpandableText } from "./ExpandableText";
 import { ComposerTileRemove } from "./ComposerAttachmentTile";
 import { CollapsibleHumanBody } from "./CollapsibleHumanBody";
 
@@ -236,6 +237,7 @@ export function SentAnnotations({ annotations, onSelect, className }: {
 					) : null}
 					<div className="flex min-w-0 flex-1 flex-col gap-1">
 						{annotation.fileReference ? <FileAnnotationPreview lazy reference={annotation.fileReference} /> : (
+							<ClippedPeek>
 							<Pressable
 								disabled={!onSelect}
 								onClick={(event) => {
@@ -251,6 +253,7 @@ export function SentAnnotations({ annotations, onSelect, className }: {
 									{annotation.snapshot?.badgeOnly || !annotation.text ? t("chat.excerpt.flowchartAttached") : t("chat.excerpt.quoted", { text: annotation.text.replace(/\s+/g, " ").trim() })}
 								</span>
 							</Pressable>
+							</ClippedPeek>
 						)}
 						{annotation.comment ? (
 							<CollapsibleHumanBody stateKey={annotation.comment}>
@@ -309,12 +312,12 @@ function AnnotationPager({ annotations, disabled, onClose, onNavigate, onRemove 
 				if (event.key === "ArrowRight") { event.preventDefault(); go(index + 1); }
 			}}
 		>
-			<div className="flex h-10 items-center gap-2 pl-3.5 pr-1.5">
+			<div className="flex min-h-10 items-center gap-2 pl-3.5 pr-1.5">
 				{/* The number matches the marker beside this text in the chat. */}
 				<span aria-hidden="true" className="inline-flex size-5 shrink-0 items-center justify-center rounded-full rounded-bl-none bg-primary text-caption font-medium tabular-nums text-primary-foreground">{index + 1}</span>
-				<span className="min-w-0 flex-1 truncate text-control font-medium">
+				<ExpandableText className="flex-1 text-control font-medium">
 					{annotation.plain ? annotation.text : t(annotation.fileReference ? "chat.annotation.selectedCode" : "chat.annotation.selectedText")}
-				</span>
+				</ExpandableText>
 				{onRemove ? (
 					<Button
 						type="button"
