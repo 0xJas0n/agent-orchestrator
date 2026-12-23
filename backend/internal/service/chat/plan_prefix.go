@@ -2,6 +2,7 @@ package chat
 
 import (
 	"context"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -15,13 +16,22 @@ import (
 // Bounded because a provider reset holds the settings gate while it waits on sends.
 const planSettingsWait = 30 * time.Second
 
-// cutPlanPrefix splits a leading "/plan" command from the prompt after it.
+// The header `ao send` and token callers put before a message's own text.
+var planSenderHeader = regexp.MustCompile(`^\[(?:from|via) [^\]\n]*\]\s*`)
+
+// cutPlanPrefix removes a leading "/plan" command, keeping any sender header on
+// the prompt after it. A bare command leaves nothing.
 func cutPlanPrefix(text string) (string, bool) {
-	rest, ok := strings.CutPrefix(strings.TrimLeftFunc(text, unicode.IsSpace), "/plan")
+	body := strings.TrimLeftFunc(text, unicode.IsSpace)
+	header := planSenderHeader.FindString(body)
+	rest, ok := strings.CutPrefix(body[len(header):], "/plan")
 	if !ok || (rest != "" && strings.TrimLeftFunc(rest, unicode.IsSpace) == rest) {
 		return text, false
 	}
-	return strings.TrimSpace(rest), true
+	if rest = strings.TrimSpace(rest); rest == "" {
+		return "", true
+	}
+	return header + rest, true
 }
 
 // applyPlanPrefix enters plan mode for a /plan message and strips the prefix.

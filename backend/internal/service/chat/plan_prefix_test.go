@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -90,17 +91,33 @@ func TestQueuedPlanCommandSwitchesModeOnlyWhenItRuns(t *testing.T) {
 }
 
 func TestPlanPrefixFromAnAgentIsReadBeforeTextIsFitted(t *testing.T) {
-	conv := newFakeConversation()
-	caps := productionCaps()
-	caps[ports.ChatCapabilityPlanMode] = true
-	conv.setCapabilities(caps)
-	h := newHarnessWithConversationAndStoreForHarness(t, conv, func(st *sqlite.Store) chatsvc.Store { return st }, domain.HarnessCodex)
+	for text, want := range map[string][]string{
+		"/plan fix it":                  {"fix it"},
+		"[from mer-2] /plan fix it":     {"[from mer-2] fix it"},
+		"[via codex #cli] /plan fix it": {"[via codex #cli] fix it"},
+		"[from mer-2] /plan":            nil,
+		"[note] /plan fix it":           {"[note] /plan fix it"},
+	} {
+		conv := newFakeConversation()
+		caps := productionCaps()
+		caps[ports.ChatCapabilityPlanMode] = true
+		conv.setCapabilities(caps)
+		h := newHarnessWithConversationAndStoreForHarness(t, conv, func(st *sqlite.Store) chatsvc.Store { return st }, domain.HarnessCodex)
 
-	if _, err := h.svc.Send(context.Background(), testSession, ports.ChatUserMessage{Text: "/plan fix it", Origin: domain.MessageOriginAutomation, SenderSessionID: "mer-2"}); err != nil {
-		t.Fatal(err)
-	}
-	if got := conv.sentTexts(); !slices.Equal(got, []string{"fix it"}) || !h.ctrl.Settings().PlanMode {
-		t.Fatalf("sent %q, plan mode %v", got, h.ctrl.Settings().PlanMode)
+		if _, err := h.svc.Send(context.Background(), testSession, ports.ChatUserMessage{Text: text, Origin: domain.MessageOriginAutomation, SenderSessionID: "mer-2"}); err != nil {
+			t.Fatal(err)
+		}
+		got := conv.sentTexts()
+		if strings.HasPrefix(text, "[note]") {
+			// An unrecognized header is ordinary agent text, which Codex gets as a file.
+			if h.ctrl.Settings().PlanMode || len(got) != 1 {
+				t.Fatalf("%q: sent %q, plan mode %v", text, got, h.ctrl.Settings().PlanMode)
+			}
+			continue
+		}
+		if !slices.Equal(got, want) || !h.ctrl.Settings().PlanMode {
+			t.Fatalf("%q: sent %q, plan mode %v", text, got, h.ctrl.Settings().PlanMode)
+		}
 	}
 }
 
