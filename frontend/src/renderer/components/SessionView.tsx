@@ -1998,7 +1998,6 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 	// Open each newly started reviewer once, then leave the tab choice to the
 	// user so Chat stays reachable while it runs. Automatic reviews only add
 	// the Reviewer tab, as they do in local sessions.
-	const openedCloudReviewersRef = useRef(new Set<string>());
 	const cloudReviewerHandleId = reviewerTerminal?.handleId;
 	const cloudReviewerHarness = reviewerTerminal?.harness;
 	const cloudReviewerTrigger = cloudReviewerHandleId
@@ -2006,8 +2005,10 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 		: undefined;
 	useEffect(() => {
 		if (!session?.cloud || !cloudReviewerHandleId || !cloudReviewerHarness || !cloudReviewIsRunning) return;
-		if (openedCloudReviewersRef.current.has(cloudReviewerHandleId)) return;
-		openedCloudReviewersRef.current.add(cloudReviewerHandleId);
+		const openedKey = `${uiSessionId}:${cloudReviewerHandleId}`;
+		const { openedCloudReviewers } = useCenterViewStore.getState();
+		if (openedCloudReviewers[openedKey]) return;
+		useCenterViewStore.setState({ openedCloudReviewers: { ...openedCloudReviewers, [openedKey]: true } });
 		if (cloudReviewerTrigger === "auto") return;
 		setTerminalTarget((current) =>
 			current.kind === "reviewer" && current.handleId === cloudReviewerHandleId
@@ -2019,7 +2020,7 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 						sessionId,
 					},
 		);
-	}, [cloudReviewIsRunning, cloudReviewerHandleId, cloudReviewerHarness, cloudReviewerTrigger, session?.cloud, sessionId]);
+	}, [cloudReviewIsRunning, cloudReviewerHandleId, cloudReviewerHarness, cloudReviewerTrigger, session?.cloud, sessionId, setTerminalTarget, uiSessionId]);
 	const isOrchestrator = session ? isOrchestratorSession(session) : false;
 	const hasInspector = Boolean(session);
 	const sizing = useMemo(() => inspectorSizing(inspectorView), [inspectorView]);
@@ -4152,23 +4153,26 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 										const target = paneTerminalTarget(key);
 										return (
 											<div
-												className="min-h-0 min-w-0 overflow-hidden bg-background"
+												className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-background"
 												data-split-pane={key}
 												key={key}
 												style={paneStyle(key)}
 											>
+												{target?.kind === "reviewer" ? <ReviewViewBanner /> : null}
+											<div className="min-h-0 flex-1">
 												{target ? (
-													hostId && !remoteBase ? null : (
-														<SplitPaneTerminal
-															createMux={hostId ? paneCreateMux : undefined}
-															daemonReady={paneDaemonReady}
-															focusRequested={selectedTabKey === key}
-															session={session}
-															target={target}
-															theme={theme}
-														/>
-													)
-												) : null}
+														hostId && !remoteBase ? null : (
+															<SplitPaneTerminal
+																createMux={hostId ? paneCreateMux : undefined}
+																daemonReady={paneDaemonReady}
+																focusRequested={selectedTabKey === key}
+																session={session}
+																target={target}
+																theme={theme}
+															/>
+														)
+													) : null}
+											</div>
 											</div>
 										);
 									})
