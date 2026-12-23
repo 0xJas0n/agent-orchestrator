@@ -1,3 +1,4 @@
+import { useValidatedDraft } from "../hooks/useValidatedDraft";
 import { CloudSuggestionSidebarBanner } from "./cloud-suggestions/CloudSuggestionSidebarBanner";
 import { markNavRowPending, settleNavRowPending } from "../lib/optimistic-nav-row";
 import { useTelemetrySurface } from "../lib/ui-usage-telemetry";
@@ -663,6 +664,7 @@ function SessionStatusDot({ session, indicator }: {
 	session: WorkspaceSession;
 	indicator: ReturnType<typeof getSessionRowIndicator>;
 }) {
+	const { t } = useTranslation();
 	// A working agent shows the spinner even when its PR has a state to flag:
 	// the agent may be on another PR, and the hover card has the PR detail.
 	// The marker returns once the agent stops.
@@ -670,6 +672,8 @@ function SessionStatusDot({ session, indicator }: {
 	const marker = isSessionRowWorkingIndicator(indicator) ? null : indicator;
 	// Filled until the user has opened the session since it last changed.
 	const unread = useSessionUnread(session);
+	const validated = useValidatedDraft(session) && !marker && !working;
+	const validatedLabel = validated ? t("session.validatedDraft") : undefined;
 	const previous = useRef(marker);
 	const [popped, setPopped] = useState(false);
 	useEffect(() => {
@@ -682,7 +686,10 @@ function SessionStatusDot({ session, indicator }: {
 		session.activity?.state === "exited" || session.status === "exited" || session.status === "no_signal";
 	return (
 		<span
-			aria-hidden="true"
+			aria-hidden={validated ? undefined : true}
+			aria-label={validatedLabel}
+			role={validated ? "img" : undefined}
+			title={validatedLabel}
 			className="relative z-[1] inline-flex shrink-0 items-center justify-center px-1.5"
 		>
 			{marker ? (
@@ -703,6 +710,7 @@ function SessionStatusDot({ session, indicator }: {
 					data-session-idle={stopped ? "stopped" : "idle"}
 					data-session-status={session.status}
 					state={unread ? "unread" : "read"}
+					validated={validated}
 				/>
 			)}
 		</span>
@@ -4012,11 +4020,12 @@ const SessionActivityLabel = memo(function SessionActivityLabel({ session, pinne
 	const { t } = useTranslation();
 	const indicator = getSessionRowIndicator(session);
 	const unread = useSessionUnread(session);
+	const validated = useValidatedDraft(session);
 	if (!indicator) {
 		return (
 			<span className={cn(ACTIVITY_LABEL_FLOW_CLASS, "gap-1")} data-session-activity="">
 				<SessionMessageAge inline session={session} />
-				{unread ? <SessionStatusDot indicator={null} session={session} /> : null}
+				{unread || validated ? <SessionStatusDot indicator={null} session={session} /> : null}
 			</span>
 		);
 	}

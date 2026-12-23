@@ -1,8 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, CircleDashed, ClipboardCheck } from "@/components/app-icons";
 import { useSessionScmSummary, type SessionPRSummary } from "../../hooks/useSessionScmSummary";
-import { clientForSessionHost } from "../../lib/host-clients";
+import { isValidatedDraft, useDoneReport } from "../../hooks/useValidatedDraft";
 import { prBrowserUrl } from "../../lib/pr-display";
 import { cn } from "../../lib/utils";
 import type { WorkspaceSession } from "../../types/workspace";
@@ -12,12 +11,6 @@ import { Button } from "../ui/button";
 import { ExpandableText } from "./ExpandableText";
 
 const CARD = "rounded-(--radius-chat-composer) border border-status-ready bg-surface p-3 text-sm shadow-sm";
-
-/** The daemon sends Go's zero time, not nothing, for checks it has never read. */
-function checksSettled({ ci, ciObservedAt }: SessionPRSummary): boolean {
-	return Date.parse(ciObservedAt ?? "") > 0 && ci.state !== "failing" && ci.state !== "pending" &&
-		ci.checks.every((check) => check.status === "passed" || check.status === "skipped");
-}
 
 /**
  * Asks the person to check a finished task's validation while its pull request
@@ -29,22 +22,8 @@ export function ReadyForReviewCards({ session, hostId }: { session: WorkspaceSes
 	// Cloud sessions file no reports with this daemon.
 	const worker = session.kind !== "orchestrator" && !session.cloud;
 	const prs = useSessionScmSummary(session.id, worker, undefined, false, hostId).data?.prs ?? [];
-	const report = useQuery({
-		queryKey: ["session-latest-report", hostId ?? "", session.id],
-		enabled: worker && prs.some((pr) => pr.state === "draft"),
-		// Reports raise no change event.
-		refetchInterval: 10_000,
-		queryFn: async () => {
-			const { data, error } = await clientForSessionHost(hostId).GET("/api/v1/reports", {
-				params: { query: { projectId: session.workspaceId, sessionId: [session.id] } },
-			});
-			if (error) throw error;
-			// Oldest first; a report without a state only attaches outputs.
-			return data?.reports.findLast((entry) => entry.state) ?? null;
-		},
-	}).data;
+	const done = useDoneReport(session, hostId, worker && prs.some((pr) => pr.state === "draft"));
 	if (!worker || prs.length === 0) return null;
-	const done = report?.state === "done" && session.activity?.state !== "active" ? report : undefined;
 	return (
 		<div role="region" aria-label={t("chat.readyForReview.region")} className="flex max-h-80 flex-col gap-2 overflow-y-auto empty:hidden">
 			{prs.map((pr) => (
@@ -73,7 +52,7 @@ function ReadyForReviewCard({ pr, note, reportedDone, sessionId, hostId }: { pr:
 			</div>
 		);
 	}
-	if (!reportedDone || !checksSettled(pr)) return null;
+	if (!isValidatedDraft(pr, reportedDone)) return null;
 
 	const passed = pr.ci.checks.filter((check) => check.status === "passed").length;
 	const skipped = pr.ci.checks.length - passed;

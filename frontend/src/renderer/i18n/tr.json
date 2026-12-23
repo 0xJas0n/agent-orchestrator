@@ -588,6 +588,7 @@
 	"agentSwitch.dismiss": "Kapatın",
 	"agentSwitch.couldNotSwitch": "Aracı değiştirilemedi",
 	"session.boardLane": "Pano sütunu: {{lane}}",
+	"session.validatedDraft": "Doğrulandı, taslak",
 	"session.statusChecking": "Denetleniyor…",
 	"session.statusUnavailable": "Doğrulanamıyor",
 	"session.importedNotOpened": "İçe aktarıldı, henüz açılmadı",

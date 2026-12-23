@@ -639,6 +639,7 @@
 	"agentSwitch.dismiss": "Descartar",
 	"agentSwitch.couldNotSwitch": "No se pudo cambiar de agente",
 	"session.boardLane": "Columna del tablero: {{lane}}",
+	"session.validatedDraft": "Validado, borrador",
 	"session.statusChecking": "Comprobando…",
 	"session.statusUnavailable": "No se puede verificar",
 	"session.importedNotOpened": "Importado, aún sin abrir",
