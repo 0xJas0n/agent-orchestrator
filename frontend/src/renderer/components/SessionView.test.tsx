@@ -25,6 +25,8 @@ import type { BrowserTabsState } from "../../main/browser-view-host";
 import type { ObservedBrowserAgentActivity } from "../hooks/useBrowserView";
 import { inspectorIsOpen, rememberedFileDisplayMode, useUiStore, type InspectorView } from "../stores/ui-store";
 import { useCenterViewStore } from "../stores/center-view-store";
+import { useSplitPanesStore } from "../stores/split-panes-store";
+import { SESSION_TAB_KEY } from "../lib/pane-split";
 import { useTerminalResetStore } from "../stores/terminal-reset-store";
 import type { WorkspaceSession, WorkspaceSummary } from "../types/workspace";
 import { setChatDraftBoundary } from "../lib/chat-draft-boundary";
@@ -282,6 +284,9 @@ vi.mock("../lib/api-client", () => ({
 	},
 	apiErrorCode: (error: { code?: string }) => error.code,
 	apiErrorMessage: (_error: unknown, fallback: string) => fallback,
+	getApiBaseUrl: () => "http://127.0.0.1:3001",
+	hasTrustedApiBaseUrl: () => false,
+	subscribeApiBaseUrl: () => () => undefined,
 }));
 
 const { workspaces, workspaceQueryState, shellTerminalsState } = vi.hoisted(() => {
@@ -547,6 +552,10 @@ vi.mock("./chat/CloudSessionChatSurface", async (importOriginal) => ({
 			<span data-testid="cloud-chat-target">{reviewerTarget ? `reviewer:${reviewerTarget.handleId}:${reviewerTarget.harness}` : shellTarget ? `shell:${shellTarget.handleId}` : "chat"}</span>
 		</div>
 	),
+}));
+vi.mock("./SplitView", async (importOriginal) => ({
+	...(await importOriginal<typeof import("./SplitView")>()),
+	SplitPaneTerminal: () => null,
 }));
 vi.mock("./TerminalAgentControls", () => ({ TerminalAgentPickerRow: () => null }));
 // The session tab's ⋮ menu is stood in for by its interface switch row, as a button.
@@ -2291,7 +2300,7 @@ describe("SessionView", () => {
 			runs: [],
 		});
 
-		render(<SessionView sessionId="sess-2" />);
+		const view = render(<SessionView sessionId="sess-2" />);
 
 		// The reviewer opens as a tab inside the Cloud chat, not the local chat surface.
 		await waitFor(() => expect(screen.getByTestId("cloud-chat-target")).toHaveTextContent("reviewer:cloud-reviewer-7:codex"));
@@ -2303,6 +2312,13 @@ describe("SessionView", () => {
 		expect(screen.getByTestId("cloud-chat-target")).toHaveTextContent("chat");
 		fireEvent.click(screen.getByRole("button", { name: "cloud reviewer tab" }));
 		await waitFor(() => expect(screen.getByTestId("cloud-chat-target")).toHaveTextContent("reviewer:cloud-reviewer-7:codex"));
+		// Leaving the view and returning must not bring the reviewer forward again.
+		fireEvent.click(screen.getByRole("button", { name: "cloud chat tab" }));
+		view.unmount();
+		render(<SessionView sessionId="sess-2" />);
+		expect(await screen.findByRole("button", { name: "cloud reviewer tab" })).toBeInTheDocument();
+		await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+		expect(screen.getByTestId("cloud-chat-target")).toHaveTextContent("chat");
 	});
 
 	it("adds an automatic Cloud review as a tab without taking over the chat", async () => {
@@ -5608,6 +5624,20 @@ describe("SessionView", () => {
 		view.unmount();
 		render(<SessionView sessionId="sess-1" />);
 		expect(await screen.findByTestId("reviewer-chat-surface")).toHaveTextContent("review-1");
+	});
+
+	it("heads a reviewer terminal shown in a split pane", async () => {
+		workerSession("sess-1").mode = "tui";
+		useUiStore.setState({ developerMode: true, splitPanes: true });
+		const view = render(<SessionView sessionId="sess-1" />);
+		act(() => {
+			view.client.setQueryData(["session-reviews", "sess-1"], { reviewerHandleId: "rev-1", reviewerHarness: "codex", reviews: [], runs: [] });
+		});
+		act(() => useSplitPanesStore.getState().splitBeside("sess-1", SESSION_TAB_KEY, "reviewer:rev-1", "right"));
+
+		expect(await screen.findByTestId("review-view-banner")).toBeInTheDocument();
+		useSplitPanesStore.getState().ungroup("sess-1", useSplitPanesStore.getState().groupsBySession["sess-1"]?.[0]?.id ?? "");
+		useUiStore.setState({ developerMode: false, splitPanes: false });
 	});
 
 	it("keeps reviewer Chat selected when its controller is replaced", async () => {
