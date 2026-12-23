@@ -769,7 +769,7 @@ function BrowserFeedbackBody({ annotations }: { annotations: ParsedBrowserAnnota
 		<>
 			<span className={PAGE_CHIP} title={annotations.pageUrl || annotations.pageTitle}>
 				<MousePointer2 aria-hidden="true" className="size-icon-xs shrink-0" />
-				<span className="truncate">{annotations.pageTitle}</span>
+				<ExpandableText>{annotations.pageTitle}</ExpandableText>
 			</span>
 			<ol className="mt-1.5 flex flex-col gap-1">
 				{annotations.items.map((item) => (

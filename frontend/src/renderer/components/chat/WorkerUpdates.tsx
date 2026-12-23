@@ -432,7 +432,8 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 					<span className="flex min-w-0 flex-1 flex-col">
 						<span className="flex min-w-0 items-baseline gap-2">
 							{/* Over the row's toggle, so the sender still opens its session. */}
-							{href ? (
+							<ClippedPeek>
+{href ? (
 								<SessionLabelLink
 									href={href}
 									className="relative z-10 min-w-0 font-medium text-foreground decoration-foreground/40 underline-offset-2 hover:underline"
@@ -442,6 +443,7 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 							) : (
 								<span className="min-w-0 font-medium text-foreground">{name}</span>
 							)}
+</ClippedPeek>
 							{state ? (
 								<span className={cn("shrink-0 text-caption", attention ? "font-medium text-status-needs-you" : "text-passive")}>{state.label}</span>
 							) : null}
@@ -468,19 +470,21 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 	}
 	return (
 		<div className="min-w-0 text-xs" data-testid="worker-update">
-			<div className="group -mx-1.5 flex h-7 w-[calc(100%+0.75rem)] min-w-0 items-center gap-2 rounded-md px-1.5 text-muted-foreground transition-colors hover:bg-interactive-hover">
+			<div className="group -mx-1.5 flex min-h-7 w-[calc(100%+0.75rem)] min-w-0 items-center gap-2 rounded-md px-1.5 text-muted-foreground transition-colors hover:bg-interactive-hover">
 				<Bot aria-hidden="true" className="size-icon-sm shrink-0" />
 				{/* The sender opens its session, as the "[from …]" label on a worker message does; the rest of the row expands. */}
-				{href ? (
+				<ClippedPeek className="max-w-[40%] shrink-0">
+{href ? (
 					<SessionLabelLink
 						href={href}
-						className="max-w-[40%] shrink-0 font-medium text-foreground decoration-foreground/40 underline-offset-2 hover:underline"
+						className="min-w-0 font-medium text-foreground decoration-foreground/40 underline-offset-2 hover:underline"
 					>
 						{name}
 					</SessionLabelLink>
 				) : (
-					<span className="max-w-[40%] shrink-0 font-medium text-foreground">{name}</span>
+					<span className="min-w-0 font-medium text-foreground">{name}</span>
 				)}
+</ClippedPeek>
 				<Pressable
 					{...peek.row}
 					className="flex h-full min-w-0 flex-1 items-center gap-2 rounded"
@@ -1174,6 +1178,7 @@ export function SpawnedAgentRow({ spawn, as: Row = "li", arrow = true }: {
 		</>
 	);
 	return (
+		<ClippedPeek>
 		<Row data-testid="spawned-agent" className="flex h-[26px] min-w-0 max-w-full items-center gap-2 text-control font-medium text-foreground">
 			{arrow ? <CornerDownRight aria-hidden="true" className="size-icon-sm shrink-0 text-muted-foreground" /> : null}
 			{href ? (
@@ -1190,5 +1195,6 @@ export function SpawnedAgentRow({ spawn, as: Row = "li", arrow = true }: {
 				<span className={SPAWN_LINK_CLASS}>{content}</span>
 			)}
 		</Row>
+		</ClippedPeek>
 	);
 }

@@ -18,15 +18,15 @@ const CLIPPABLE = ".truncate, [class*='line-clamp-']";
 function clippedText(root: HTMLElement): string {
 	const nodes = [...root.querySelectorAll<HTMLElement>(CLIPPABLE)];
 	if (root.matches(CLIPPABLE)) nodes.unshift(root);
-	return nodes
+	const texts = nodes
 		.filter(
 			(node) =>
 				node.scrollWidth > node.clientWidth ||
 				(node.className.includes("line-clamp-") && node.scrollHeight > node.clientHeight + 1) ||
 				node.dataset.fullText?.includes("\n"),
 		)
-		.map((node) => node.dataset.fullText || node.textContent || "")
-		.join("\n");
+		.map((node) => node.closest<HTMLElement>("[data-full-text]")?.dataset.fullText || node.textContent || "");
+	return [...new Set(texts)].join("\n");
 }
 
 function useClippedText(ref: RefObject<HTMLElement | null>, measuring = true): string {
@@ -86,7 +86,7 @@ export function ExpandableText({
 			className={cn(
 				"min-w-0",
 				className,
-				expanded ? "max-h-64 select-text overflow-y-auto whitespace-pre-wrap wrap-anywhere" : clamp,
+				expanded ? "max-h-64 select-text overflow-y-auto whitespace-pre-wrap wrap-anywhere [&_.truncate]:whitespace-pre-wrap" : clamp,
 				toggleable && "relative z-1 rounded-xs outline-none focus-visible:ring-1 focus-visible:ring-ring",
 			)}
 			{...(toggleable && {
@@ -148,6 +148,7 @@ export function ClippedPeek({ children, className }: { children: ReactNode; clas
 						type="button"
 						variant="ghost"
 						size="icon-xs"
+						className="relative z-10"
 						aria-expanded={open}
 						aria-label={open ? t("chat.fullText.hide") : t("chat.fullText.show")}
 						onClick={() => setOpen(!open)}

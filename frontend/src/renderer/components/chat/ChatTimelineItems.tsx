@@ -712,7 +712,7 @@ function HandoffSide({ harness, model, effort, compactWindow, bright }: { harnes
 	return (
 		<span className={cn("flex min-w-0 items-center gap-1.5", bright ? "text-foreground" : undefined)}>
 			<ProviderMark provider={harness} />
-			<span className="truncate">{name.replace(/\s*\b1M\b/g, "")}</span>
+			<ExpandableText>{name.replace(/\s*\b1M\b/g, "")}</ExpandableText>
 			{effort ? <span className="shrink-0 text-muted-foreground">{formatEffortLabel(effort, t)}</span> : null}
 			{compactWindow ? <span className="shrink-0 text-muted-foreground" title="Compacts on its own at this size">· {compactWindow.toUpperCase()}</span> : null}
 		</span>
@@ -3549,10 +3549,10 @@ function CommandExploreBody({ activity, showCommand = true }: { activity: Conver
 
 			{command && showCommand ? (
 				<div data-command-line="" className="group/cmdline flex min-w-0 items-center">
-					<pre data-no-swipe-nav="" title={command} className="m-0 min-w-0 truncate font-mono text-xs leading-normal text-muted-foreground">
+					<ExpandableText as="pre" text={command} data-no-swipe-nav="" title={command} className="m-0 font-mono text-xs leading-normal text-muted-foreground">
 						<span aria-hidden="true" className="select-none text-passive">$ </span>
 						{command}
-					</pre>
+					</ExpandableText>
 					{/* Instant reveal: animating the width would re-lay out the command every frame. */}
 					<span
 						data-command-copy=""
@@ -3925,6 +3925,7 @@ function FileChangeRow({ file, cwd, name }: {
 	const status = diffStatusMark[file.status ?? "modified"] ?? diffStatusMark.modified;
 	const hasPatch = Boolean(file.patch);
 	const accessibleName = `${status.label} ${file.path}`;
+	const peek = useRowPeek({ hasBody: hasPatch, open, onToggle: () => setOpen((prev) => !prev) });
 
 	const line = (
 		<>
@@ -3947,7 +3948,9 @@ function FileChangeRow({ file, cwd, name }: {
 	if (!hasPatch) {
 		return (
 			<li className="activity-file-inset flex min-h-7 items-center gap-1.5 py-0.5 pr-1" aria-label={accessibleName}>
-				{line}
+				<ClippedPeek>
+					<span className="flex min-w-0 items-center gap-1.5">{line}</span>
+				</ClippedPeek>
 			</li>
 		);
 	}
@@ -3955,8 +3958,7 @@ function FileChangeRow({ file, cwd, name }: {
 	return (
 		<li className="flex flex-col">
 			<Pressable
-				onClick={() => setOpen((prev) => !prev)}
-				aria-expanded={open}
+				{...peek.row}
 				aria-label={accessibleName}
 				className="activity-file-inset activity-row-toggle group/run flex min-h-7 items-center gap-1.5 rounded-sm py-0.5 pr-1 text-left"
 			>
@@ -3969,6 +3971,7 @@ function FileChangeRow({ file, cwd, name }: {
 					)}
 				/>
 			</Pressable>
+			{peek.fullText}
 			{/* A file row has no icon for a step line, so its diff hangs on the edit's thread. */}
 			{open ? (
 				<div className="activity-file-inset">
@@ -5961,6 +5964,7 @@ export function TurnChangedFiles({
 
 					return (
 						<li key={`${file.status}-${file.oldPath ?? ""}-${file.path}`}>
+<ClippedPeek>
 							{/* A file outside the worktree is still listed, since the turn
 							    did write it, but the Files panel cannot open it, so it is
 							    not offered as a link. */}
@@ -6032,7 +6036,8 @@ export function TurnChangedFiles({
 									) : null}
 								</div>
 							)}
-						</li>
+						</ClippedPeek>
+</li>
 					);
 				})}
 			</ul>
@@ -6130,6 +6135,7 @@ function FileLocationLabel({
 					)}
 					tabIndex={focusable ? 0 : undefined}
 					title=""
+					data-full-text={path}
 				>
 					{showFullPath ? <WorkspacePathSegments path={path} nameClassName="text-foreground" /> : fileBasename(path)}
 				</span>

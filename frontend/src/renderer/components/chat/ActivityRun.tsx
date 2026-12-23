@@ -98,12 +98,12 @@ export const ActivityRun = memo(function ActivityRun({
 			subgroups: groupSimilarActivities(hierarchy.map((node) => node.activity)),
 		};
 	}, [activities]);
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => updateOverride(disclosureKey ?? "", !open) });
 	const summary = summarize(activities);
 	if (activities.length === 1 && hierarchy[0]?.children.length === 0) {
 		return <ActivityRow activity={activities[0]!} />;
 	}
 
-	const peek = useRowPeek({ hasBody: true, open, onToggle: () => updateOverride(disclosureKey ?? "", !open) });
 	return (
 		<motion.div
 			initial={reducedMotion || !entering ? false : { opacity: 0 }}
@@ -345,6 +345,7 @@ function ActivitySubgroup({
 	useEffect(() => {
 		if (holdsRevealed && !open) updateOverride(true);
 	}, [holdsRevealed, revealed]);
+	const peek = useRowPeek({ hasBody: true, open, onToggle: () => updateOverride(!open) });
 	const hasNestedAgent = activities.some((activity) =>
 		nodesByActivityID.get(activity.id)?.children.length,
 	);
@@ -358,7 +359,6 @@ function ActivitySubgroup({
 	}
 	const summary = summarizeSubgroup(activities);
 
-	const peek = useRowPeek({ hasBody: true, open, onToggle: () => updateOverride(!open) });
 	return (
 		<div className="activity-subgroup">
 			<ToolImageThumbsRow activities={activities} onToggle={() => updateOverride(!open)}>

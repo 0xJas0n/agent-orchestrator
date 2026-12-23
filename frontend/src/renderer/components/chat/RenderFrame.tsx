@@ -27,6 +27,7 @@ import { useUiStore } from "../../stores/ui-store";
 import type { RenderRef } from "../../types/conversation";
 import { BrowserIcon } from "../icons";
 import { Button, type ButtonProps } from "../ui/button";
+import { ExpandableText } from "./ExpandableText";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { ChatImageDialog } from "./ChatImage";
@@ -470,9 +471,9 @@ function RenderFrameView({ render, cloudRender }: { render: RenderRef; cloudRend
 	if (cloudRender && !cloudShown && cloudRender.state === "error") {
 		return (
 			<p className="flex items-center gap-1 text-xs text-muted-foreground">
-				<span className="min-w-0 truncate">
+				<ExpandableText>
 					{page.title} · {t("chat.render.cloudError")}
-				</span>
+				</ExpandableText>
 				<Button variant="ghost" size="xs" onClick={cloudRender.retry}>
 					{t("chat.render.retry")}
 				</Button>

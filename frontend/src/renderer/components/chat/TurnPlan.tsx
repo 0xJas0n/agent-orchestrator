@@ -124,12 +124,12 @@ export const TurnPlan = memo(function TurnPlan({
 		return () => observer.disconnect();
 	}, [expanded, syncEdgeFade]);
 
+	const peek = useRowPeek({ hasBody: true, open: expanded, onToggle: toggle });
 	if (plan.steps.length === 0) return null;
 	const total = plan.steps.length;
 	// Folded, the header still says where the agent is.
 	const currentStep = !expanded && !allDone ? plan.steps[activeStep]?.text : undefined;
 
-	const peek = useRowPeek({ hasBody: true, open: expanded, onToggle: toggle });
 	return (
 		<section
 			aria-label="Agent plan"
