@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { LayoutDashboard, Plus } from "@/components/app-icons";
+import { Plus } from "@/components/app-icons";
 import { useState, type ReactNode } from "react";
 import type { OpenTargetId } from "../../shared/editor-handoff";
 import { useSettings } from "../hooks/useSettings";
@@ -32,6 +32,7 @@ import { CoderWorkspaceTopbarButton } from "./CoderWorkspaceLinkButton";
 import { useAppMenuAction, useSessionMenuAvailable } from "../hooks/useAppMenuCommand";
 import { useSessionShortcut } from "../hooks/useAppShortcut";
 import { noDragStyle, PageTopbarActions } from "./PageTopbar";
+import { BoardNavButton } from "./ProjectBoardActions";
 import { Button } from "./ui/button";
 import { TopbarActionError } from "./TopbarActionError";
 import { SessionArchiveDialog, type SessionArchiveChoice } from "./SessionArchiveDialog";
@@ -42,8 +43,7 @@ import { FreeCloudChip } from "./FreeCloud";
 
 // The action cluster a session's tab strip hosts: the orchestrator / board /
 // new-task launchers. The page frame itself is SessionTabsTopbar (PageTopbar.tsx);
-// this renders only the actions, so it has no frame of its own. Orchestrators
-// open the Kanban board and workers open their orchestrator.
+// this renders only the actions, so it has no frame of its own.
 type SessionTopbarRoute = { hostId?: string; projectId?: string; sessionId?: string };
 type SessionTopbarActionsProps = {
 	sessionAction?: ReactNode;
@@ -115,9 +115,9 @@ export function SessionTopbarActions({
 	};
 	const archiveTarget = !isOrchestrator && session && canArchiveWorkerSession(session) ? session : undefined;
 
-	// Reading order, left to right. Workers: Orchestrator (quiet, labeled); no
-	// emphasized action, the session is the focus. Orchestrators: Board, then
-	// New task, the one emphasized action. Open-in and Archive live in the
+	// Reading order, left to right. Board leads in every view. Workers:
+	// Orchestrator (quiet, labeled); no emphasized action, the session is the
+	// focus. Orchestrators: New task, the one emphasized action. Open-in and Archive live in the
 	// session context / three-dot menus; here only their shortcuts (⌘O and ⌘⇧A)
 	// stay.
 	return (
@@ -129,7 +129,7 @@ export function SessionTopbarActions({
 			{/* While the org runs on the free hour, the minutes it has left. */}
 			{session?.cloud && !hostId ? <FreeCloudChip session={session} /> : null}
 			{isOrchestrator ? <ProjectTerminationFeedback projectId={projectId} hostId={hostId} /> : null}
-			{/* A worker's way back to its orchestrator leads the row. */}
+			{supportsProjectActions ? <BoardNavButton disabled={startingOrchestrator} onClick={openBoard} style={noDragStyle} /> : null}
 			{!isOrchestrator && supportsProjectActions && settings?.orchestratorMode !== "v2" ? (
 				<Tooltip>
 					<TooltipTrigger asChild>
@@ -202,46 +202,27 @@ export function SessionTopbarActions({
 				/>
 			) : null}
 			{isOrchestrator ? (
-				<>
-					<Tooltip>
-						<TooltipTrigger asChild>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<span className="inline-flex" style={noDragStyle}>
 							<Button type="button" size="sm"
-								data-telemetry-id="topbar.open_board"
-								aria-label={t("shell.board")}
-								data-priority="secondary"
-								disabled={startingOrchestrator}
-								onClick={openBoard}
-								style={noDragStyle}
-								variant="quiet"
+								data-telemetry-id="topbar.new_task"
+								aria-label={t("shell.newTask")}
+								data-priority="primary"
+								disabled={startingOrchestrator || isProjectRestarting || isProvisioning}
+								onClick={() => {
+									captureTopbarAction("new_task", view);
+									openNewTask();
+								}}
+								variant="primary"
 							>
-								<LayoutDashboard className="size-icon-sm" aria-hidden="true" />
-								<span data-compact-label>{t("shell.board")}</span>
+								<Plus className="size-icon-sm" aria-hidden="true" />
+								<span data-compact-label>{t("newTask.task")}</span>
 							</Button>
-						</TooltipTrigger>
-						<TooltipContent side="bottom">{t("shell.board")}</TooltipContent>
-					</Tooltip>
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<span className="inline-flex" style={noDragStyle}>
-								<Button type="button" size="sm"
-									data-telemetry-id="topbar.new_task"
-									aria-label={t("shell.newTask")}
-									data-priority="primary"
-									disabled={startingOrchestrator || isProjectRestarting || isProvisioning}
-									onClick={() => {
-										captureTopbarAction("new_task", view);
-										openNewTask();
-									}}
-									variant="primary"
-								>
-									<Plus className="size-icon-sm" aria-hidden="true" />
-									<span data-compact-label>{t("newTask.task")}</span>
-								</Button>
-							</span>
-						</TooltipTrigger>
-						<TooltipContent shortcut="new-session" side="bottom">{t("shell.newTask")}</TooltipContent>
-					</Tooltip>
-				</>
+						</span>
+					</TooltipTrigger>
+					<TooltipContent shortcut="new-session" side="bottom">{t("shell.newTask")}</TooltipContent>
+				</Tooltip>
 			) : null}
 			{/* Separates the session's actions from the inspector and global
 			    controls that follow in the same row. */}

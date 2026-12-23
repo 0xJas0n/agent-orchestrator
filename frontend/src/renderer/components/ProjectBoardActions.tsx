@@ -1,6 +1,6 @@
 import { type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus } from "@/components/app-icons";
+import { LayoutDashboard, Plus } from "@/components/app-icons";
 import type { ProjectOrchestratorAction } from "../hooks/useProjectOrchestratorAction";
 import { getAgentActivityView } from "../lib/session-presentation";
 import { useOrchestratorReplyState } from "../stores/orchestrator-reply-store";
@@ -9,6 +9,36 @@ import { TopbarActionError } from "./TopbarActionError";
 import { OrchestratorReplyIcon, orchestratorReplyLabel } from "./OrchestratorReplyIcon";
 import { captureTopbarAction } from "../lib/topbar-telemetry";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+
+export function BoardNavButton({ active = false, disabled, onClick, style }: {
+	active?: boolean;
+	disabled?: boolean;
+	onClick?: () => void;
+	style?: CSSProperties;
+}) {
+	const { t } = useTranslation();
+	return (
+		<Tooltip>
+			<TooltipTrigger asChild>
+				<Button type="button" size="sm"
+					data-telemetry-id="topbar.open_board"
+					aria-label={t("shell.board")}
+					aria-current={active ? "page" : undefined}
+					data-active={active}
+					data-priority="secondary"
+					disabled={disabled}
+					onClick={onClick}
+					style={style}
+					variant="quiet"
+				>
+					<LayoutDashboard className="size-icon-sm" aria-hidden="true" />
+					<span data-compact-label>{t("shell.board")}</span>
+				</Button>
+			</TooltipTrigger>
+			<TooltipContent side="bottom">{t("shell.board")}</TooltipContent>
+		</Tooltip>
+	);
+}
 
 export function ProjectBoardActions({ actions, placement, quiet = false, cloud = false, style }: {
 	actions: ProjectOrchestratorAction;
