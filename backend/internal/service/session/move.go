@@ -77,6 +77,7 @@ type MoveManifest struct {
 	TerminateOnPRMerge bool                   `json:"terminateOnPrMerge"`
 	AutoInjectReview   bool                   `json:"autoInjectReview"`
 	AutoInjectCI       bool                   `json:"autoInjectCI"`
+	Publishing         domain.PublishingState `json:"publishing,omitempty"`
 }
 
 // MoveExport is the pushed session: what AO Cloud needs to continue it.
@@ -165,7 +166,7 @@ func (s *Service) ExportMove(ctx context.Context, id domain.SessionID, in MoveEx
 		Harness: rec.Harness, Model: rec.Metadata.Model, Effort: rec.Metadata.Effort,
 		Permissions: rec.Metadata.Permissions, Mode: rec.Mode, DisplayName: rec.DisplayName,
 		IssueID: rec.IssueID, RequestedOutput: rec.RequestedOutput, PullRequests: prs,
-		AutoReview: rec.AutoReviewEnabled, TerminateOnPRMerge: rec.TerminateOnPRMerge,
+		Publishing: rec.Publishing, AutoReview: rec.AutoReviewEnabled, TerminateOnPRMerge: rec.TerminateOnPRMerge,
 		AutoInjectReview: rec.AutoInjectReview, AutoInjectCI: rec.AutoInjectCI,
 	}
 	if s.moveNotes != nil {
@@ -485,6 +486,13 @@ func (s *Service) ImportMove(ctx context.Context, in MoveImportInput) (MoveImpor
 		func() error { _, err := s.SetTerminateOnPRMerge(ctx, sess.ID, m.TerminateOnPRMerge); return err },
 		func() error { _, err := s.SetAutoInjectReview(ctx, sess.ID, m.AutoInjectReview); return err },
 		func() error { _, err := s.SetAutoInjectCI(ctx, sess.ID, m.AutoInjectCI); return err },
+		func() error {
+			if !m.Publishing.Paused() {
+				return nil
+			}
+			_, err := s.SetPublishing(ctx, sess.ID, m.Publishing)
+			return err
+		},
 	} {
 		if err := set(); err != nil {
 			s.moveLog().WarnContext(ctx, "move: copy a session setting", "session", sess.ID, "err", err)

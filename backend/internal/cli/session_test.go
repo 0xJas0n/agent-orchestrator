@@ -1544,6 +1544,8 @@ func reviewClaimServer(t *testing.T, refuseClaim bool) (*httptest.Server, func()
 			_, _ = io.WriteString(w, `{"ok":true,"sessionId":"demo-1"}`)
 		case r.Method == http.MethodPut && r.URL.Path == "/api/v1/sessions/demo-1/auto-review":
 			_, _ = io.WriteString(w, `{"session":`+sessionJSON("demo-1", "demo", "worker", "working", false)+`}`)
+		case r.Method == http.MethodPut && r.URL.Path == "/api/v1/sessions/demo-1/publishing":
+			_, _ = io.WriteString(w, `{"session":`+sessionJSON("demo-1", "demo", "worker", "working", false)+`}`)
 		case r.Method == http.MethodPost && r.URL.Path == "/api/v1/sessions/demo-1/pr/claim":
 			if refuseClaim {
 				w.WriteHeader(http.StatusConflict)
@@ -1580,6 +1582,7 @@ func TestSessionClaimPRReview_TurnsEverySwitchOffBeforeTheClaim(t *testing.T) {
 		`PATCH /api/v1/sessions/demo-1/auto-inject-ci {"autoInjectCI":false}`,
 		`PATCH /api/v1/sessions/demo-1/auto-inject-review {"autoInjectReview":false}`,
 		`PUT /api/v1/sessions/demo-1/auto-review {"enabled":false}`,
+		`PUT /api/v1/sessions/demo-1/publishing {"publishing":"review"}`,
 		`POST /api/v1/sessions/demo-1/pr/claim {"pr":"https://github.com/aoagents/agent-orchestrator/pull/142","allowTakeover":false}`,
 	}
 	if got := requests(); !reflect.DeepEqual(got, want) {
@@ -1623,6 +1626,7 @@ func TestSessionClaimPRReviewFalse_TurnsFixingBackOnToTakeOver(t *testing.T) {
 		"GET /api/v1/sessions/demo-1",
 		`PATCH /api/v1/sessions/demo-1/auto-inject-ci {"autoInjectCI":true}`,
 		`PATCH /api/v1/sessions/demo-1/auto-inject-review {"autoInjectReview":true}`,
+		"GET /api/v1/sessions/demo-1",
 		`POST /api/v1/sessions/demo-1/pr/claim {"pr":"https://github.com/aoagents/agent-orchestrator/pull/142","allowTakeover":true}`,
 	}
 	if got := requests(); !reflect.DeepEqual(got, want) {
@@ -1651,6 +1655,7 @@ func TestSessionClaimPRReview_RestoresSwitchesWhenTheClaimIsRefused(t *testing.T
 		`PATCH /api/v1/sessions/demo-1/auto-inject-ci {"autoInjectCI":false}`,
 		`PATCH /api/v1/sessions/demo-1/auto-inject-review {"autoInjectReview":false}`,
 		`PUT /api/v1/sessions/demo-1/auto-review {"enabled":false}`,
+		`PUT /api/v1/sessions/demo-1/publishing {"publishing":"review"}`,
 		`POST /api/v1/sessions/demo-1/pr/claim {"pr":"https://github.com/aoagents/agent-orchestrator/pull/142","allowTakeover":false}`,
 		`PATCH /api/v1/sessions/demo-1/auto-inject-ci {"autoInjectCI":true}`,
 		`PATCH /api/v1/sessions/demo-1/auto-inject-review {"autoInjectReview":true}`,

@@ -8447,6 +8447,9 @@ func (m *Manager) buildSystemPrompt(ctx context.Context, kind domain.SessionKind
 		}
 		starting, _ := ctx.Value(startedByUserKey{}).(bool)
 		cfg.StartedByUser = rec.StartedByUser || starting
+		if rec.Publishing.Paused() {
+			cfg.AdditionalSections = append(cfg.AdditionalSections, publishingPausedPrompt)
+		}
 		rules, err := buildProjectRules(projectRulesConfig{
 			ProjectPath:    project.Path,
 			Rules:          project.Config.AgentRules,
@@ -8793,6 +8796,10 @@ func (m *Manager) artifactPrompt(id domain.SessionID, chat bool) string {
 		"Saving or attaching a file does not authorize publishing it: run `ao artifact share <path>` only when the user asks for a link or project rules require one (it makes a private link; only the user makes a link public). " +
 		"Read the `commands/artifact.md` guide before creating, revising, or sharing artifacts."
 }
+
+// publishingPausedPrompt is added for a session whose push switch is off.
+const publishingPausedPrompt = "## Publishing Off\n\n" +
+	"Pushing and opening a PR/MR are turned off for this session. Do not push and do not open a PR/MR until the user turns it on again."
 
 // artifactOutputPrompt is added for a session spawned with the artifact output
 // kind.

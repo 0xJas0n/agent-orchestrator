@@ -605,6 +605,10 @@ type sessionAutoInjectReviewRequest struct {
 	AutoInjectReview bool `json:"autoInjectReview"`
 }
 
+type sessionPublishingRequest struct {
+	Publishing string `json:"publishing"`
+}
+
 type sessionAutoReviewRequest struct {
 	Enabled bool `json:"enabled"`
 }
@@ -641,14 +645,36 @@ func (c *commandContext) setSessionReview(ctx context.Context, id string, review
 	if review {
 		autoReview = &fix
 	}
-	return c.setSessionSwitches(ctx, id, &fix, &fix, autoReview)
+	if err := c.setSessionSwitches(ctx, id, &fix, &fix, autoReview); err != nil {
+		return err
+	}
+	if review {
+		return c.setSessionPublishing(ctx, id, "review")
+	}
+	var current sessionSwitchesResponse
+	if err := c.getJSON(ctx, "sessions/"+url.PathEscape(id), &current); err != nil {
+		return err
+	}
+	// Taking a PR over lifts the review claim's block, not a switch the user turned off.
+	if current.Session.Publishing == "review" {
+		return c.setSessionPublishing(ctx, id, "on")
+	}
+	return nil
+}
+
+func (c *commandContext) setSessionPublishing(ctx context.Context, id, state string) error {
+	if err := c.putJSON(ctx, "sessions/"+url.PathEscape(id)+"/publishing", sessionPublishingRequest{Publishing: state}, nil); err != nil {
+		return fmt.Errorf("set publishing: %w", err)
+	}
+	return nil
 }
 
 type sessionSwitchesResponse struct {
 	Session struct {
-		AutoInjectCI      bool `json:"autoInjectCI"`
-		AutoInjectReview  bool `json:"autoInjectReview"`
-		AutoReviewEnabled bool `json:"autoReviewEnabled"`
+		AutoInjectCI      bool   `json:"autoInjectCI"`
+		AutoInjectReview  bool   `json:"autoInjectReview"`
+		AutoReviewEnabled bool   `json:"autoReviewEnabled"`
+		Publishing        string `json:"publishing"`
 	} `json:"session"`
 }
 
@@ -722,6 +748,11 @@ func (c *commandContext) claimSessionPR(ctx context.Context, cmd *cobra.Command,
 			}
 			if restoreErr := c.setSessionSwitches(ctx, id, &prev.AutoInjectCI, &prev.AutoInjectReview, autoReview); restoreErr != nil {
 				return fmt.Errorf("%w; restoring the session's automatic fixing switches also failed: %w", err, restoreErr)
+			}
+			if prev.Publishing != "" {
+				if restoreErr := c.setSessionPublishing(ctx, id, prev.Publishing); restoreErr != nil {
+					return fmt.Errorf("%w; restoring the session's publishing switch also failed: %w", err, restoreErr)
+				}
 			}
 			return err
 		}

@@ -147,6 +147,7 @@ export function toWorkspaceSession(
 				}
 			: undefined,
 		autoReviewEnabled: session.autoReviewEnabled ?? false,
+		publishing: session.publishing,
 		kind: session.kind === "orchestrator" ? "orchestrator" : session.kind === "worker" ? "worker" : undefined,
 		mode: session.mode === "chat" ? "chat" : "tui",
 		branch: session.branch || undefined,
@@ -282,6 +283,7 @@ export function toLocalWorkspaceSession(
 				}
 			: undefined,
 		autoReviewEnabled: session.autoReviewEnabled ?? false,
+		publishing: session.publishing,
 		kind: session.kind === "orchestrator" ? "orchestrator" : session.kind === "worker" ? "worker" : undefined,
 		// Carried through verbatim: the session surface must render from
 		// the mode this session was created with, not from the current default.

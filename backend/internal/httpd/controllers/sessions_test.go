@@ -418,6 +418,16 @@ func (f *fakeSessionService) SetReviewerHarness(_ context.Context, id domain.Ses
 	return s, nil
 }
 
+func (f *fakeSessionService) SetPublishing(_ context.Context, id domain.SessionID, state domain.PublishingState) (domain.Session, error) {
+	s, ok := f.sessions[id]
+	if !ok {
+		return domain.Session{}, apierr.NotFound("SESSION_NOT_FOUND", "Unknown session")
+	}
+	s.Publishing = state
+	f.sessions[id] = s
+	return s, nil
+}
+
 func (f *fakeSessionService) SetAutoReview(_ context.Context, id domain.SessionID, enabled bool) (domain.Session, error) {
 	s, ok := f.sessions[id]
 	if !ok {

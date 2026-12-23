@@ -570,13 +570,13 @@ It implies `--no-takeover`: it never takes the PR from another active session,
 which would lose the PR's feedback. Before claiming, it turns off the session's "Automatically fix CI failures" and
 "Automatically fix review comments" switches and its native auto-review, so the
 session gets none of the PR's CI failures, merge conflicts, or review comments,
-and Orchestrator's reviewer never starts on it. These are the switches the
+and Orchestrator's reviewer never starts on it. It also locks the session's "Push and draft PR" switch off, so the session does not publish. These are the switches the
 session inspector shows, and they cover every PR the session owns, so use a
 session that owns no other PR. If the claim is refused, the switches go back to
 what they were. The PR is not the user's: do not commit, push, rebase, or
 otherwise change it unless the user explicitly asks.
 
-To take the PR over, claim it again with `--review=false`. That turns CI and
+To take the PR over, claim it again with `--review=false`. That also unlocks push and draft PR. That turns CI and
 review-comment fixing back on and leaves native auto-review off. Review comments
 posted while fixing was off are never sent, so read them on the PR.
 

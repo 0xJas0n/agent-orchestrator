@@ -2449,6 +2449,7 @@ func TestRememberProjectPermissionsPinsExistingSessions(t *testing.T) {
 		}
 		row.Mode = domain.NormalizeSessionMode(row.Mode)
 		row.ProvisionState = domain.SessionProvisionReady
+		row.Publishing = domain.PublishingOn
 		row.Metadata.ConversationCheckpointState = domain.ConversationCheckpointEmpty
 		row.OutputType = domain.SessionOutputNone
 		row.Metadata.Permissions = tc.want
