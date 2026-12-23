@@ -46,8 +46,10 @@ function observeWorkingRow(spinner: HTMLSpanElement | null) {
 	};
 }
 
-export function SessionActivityGlyph({ state, ...rest }: {
+export function SessionActivityGlyph({ state, validated, ...rest }: {
 	state: "working" | "fixing_ci" | "reviewing" | "unread" | "read";
+	/** A validated draft: the quiet dot takes the validating colour. */
+	validated?: boolean;
 } & Record<`data-${string}`, string | undefined>) {
 	if (state === "working" || state === "fixing_ci" || state === "reviewing") {
 		return (
@@ -66,7 +68,9 @@ export function SessionActivityGlyph({ state, ...rest }: {
 			<span
 				className={cn(
 					"size-2 rounded-full",
-					state === "unread" ? "bg-muted-foreground/60" : "border border-muted-foreground/60",
+					state === "unread"
+						? validated ? "bg-status-validating" : "bg-muted-foreground/60"
+						: validated ? "border border-status-validating" : "border border-muted-foreground/60",
 				)}
 				data-session-unread={state === "unread" ? "" : undefined}
 			/>

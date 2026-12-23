@@ -627,6 +627,7 @@
 	"agentSwitch.dismiss": "关闭",
 	"agentSwitch.couldNotSwitch": "无法切换代理",
 	"session.boardLane": "看板列：{{lane}}",
+	"session.validatedDraft": "已验证，草稿",
 	"session.statusChecking": "正在检查…",
 	"session.statusUnavailable": "无法验证",
 	"session.importedNotOpened": "已导入，尚未打开",

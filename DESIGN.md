@@ -178,7 +178,7 @@ Status is derived from durable runtime, PR, CI, and review facts. The renderer c
 | --- | --- | --- |
 | Working | `--color-status-working` / #60a5fa | active spinner, live activity, progress that is currently observed |
 | Needs human input | `--color-status-needs-you` / #f06445 | blocked, question, actionable interruption |
-| Validating | `--color-status-validating` / #e58bb5 | Draft PR or artifact output; AO fixing CI (spinner) |
+| Validating | `--color-status-validating` / #e58bb5 | Draft PR or artifact output; AO fixing CI (spinner); validated draft (sidebar dot) |
 | Review / caution | `--color-status-in-review` / #f59e0b | review pending, changes requested; the reviewer view's header and selected tab (always with the Reviewer label) |
 | Ready / success | `--color-status-ready` / #4ade80 | mergeable, approved, completed actionable success |
 | Merged | `--color-status-merged` / #c084fc | historical terminal completion state |
@@ -201,6 +201,7 @@ Sidebar session rows apply these rules with distinct shapes, so colour is never 
 - CI failing, merge conflicts, changes requested: red alert icon. A person's review next: amber alert icon. The question mark and the review alert share the amber and differ only by shape: `?` is the agent asking you, `!` is a review that is yours.
 - Ready to merge: green pull-request icon. Merged: dimmed purple merge icon.
 - A session that changed since the user last opened it: filled muted dot. Once opened: hollow muted ring. The dots stay grey so the sidebar's colour goes to working and to what needs the user.
+- Validated draft (worker reported done, agent stopped, checks settled, pull request still a draft): the same quiet dot or ring in the validating rose token, labelled and tooltipped `Validated, draft`, never a spinner. A working spinner or any marker above replaces it. Board cards and the header lane badge say `Validated, draft` where they would say draft, since a draft that is not yet validated already wears this colour there.
 - A collapsed project shows its strongest state, in this order: an amber question mark in place of its icon when any session waits on the user (an amber corner dot in the icon rail); otherwise its icon keeps the orchestrator button's corner dot, breathing muted while any agent works and solid accent for an unopened finished turn.
 
 Do not show multiple competing status chips on a session card or sidebar row. Text labels are allowed when needed for accessibility, an empty state, an inspector summary, or a decision the user must make.
