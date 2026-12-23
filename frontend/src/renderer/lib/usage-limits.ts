@@ -78,7 +78,7 @@ export function limitWindowPace(window: Pick<AgentAccountLimitWindow, "resetsAt"
 /** The two windows of each provider's default account that the sidebar meters. A provider without either is left out. */
 export function compactLimits(accounts: readonly AgentAccount[]) {
 	return groupAccounts(accounts).flatMap(({ provider, accounts: [account] }) => {
-		if (!account.signedIn) return [];
+		if (!account.default || !account.signedIn) return [];
 		const windows = account.limits?.windows ?? [];
 		// Model-scoped windows are labelled "Scope · Window"; the account-wide one wins, else the fullest.
 		const pick = (matches: (minutes: number) => boolean) => {

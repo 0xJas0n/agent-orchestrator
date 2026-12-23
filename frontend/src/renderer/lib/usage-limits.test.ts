@@ -129,4 +129,9 @@ describe("compactLimits", () => {
 		expect(compactLimits([account("a", true, [])])).toEqual([]);
 		expect(compactLimits([account("a", true, [window("Weekly", 10_080, 1)], false)])).toEqual([]);
 	});
+
+	it("shows nothing when the default account is per-token, rather than another account's limits", () => {
+		const windows = [window("Weekly", 10_080, 50)];
+		expect(compactLimits([{ ...account("key", true, []), kind: "api_key" }, account("a", false, windows)])).toEqual([]);
+	});
 });
