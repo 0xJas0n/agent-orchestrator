@@ -1,9 +1,13 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aoBridge } from "../lib/bridge";
 import { useUiStore } from "../stores/ui-store";
 import { ChatLinkProvider, ChatMarkdown } from "./chat/ChatMarkdown";
+import { TooltipProvider } from "./ui/tooltip";
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: TooltipProvider });
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -22,7 +26,7 @@ describe("chat path menus", () => {
 	it.each(["inline", "link"])("keeps the displayed %s path for native actions when the catalog matches only its basename", async (kind) => {
 		const action = vi.spyOn(aoBridge.editorHandoff, "pathAction").mockResolvedValue(undefined);
 		const openFile = chat(kind === "inline" ? "`dist/a file.ts:12`" : "[source](dist/a%20file.ts#L12)");
-		const trigger = kind === "inline" ? screen.getByRole("button") : screen.getByRole("link", { name: "source" });
+		const trigger = kind === "inline" ? screen.getByRole("button", { name: /^Open / }) : screen.getByRole("link", { name: "source" });
 		await userEvent.click(trigger);
 		expect(openFile).toHaveBeenCalledExactlyOnceWith("src/a file.ts", 12);
 		for (const [label, expected] of [
@@ -44,7 +48,7 @@ describe("chat path menus", () => {
 		else vi.spyOn(aoBridge.editorHandoff, "pathAction").mockReturnValue(pending);
 		const toast = vi.spyOn(useUiStore.getState(), "showGlobalToast").mockClear();
 		chat("`src/a file.ts`", { remoteHost });
-		fireEvent.contextMenu(screen.getByRole("button"));
+		fireEvent.contextMenu(screen.getByRole("button", { name: /^Open / }));
 		await userEvent.click(screen.getByRole("menuitem", { name: "Copy path" }));
 		expect(toast).not.toHaveBeenCalled();
 		complete();
@@ -56,7 +60,7 @@ describe("chat path menus", () => {
 		else vi.spyOn(aoBridge.editorHandoff, "pathAction").mockRejectedValue(new Error("Clipboard unavailable"));
 		const toast = vi.spyOn(useUiStore.getState(), "showGlobalToast").mockClear();
 		chat("`src/a file.ts`", { remoteHost });
-		fireEvent.contextMenu(screen.getByRole("button"));
+		fireEvent.contextMenu(screen.getByRole("button", { name: /^Open / }));
 		await userEvent.click(screen.getByRole("menuitem", { name: "Copy path" }));
 		await waitFor(() => expect(toast).toHaveBeenCalledExactlyOnceWith("Could not complete the path action", "Clipboard unavailable", "error"));
 	});
@@ -103,7 +107,7 @@ describe("chat path menus", () => {
 		const action = vi.spyOn(aoBridge.editorHandoff, "pathAction");
 		const copy = vi.spyOn(aoBridge.clipboard, "writeText").mockResolvedValue(undefined);
 		chat(`\`${reference}\``, source);
-		fireEvent.contextMenu(screen.getByRole("button"));
+		fireEvent.contextMenu(screen.getByRole("button", { name: /^Open / }));
 		expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Open in Orchestrator", "Copy path"]);
 		await userEvent.click(screen.getByRole("menuitem", { name: "Copy path" }));
 		expect(copy).toHaveBeenCalledExactlyOnceWith("/other-project/src/a file.ts");
@@ -152,7 +156,7 @@ describe("chat path menus", () => {
 		});
 		const action = vi.spyOn(aoBridge.editorHandoff, "pathAction");
 		chat("`src/a file.ts`");
-		fireEvent.contextMenu(screen.getByRole("button"));
+		fireEvent.contextMenu(screen.getByRole("button", { name: /^Open / }));
 		const reveal = await screen.findByRole("menuitem", { name: "Reveal in Finder" });
 		expect(reveal).toHaveAttribute("aria-disabled", "true");
 		expect(screen.getByRole("menuitem", { name: "Open with VS Code" })).toHaveAttribute("aria-disabled", "true");
@@ -163,7 +167,7 @@ describe("chat path menus", () => {
 
 	it.each(["inline", "link"])("offers Open in AO without a browser action for %s paths", async (kind) => {
 		const openFile = chat(kind === "inline" ? "`src/a file.ts:12`" : "[source](<src/a file.ts:12>)");
-		fireEvent.contextMenu(kind === "inline" ? screen.getByRole("button") : screen.getByRole("link"));
+		fireEvent.contextMenu(kind === "inline" ? screen.getByRole("button", { name: /^Open / }) : screen.getByRole("link"));
 		expect(screen.queryByRole("menuitem", { name: "Open in Orchestrator Browser" })).not.toBeInTheDocument();
 		await userEvent.click(screen.getByRole("menuitem", { name: "Open in Orchestrator" }));
 		expect(openFile).toHaveBeenCalledExactlyOnceWith(...(kind === "inline" ? ["src/a file.ts", 12] : ["src/a file.ts"]));
@@ -181,7 +185,7 @@ describe("chat path menus", () => {
 			preferredEditorId: "cursor", workspaceAvailable: true,
 		});
 		chat("`src/a file.ts`");
-		fireEvent.contextMenu(screen.getByRole("button"));
+		fireEvent.contextMenu(screen.getByRole("button", { name: /^Open / }));
 		for (const name of ["Open with Cursor", "Open with VS Code"]) {
 			const item = await screen.findByRole("menuitem", { name });
 			expect(item.querySelector("image")).toBeNull();
@@ -205,7 +209,7 @@ describe("chat path menus", () => {
 			preferredEditorId: "vscode", workspaceAvailable: true,
 		});
 		chat("`src/a file.ts`");
-		fireEvent.contextMenu(screen.getByRole("button"));
+		fireEvent.contextMenu(screen.getByRole("button", { name: /^Open / }));
 		const item = await screen.findByRole("menuitem", { name: "Open with VS Code" });
 		expect(item.querySelector("image")).toBeNull();
 	});
@@ -214,7 +218,7 @@ describe("chat path menus", () => {
 		vi.spyOn(aoBridge.editorHandoff, "pathAction").mockRejectedValue(new Error("That path no longer exists."));
 		const toast = vi.spyOn(useUiStore.getState(), "showGlobalToast").mockClear();
 		chat("`src/a file.ts`");
-		fireEvent.contextMenu(screen.getByRole("button"));
+		fireEvent.contextMenu(screen.getByRole("button", { name: /^Open / }));
 		await userEvent.click(await screen.findByRole("menuitem", { name: "Reveal in Finder" }));
 		await waitFor(() => expect(toast).toHaveBeenCalledWith("Could not complete the path action", "That path no longer exists.", "error"));
 	});
@@ -227,7 +231,7 @@ describe("chat path menus", () => {
 				<ChatMarkdown text={kind === "inline" ? "`src/a file.ts:12`" : "[shot](/tmp/01-shot.png)"} />
 			</ChatLinkProvider>,
 		);
-		const target = kind === "inline" ? screen.getByRole("button") : screen.getByRole("link", { name: "shot" });
+		const target = kind === "inline" ? screen.getByRole("button", { name: /^Open / }) : screen.getByRole("link", { name: "shot" });
 		fireEvent.click(target, { metaKey: true });
 		expect(openFileDefault).toHaveBeenCalledExactlyOnceWith(kind === "inline" ? "src/a file.ts" : "/tmp/01-shot.png");
 		expect(openFile).not.toHaveBeenCalled();

@@ -2016,3 +2016,25 @@ describe("ChatMarkdown settled LRU cache", () => {
 		sessionC.unmount();
 	});
 });
+
+describe("ChatMarkdown path copy", () => {
+	it("copies paths in prose, inline code and link labels, but not slashed words or URLs", async () => {
+		const writeText = vi.spyOn(aoBridge.clipboard, "writeText").mockResolvedValue(undefined);
+		const text = [
+			"Edit src/app/main.ts:12, then run `scripts/build.sh` and read [`docs/a.md`](docs/a.md).",
+			"Choose and/or, read/write/execute, `console.log` or https://example.com/a/b.html.",
+		].join("\n\n");
+		const chat = (element: ReactNode) => <ChatLinkProvider sessionId="s" workspacePaths={[]} onFileOpen={vi.fn()}>{element}</ChatLinkProvider>;
+		const view = render(chat(<ChatMarkdown text={text} />));
+		const buttons = screen.getAllByRole("button", { name: "Copy path" });
+		expect(buttons).toHaveLength(3);
+		for (const button of buttons) {
+			expect(button.closest("a")).toBeNull();
+			await userEvent.click(button);
+		}
+		expect(writeText.mock.calls.map(([value]) => value)).toEqual(["src/app/main.ts:12", "scripts/build.sh", "docs/a.md"]);
+		view.rerender(chat(<UserMarkdown text={text} />));
+		expect(screen.queryByRole("button", { name: "Copy path" })).not.toBeInTheDocument();
+		writeText.mockRestore();
+	});
+});

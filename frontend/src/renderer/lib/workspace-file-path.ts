@@ -342,3 +342,10 @@ export function namedPath(
 	if (isDir(reference)) return { kind: "dir", name: base };
 	return extension && /[A-Za-z]/.test(extension) ? { kind: "file", iconPath } : undefined;
 }
+
+/** Whether text shown in chat is a path worth a copy button: rooted, or a named file or folder. */
+export function isCopyablePath(text: string, isDir?: (reference: string) => boolean): boolean {
+	// A scheme-less web address (`github.com/a/b.html`) is not a path.
+	if (/\s/.test(text) || /^[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|io|dev|app|ai|de|at|ch)\//i.test(text)) return false;
+	return /^(?:~|\.{1,2})\/\S|^\/[^/]+\//.test(text) || namedPath(text, isDir) !== undefined;
+}

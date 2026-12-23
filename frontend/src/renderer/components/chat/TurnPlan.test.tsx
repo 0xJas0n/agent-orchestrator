@@ -1,8 +1,12 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TurnPlan } from "./TurnPlan";
 import type { ConversationPlan, PlanStepStatus } from "../../types/conversation";
+import { TooltipProvider } from "../ui/tooltip";
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: TooltipProvider });
 
 // The plan is the one panel that changes while the reader is looking at it, so the
 // things worth pinning are: every step's state is available to assistive tech rather

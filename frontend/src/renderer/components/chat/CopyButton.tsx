@@ -26,6 +26,7 @@ export function CopyButton({
 	className,
 	/** Confirmation once the text is on the clipboard; callers outside Chat pass a localized one. */
 	copiedLabel = "Copied",
+	tooltipSide = "bottom",
 }: {
 	text: string | (() => string);
 	label: string;
@@ -33,6 +34,7 @@ export function CopyButton({
 	size?: ButtonProps["size"];
 	className?: string;
 	copiedLabel?: string;
+	tooltipSide?: "top" | "bottom";
 }) {
 	const [copied, setCopied] = useState(false);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -80,7 +82,7 @@ export function CopyButton({
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>{button}</TooltipTrigger>
-			<TooltipContent side="bottom">{copied ? copiedLabel : label}</TooltipContent>
+			<TooltipContent side={tooltipSide}>{copied ? copiedLabel : label}</TooltipContent>
 		</Tooltip>
 	);
 }
