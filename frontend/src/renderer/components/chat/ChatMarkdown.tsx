@@ -1,6 +1,6 @@
 import type { Element as HastElement } from "hast";
 import { rehypeExcerptSource, excerptElementProps } from "../../lib/rehype-excerpt-source";
-import { rehypeChatPaths, splitChatPaths } from "../../lib/rehype-chat-paths";
+import { rehypeChatPaths } from "../../lib/rehype-chat-paths";
 /**
  * Markdown for agent prose.
  *
@@ -1159,24 +1159,14 @@ function NamedPathChip({ named, children, className, ...props }: ComponentPropsW
 	);
 }
 
-/** Copy button for a path shown in a message; nothing for text that is not one. */
+/** Copy button for a path an agent showed; nothing for other text or in a person's own message. */
 function PathCopy({ text, known = false }: { text: string; known?: boolean }) {
 	const { findDir } = useContext(OpenChatLink);
 	const { t } = useTranslation();
+	const own = useContext(UserMessageChips);
+	if (own) return null;
 	if (!known && !isCopyablePath(text, findDir)) return null;
-	return <CopyButton compact size="icon-xs" text={text} label={t("chat.path.copy")} copiedLabel={t("chat.fullText.copied")} className="-my-1 ml-0.5 align-middle" />;
-}
-
-/** A run of a person's own words with copy buttons after its paths; the leaf of the bubble's text renderers. */
-export function linkChatPaths(text: string): ReactNode {
-	const segments = splitChatPaths(text);
-	if (!segments.some((segment) => segment.path)) return text;
-	return segments.map((segment, index) => (
-		<Fragment key={index}>
-			{segment.text}
-			{segment.path ? <PathCopy text={segment.path} /> : null}
-		</Fragment>
-	));
+	return <CopyButton compact size="icon-xs" text={text} tooltipSide="top" label={t("chat.path.copy")} copiedLabel={t("chat.fullText.copied")} className="-my-1 ml-0.5 align-middle" />;
 }
 
 function InlineCode({ children, className, node }: { children?: ReactNode; className?: string; node?: HastElement }) {
@@ -1408,7 +1398,8 @@ const UserTextRenderer = createContext<((text: string) => ReactNode) | undefined
 
 /** Hands the message's words to the bubble's own text renderer (inline images, chips), inside lists and emphasis too. */
 function UserProse({ children }: { children?: ReactNode }) {
-	const render = useContext(UserTextRenderer) ?? linkChatPaths;
+	const render = useContext(UserTextRenderer);
+	if (!render) return <>{children}</>;
 	if (typeof children === "string") return <>{render(children)}</>;
 	if (!Array.isArray(children)) return <>{children}</>;
 	return <>{children.map((child, index) => typeof child === "string" ? <Fragment key={index}>{render(child)}</Fragment> : child)}</>;

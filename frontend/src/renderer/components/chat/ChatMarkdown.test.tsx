@@ -2024,17 +2024,17 @@ describe("ChatMarkdown path copy", () => {
 			"Edit src/app/main.ts:12, then run `scripts/build.sh` and read [`docs/a.md`](docs/a.md).",
 			"Choose and/or, read/write/execute, `console.log` or https://example.com/a/b.html.",
 		].join("\n\n");
-		for (const element of [<ChatMarkdown key="a" text={text} />, <UserMarkdown key="u" text={text} />]) {
-			const view = render(<ChatLinkProvider sessionId="s" workspacePaths={[]} onFileOpen={vi.fn()}>{element}</ChatLinkProvider>);
-			const buttons = screen.getAllByRole("button", { name: "Copy path" });
-			expect(buttons).toHaveLength(3);
-			for (const button of buttons) {
-				expect(button.closest("a")).toBeNull();
-				await userEvent.click(button);
-			}
-			expect(writeText.mock.calls.splice(0).map(([value]) => value)).toEqual(["src/app/main.ts:12", "scripts/build.sh", "docs/a.md"]);
-			view.unmount();
+		const chat = (element: ReactNode) => <ChatLinkProvider sessionId="s" workspacePaths={[]} onFileOpen={vi.fn()}>{element}</ChatLinkProvider>;
+		const view = render(chat(<ChatMarkdown text={text} />));
+		const buttons = screen.getAllByRole("button", { name: "Copy path" });
+		expect(buttons).toHaveLength(3);
+		for (const button of buttons) {
+			expect(button.closest("a")).toBeNull();
+			await userEvent.click(button);
 		}
+		expect(writeText.mock.calls.map(([value]) => value)).toEqual(["src/app/main.ts:12", "scripts/build.sh", "docs/a.md"]);
+		view.rerender(chat(<UserMarkdown text={text} />));
+		expect(screen.queryByRole("button", { name: "Copy path" })).not.toBeInTheDocument();
 		writeText.mockRestore();
 	});
 });

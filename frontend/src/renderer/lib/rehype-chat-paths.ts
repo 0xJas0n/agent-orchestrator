@@ -4,8 +4,7 @@ import { findPlainReferences } from "./session-links";
 const NO_SESSIONS = new Map<string, string>();
 const SKIPPED = new Set(["a", "code", "pre", "svg"]);
 
-/** Split prose around its path-like words; a single segment without `path` means none. */
-export function splitChatPaths(text: string): { text: string; path?: string }[] {
+function splitChatPaths(text: string): { text: string; path?: string }[] {
 	const segments: { text: string; path?: string }[] = [];
 	let cursor = 0;
 	for (const { start, end } of findPlainReferences(text, NO_SESSIONS)) {
