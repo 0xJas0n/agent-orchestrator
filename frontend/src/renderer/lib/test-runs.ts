@@ -1,10 +1,45 @@
+import type { ConversationActivity, ConversationItem } from "../types/conversation";
 import { shellTaskLabel } from "./shell-task-label";
 
 export type TestCounts = { passed?: number; failed?: number; total?: number };
 export type TestVerdict = "passed" | "failed" | "finished" | "stopped";
 
+const HEREDOC = /(?<!<)<<-?[ \t]*\\?(["']?)([A-Za-z_]\w*)\1(.*)\n(?:.*\n)*?[ \t]*\2(?=\n|$)/g;
+/** The command without what is data or layout: heredoc bodies and line continuations. */
+const shellText = (command: string) => command.trim().replace(/\\\n/g, " ").replace(HEREDOC, "$3");
+
 export function isTestCommand(command: string): boolean {
-	return command.split(/&&|\|\||;|\n/).some((step) => shellTaskLabel(step).kind === "tests");
+	return shellText(command).split(/&&|\|\||;|\n/).some((step) => shellTaskLabel(step).kind === "tests");
+}
+
+// The flags the daemon reads to track a tool call as a background task.
+const BACKGROUND_FLAGS = ["run_in_background", "runInBackground", "background", "backgrounded", "isBackground", "fireAndForget", "fire_and_forget", "async"];
+
+/** A call that only starts a background job: its status and output say nothing about the job. */
+export function isBackgroundLaunch(activity: ConversationActivity): boolean {
+	const detail = activity.detail as Record<string, unknown> | undefined;
+	const input = detail?.input as Record<string, unknown> | undefined;
+	if (detail?.background === true || input?.mode === "async" || BACKGROUND_FLAGS.some((flag) => input?.[flag] === true)) return true;
+	// A provider can also move a running command to the background, and only its result says so.
+	return /^Command [^\n]*background[^\n]*\bID: /.test(String(detail?.output ?? ""));
+}
+
+const commandOf = (activity: ConversationActivity): unknown => {
+	const detail = activity.detail as { rawCommand?: string; command?: string; input?: { command?: unknown } } | undefined;
+	return detail?.input?.command ?? detail?.rawCommand ?? detail?.command;
+};
+
+/** `pending` also covers a command that has not started because the user is being asked about it. */
+export function awaitsApproval(command: ConversationActivity, items: readonly ConversationItem[]): boolean {
+	if (command.status !== "pending") return false;
+	return items.some((item) => item.kind === "activity" && item.activityKind === "approval" && item.status === "pending" && commandOf(item) === commandOf(command));
+}
+
+/** The timeline items the test run strip reads, so that other changes don't re-render it. */
+export function isTestRunItem(item: ConversationItem): boolean {
+	if (item.kind !== "activity") return false;
+	if (item.activityKind === "approval") return item.status === "pending";
+	return item.activityKind === "command" && !!item.detail?.command && isTestCommand(item.detail.command);
 }
 
 const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
@@ -75,5 +110,5 @@ export function testVerdict(command: string, state: string, counts: TestCounts |
 	if (state === "failed" || exitCode || counts?.failed) return "failed";
 	if (state !== "completed") return "stopped";
 	// A pipe or a later step hides the runner's exit status.
-	return counts?.passed || !/[|;]/.test(command) ? "passed" : "finished";
+	return counts?.passed || !/[|;\n]|(?<![&>])&(?![&>])/.test(shellText(command)) ? "passed" : "finished";
 }

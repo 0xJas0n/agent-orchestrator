@@ -73,3 +73,10 @@ export function sameContent(a: unknown, b: unknown): boolean {
 		sameContent((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
 	);
 }
+
+/** Retain an unchanged JSON-shaped value across snapshot refreshes. */
+export function useStableValue<T>(value: T): T {
+	const previous = useRef(value);
+	if (!sameContent(previous.current, value)) previous.current = value;
+	return previous.current;
+}
