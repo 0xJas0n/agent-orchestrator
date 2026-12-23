@@ -24,6 +24,8 @@ type TerminalTabFrameProps = {
 	actionInline?: boolean;
 	/** Closes the tab; a middle-click runs it, as the close button does. */
 	onClose?: () => void;
+	/** Marks a tab whose view is not the session's own. */
+	tone?: "review";
 	buttonRef?: Ref<HTMLButtonElement>;
 	buttonProps?: ButtonHTMLAttributes<HTMLButtonElement>;
 	/** Replaces the label while the tab is renamed. */
@@ -111,6 +113,7 @@ export function TerminalTabFrame({
 	buttonProps,
 	editingContent,
 	editingValue,
+	tone,
 }: TerminalTabFrameProps) {
 	const slotted = Boolean(action) && actionInline;
 	const overlaid = Boolean(action) && !actionInline;
@@ -127,6 +130,7 @@ export function TerminalTabFrame({
 			)}
 			data-active={active || undefined}
 			data-terminal-tab-frame
+			data-tone={tone}
 			onClick={(event) => {
 				if (event.target !== event.currentTarget) return;
 				buttonProps?.onClick?.(event as unknown as ReactMouseEvent<HTMLButtonElement>);
@@ -185,7 +189,7 @@ export function TerminalTabFrame({
 			{active ? (
 				<span
 					aria-hidden="true"
-					className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-foreground/80"
+					className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-0.5", tone === "review" ? "bg-status-in-review" : "bg-foreground/80")}
 					data-testid="active-terminal-tab-indicator"
 				/>
 			) : null}

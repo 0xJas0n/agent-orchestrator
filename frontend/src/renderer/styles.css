@@ -9298,6 +9298,12 @@ html[data-new-desktop-ui][data-theme="light"] .browser-popout-overlay--tab-pills
 	background-color: color-mix(in oklab, var(--color-bg-primary), var(--secondary));
 }
 
+html[data-theme] :is(.center-panel-shell--tab-pills, .browser-popout-overlay--tab-pills) [data-terminal-tab-frame][data-tone="review"][data-active]::before,
+html[data-theme] :is(.center-panel-shell--tab-pills, .browser-popout-overlay--tab-pills) [data-terminal-tab-frame][data-tone="review"][data-active]:hover::before {
+	background-color: color-mix(in oklab, var(--color-status-in-review) 14%, var(--color-bg-primary));
+	border-color: var(--color-status-in-review);
+}
+
 /* Edges (macOS): everything sits 2px further from the window edges. The
  * shared panel inset goes from 6px to 8px, and the shell derives the rest
  * from it: the centre panel's left, right and bottom gaps, the right rail
