@@ -72,7 +72,7 @@ describe("ReadyForReviewCards", () => {
 
 	it("tints the sidebar dot of a validated draft and drops the tint once it leaves draft", async () => {
 		prs = [pr(1)];
-		const row = { ...session, status: "draft", prs: [{ state: "draft" }] } as unknown as WorkspaceSession;
+		const row = { ...session, status: "draft", displayStatus: "Draft", prs: [{ state: "draft" }] } as unknown as WorkspaceSession;
 		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 		render(<QueryClientProvider client={queryClient}><SessionStatusDot indicator={null} session={row} /></QueryClientProvider>);
 

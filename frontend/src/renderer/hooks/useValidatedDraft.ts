@@ -32,10 +32,10 @@ export function useDoneReport(session: WorkspaceSession, hostId: string | undefi
 	return report?.state === "done" && session.activity?.state !== "active" ? report : undefined;
 }
 
-/** True when every draft pull request of the session is validated. Derived on each read. */
+/** True when the daemon reports a settled draft and every draft pull request of the session is validated. */
 export function useValidatedDraft(session: WorkspaceSession, enabled = true): boolean {
 	// Cloud sessions file no reports with this daemon.
-	const candidate = enabled && session.kind !== "orchestrator" && !session.cloud && Boolean(session.prs?.some((pr) => pr.state === "draft"));
+	const candidate = enabled && session.kind !== "orchestrator" && !session.cloud && session.displayStatus === "Draft" && Boolean(session.prs?.some((pr) => pr.state === "draft"));
 	const summary = useSessionScmSummary(session.id, candidate, undefined, false, session.hostId).data;
 	const reportedDone = Boolean(useDoneReport(session, session.hostId, candidate));
 	const drafts = summary?.prs.filter((pr) => pr.state === "draft") ?? [];
