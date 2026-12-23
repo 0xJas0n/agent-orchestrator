@@ -7599,5 +7599,14 @@
 	"cloudDesktop.annotate.errorBlocked": "Sohbet’teki yükleme bitene kadar bekle, sonra yeniden dene.",
 	"cloudDesktop.annotate.errorUpload": "Masaüstü kesiti yüklenemedi. Yeniden eklemeyi dene.",
 	"cloudDesktop.annotate.errorBusy": "Sohbet şu anda meşgul. Birazdan yeniden eklemeyi dene.",
-	"settings.orchestratorModeCloudFailed": "Burada değişti, ancak bazı Cloud projelerin değişmedi. Tekrar deneyin."
+	"settings.orchestratorModeCloudFailed": "Burada değişti, ancak bazı Cloud projelerin değişmedi. Tekrar deneyin.",
+	"testRuns.title": "Test çalıştırmaları",
+	"testRuns.running": "Çalışıyor",
+	"testRuns.passed": "Başarılı",
+	"testRuns.failed": "Başarısız",
+	"testRuns.finished": "Tamamlandı",
+	"testRuns.stopped": "Durduruldu",
+	"testRuns.passedCount": "{{n}} başarılı",
+	"testRuns.failedCount": "{{n}} başarısız",
+	"testRuns.totalCount": "{{n}} toplam"
 }

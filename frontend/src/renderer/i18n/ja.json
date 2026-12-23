@@ -7619,5 +7619,14 @@
 	"cloudDesktop.annotate.errorBlocked": "チャットの現在のアップロードが終わってから、もう一度お試しください。",
 	"cloudDesktop.annotate.errorUpload": "デスクトップの切り抜きをアップロードできませんでした。もう一度添付してください。",
 	"cloudDesktop.annotate.errorBusy": "チャットは現在処理中です。少し待ってからもう一度お試しください。",
-	"settings.orchestratorModeCloudFailed": "ここでは切り替わりましたが、一部の Cloud プロジェクトは切り替わりませんでした。もう一度お試しください。"
+	"settings.orchestratorModeCloudFailed": "ここでは切り替わりましたが、一部の Cloud プロジェクトは切り替わりませんでした。もう一度お試しください。",
+	"testRuns.title": "テスト実行",
+	"testRuns.running": "実行中",
+	"testRuns.passed": "成功",
+	"testRuns.failed": "失敗",
+	"testRuns.finished": "終了",
+	"testRuns.stopped": "停止",
+	"testRuns.passedCount": "{{n}} 件成功",
+	"testRuns.failedCount": "{{n}} 件失敗",
+	"testRuns.totalCount": "{{n}} 件中"
 }

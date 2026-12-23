@@ -7885,5 +7885,14 @@
 	"cloudDesktop.annotate.errorBlocked": "Attendez la fin de l’envoi en cours dans le chat, puis réessayez.",
 	"cloudDesktop.annotate.errorUpload": "Impossible d’envoyer la capture du bureau. Réessayez de la joindre.",
 	"cloudDesktop.annotate.errorBusy": "Le chat est occupé. Réessayez dans un instant.",
-	"settings.orchestratorModeCloudFailed": "Changé ici, mais pas pour certains de vos projets Cloud. Réessayez."
+	"settings.orchestratorModeCloudFailed": "Changé ici, mais pas pour certains de vos projets Cloud. Réessayez.",
+	"testRuns.title": "Exécutions de tests",
+	"testRuns.running": "En cours",
+	"testRuns.passed": "Réussis",
+	"testRuns.failed": "Échoués",
+	"testRuns.finished": "Terminés",
+	"testRuns.stopped": "Arrêtés",
+	"testRuns.passedCount": "{{n}} réussis",
+	"testRuns.failedCount": "{{n}} échoués",
+	"testRuns.totalCount": "{{n}} au total"
 }

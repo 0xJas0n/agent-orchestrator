@@ -7601,5 +7601,14 @@
 	"cloudDesktop.annotate.errorBlocked": "请等待聊天中的当前上传完成后再试。",
 	"cloudDesktop.annotate.errorUpload": "无法上传桌面截图区域。请重新附加。",
 	"cloudDesktop.annotate.errorBusy": "聊天正忙，请稍后再附加。",
-	"settings.orchestratorModeCloudFailed": "此处已切换,但你的部分 Cloud 项目未切换。请重试。"
+	"settings.orchestratorModeCloudFailed": "此处已切换,但你的部分 Cloud 项目未切换。请重试。",
+	"testRuns.title": "测试运行",
+	"testRuns.running": "运行中",
+	"testRuns.passed": "通过",
+	"testRuns.failed": "失败",
+	"testRuns.finished": "已结束",
+	"testRuns.stopped": "已停止",
+	"testRuns.passedCount": "{{n}} 个通过",
+	"testRuns.failedCount": "{{n}} 个失败",
+	"testRuns.totalCount": "{{n}} 个总计"
 }
