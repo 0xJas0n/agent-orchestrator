@@ -15,19 +15,31 @@ export function isTestCommand(command: string): boolean {
 // The flags the daemon reads to track a tool call as a background task.
 const BACKGROUND_FLAGS = ["run_in_background", "runInBackground", "background", "backgrounded", "isBackground", "fireAndForget", "fire_and_forget", "async"];
 
+// The daemon stores Hermes tool input as `arguments`.
+function toolInput(activity: ConversationActivity): Record<string, unknown> | undefined {
+	const detail = activity.detail as { input?: Record<string, unknown>; arguments?: Record<string, unknown> } | undefined;
+	return detail?.input ?? detail?.arguments;
+}
+
 /** A call that only starts a background job: its status and output say nothing about the job. */
 export function isBackgroundLaunch(activity: ConversationActivity): boolean {
 	const detail = activity.detail as Record<string, unknown> | undefined;
-	const input = detail?.input as Record<string, unknown> | undefined;
+	const input = toolInput(activity);
 	if (detail?.background === true || input?.mode === "async" || BACKGROUND_FLAGS.some((flag) => input?.[flag] === true)) return true;
 	// A provider can also move a running command to the background, and only its result says so.
 	return /^Command [^\n]*background[^\n]*\bID: /.test(String(detail?.output ?? ""));
 }
 
-const commandOf = (activity: ConversationActivity): unknown => {
-	const detail = activity.detail as { rawCommand?: string; command?: string; input?: { command?: unknown } } | undefined;
-	return detail?.input?.command ?? detail?.rawCommand ?? detail?.command;
-};
+// The input keys the daemon reads a command from.
+const COMMAND_KEYS = ["command", "cmd", "CommandLine"];
+
+function commandOf(activity: ConversationActivity): unknown {
+	const input = toolInput(activity);
+	const key = COMMAND_KEYS.find((name) => typeof input?.[name] === "string" && String(input[name]).trim());
+	if (key) return input?.[key];
+	const detail = activity.detail as { rawCommand?: string; command?: string } | undefined;
+	return detail?.rawCommand ?? detail?.command;
+}
 
 /** `pending` also covers a command that has not started because the user is being asked about it. */
 export function awaitsApproval(command: ConversationActivity, items: readonly ConversationItem[]): boolean {
