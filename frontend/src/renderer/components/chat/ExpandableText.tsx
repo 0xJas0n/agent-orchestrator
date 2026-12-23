@@ -68,7 +68,6 @@ export function ExpandableText({
 }: HTMLAttributes<HTMLElement> & {
 	as?: "span" | "p" | "pre" | "div" | "code";
 	clamp?: string;
-	/** The whole value, where the children show less than it. */
 	text?: string;
 }) {
 	const { t } = useTranslation();
@@ -111,7 +110,6 @@ export function ExpandableText({
 	);
 }
 
-/** For a disclosure row, whose button cannot hold a second one: opening the row also shows what it cuts off. */
 export function useRowPeek({ hasBody, open, onToggle }: { hasBody: boolean; open: boolean; onToggle: () => void }) {
 	const ref = useRef<HTMLButtonElement>(null);
 	const clipped = useClippedText(ref);
@@ -131,7 +129,6 @@ export function useRowPeek({ hasBody, open, onToggle }: { hasBody: boolean; open
 	};
 }
 
-/** For a row whose click already does something else, such as opening a file. */
 export function ClippedPeek({ children, className }: { children: ReactNode; className?: string }) {
 	const { t } = useTranslation();
 	const ref = useRef<HTMLDivElement>(null);
