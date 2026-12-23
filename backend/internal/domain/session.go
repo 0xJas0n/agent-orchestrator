@@ -833,9 +833,8 @@ type Session struct {
 	LastTurnError string        `json:"lastTurnError,omitempty" description:"Error of the session's latest Chat turn when that turn failed; absent once a newer turn starts. Best effort: also absent when the turn could not be read, so its absence does not prove the latest turn succeeded."`
 	Status        SessionStatus `json:"status" enum:"working,pr_open,draft,ci_failed,review_pending,changes_requested,commented,approved,mergeable,merged,needs_input,exited,idle,terminated,no_signal"`
 	SCMStatus     SessionStatus `json:"scmStatus,omitempty" enum:"pr_open,draft,ci_failed,review_pending,changes_requested,commented,approved,mergeable,merged"`
-	// KanbanColumn is where the session sits in its delivery lifecycle and
-	// which loop is turning it: an AO-driven one (validating) or the
-	// review-feedback loop whose next turn is a person's (needs_review). It is
+	// KanbanColumn is where the session sits in its delivery lifecycle: a draft
+	// (validating), out of draft and not yet ready (needs_review). It is
 	// derived independently of Status and, like it, is never persisted.
 	KanbanColumn KanbanColumn `json:"kanbanColumn" enum:"building,validating,needs_review,ready,archive"`
 	// DisplayStatus is the short phrase to render inside that column: the most

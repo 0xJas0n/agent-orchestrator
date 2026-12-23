@@ -55,7 +55,7 @@ func TestChangesRequestedPushReviewAndRestart(t *testing.T) {
 	st.prFacts[id] = []domain.PRFacts{pr}
 	read(domain.ReviewRequired, domain.StatusReviewPending, "needs_review", "Awaiting review")
 	st.reviewRuns[id] = []domain.CurrentHeadReviewRun{{PRURL: url, Verdict: domain.VerdictChangesRequested}}
-	read(domain.ReviewChangesRequest, domain.StatusChangesRequested, "validating", "Changes requested")
+	read(domain.ReviewChangesRequest, domain.StatusChangesRequested, "needs_review", "Changes requested")
 	st.reviewRuns[id] = []domain.CurrentHeadReviewRun{{PRURL: url + "-other", Verdict: domain.VerdictChangesRequested}}
 	read(domain.ReviewRequired, domain.StatusReviewPending, "needs_review", "Awaiting review")
 	delete(st.reviewRuns, id)
