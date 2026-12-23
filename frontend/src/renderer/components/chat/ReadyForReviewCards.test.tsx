@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionScmSummaryQueryKey, type SessionPRSummary } from "../../hooks/useSessionScmSummary";
 import { noPRDetails } from "../../lib/pr-display";
 import type { WorkspaceSession } from "../../types/workspace";
+import { SessionStatusDot } from "../Sidebar";
 import { ReadyForReviewCards } from "./ReadyForReviewCards";
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
@@ -67,6 +68,19 @@ describe("ReadyForReviewCards", () => {
 		queryClient.setQueryData(sessionScmSummaryQueryKey("s-1"), { prs: [pr(1, { state: "open" })], linkedPrs: [] });
 		await waitFor(() => expect(screen.queryByText("Change 1")).not.toBeInTheDocument());
 		expect(screen.queryByText("Marked ready for review:")).not.toBeInTheDocument();
+	});
+
+	it("tints the sidebar dot of a validated draft and drops the tint once it leaves draft", async () => {
+		prs = [pr(1)];
+		const row = { ...session, status: "draft", displayStatus: "Draft", prs: [{ state: "draft" }] } as unknown as WorkspaceSession;
+		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		render(<QueryClientProvider client={queryClient}><SessionStatusDot indicator={null} session={row} /></QueryClientProvider>);
+
+		const dot = await screen.findByRole("img", { name: "Validated, draft" });
+		expect(dot.querySelector(".border-status-validating, .bg-status-validating")).not.toBeNull();
+
+		queryClient.setQueryData(sessionScmSummaryQueryKey("s-1"), { prs: [pr(1, { state: "open" })], linkedPrs: [] });
+		await waitFor(() => expect(screen.queryByRole("img", { name: "Validated, draft" })).not.toBeInTheDocument());
 	});
 
 	it("stays away until the latest report is done", async () => {

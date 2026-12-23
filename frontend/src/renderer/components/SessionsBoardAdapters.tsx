@@ -1,3 +1,5 @@
+import { getKanbanColumnView } from "../lib/session-presentation";
+import { useValidatedDraft } from "../hooks/useValidatedDraft";
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -299,6 +301,7 @@ function DesktopSessionCard({
 		useSessionScmSummary(session.id, live, session.cloud?.orgId, session.cloud?.orgId ? session.autoInjectCI === true : false, session.hostId).data?.prs,
 	);
 	const termination = useTerminateSessionState(session.id, session.hostId, live);
+	const validatedDraft = useValidatedDraft(session, live);
 	// The card links PRs by their browser URL; the PR view keys them by the session's PR URL.
 	const openPRFor = onOpenPR
 		? (href: string) => {
@@ -439,9 +442,13 @@ function DesktopSessionCard({
 			renderAvatar={(provider) => <AgentAvatar provider={provider} />}
 			tag={session.cloud?.requestedBy ? <SessionOwnerTag session={session} /> : undefined}
 			session={
-				hideTerminatedStatus
-					? hideTerminatedCardStatus(toBoardSessionPresentation(session, issue))
-					: withSharedWorkStatus(toBoardSessionPresentation(session, issue), participants, me, t)
+				withValidatedDraft(
+					hideTerminatedStatus
+						? hideTerminatedCardStatus(toBoardSessionPresentation(session, issue))
+						: withSharedWorkStatus(toBoardSessionPresentation(session, issue), participants, me, t),
+					validatedDraft,
+					t,
+				)
 			}
 			still={still}
 			translate={translate}
@@ -706,6 +713,21 @@ export function withSharedWorkStatus(
 			className: "text-status-working",
 			indicatorClassName: "bg-status-working",
 			label: t("board.shared.working", { name: working.name || t("chat.shared.someone") }),
+		},
+	};
+}
+
+/** A running review or other work keeps its own phrase; only the settled "Draft" is renamed. */
+function withValidatedDraft(session: BoardSessionPresentation, validated: boolean, t: TFunction): BoardSessionPresentation {
+	if (!validated || session.statusPresentation || session.displayStatus !== "Draft") return session;
+	const view = getKanbanColumnView("validating", t);
+	return {
+		...session,
+		statusPresentation: {
+			className: view.titleClassName,
+			indicatorClassName: view.dotClassName,
+			label: t("session.validatedDraft"),
+			tone: view.dot,
 		},
 	};
 }
