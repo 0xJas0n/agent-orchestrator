@@ -1374,6 +1374,11 @@ func (r *SetSessionAutoReviewRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// SetSessionPublishingRequest says whether a session may push and open a draft PR.
+type SetSessionPublishingRequest struct {
+	Publishing domain.PublishingState `json:"publishing" enum:"on,off,review,review_off"`
+}
+
 // SetSessionPreviewRequest is the body of POST /api/v1/sessions/{sessionId}/preview.
 // An empty url asks the daemon to autodetect a static entry point in the
 // session workspace; a non-empty url is resolved as a workspace file when

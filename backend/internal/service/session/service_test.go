@@ -608,6 +608,17 @@ func (f *fakeStore) SetSessionAutoInjectReview(_ context.Context, id domain.Sess
 	return true, nil
 }
 
+func (f *fakeStore) SetSessionPublishing(_ context.Context, id domain.SessionID, state domain.PublishingState, updatedAt time.Time) (bool, error) {
+	r, ok := f.sessions[id]
+	if !ok {
+		return false, nil
+	}
+	r.Publishing = state
+	r.UpdatedAt = updatedAt
+	f.sessions[id] = r
+	return true, nil
+}
+
 func (f *fakeStore) SetSessionAutoInjectCI(_ context.Context, id domain.SessionID, autoInject bool, updatedAt time.Time) (bool, error) {
 	r, ok := f.sessions[id]
 	if !ok {
@@ -7072,5 +7083,49 @@ func TestResumeAgentShowsImportVersionMessage(t *testing.T) {
 	var apiErr *apierr.Error
 	if !errors.As(err, &apiErr) || apiErr.Code != "SESSION_IMPORT_RESUME_FAILED" || apiErr.Message != versionErr.Message {
 		t.Fatalf("err = %#v, want SESSION_IMPORT_RESUME_FAILED with the version message", err)
+	}
+}
+
+func TestSetPublishingTellsTheRunningAgent(t *testing.T) {
+	st := newFakeStore()
+	st.sessions["mer-1"] = domain.SessionRecord{ID: "mer-1", ProjectID: "mer", Publishing: domain.PublishingOn}
+	commander := &fakeCommander{}
+	svc := &Service{store: st, manager: commander, clock: time.Now}
+
+	if _, err := svc.SetPublishing(context.Background(), "mer-1", domain.PublishingOff); err != nil {
+		t.Fatal(err)
+	}
+	if len(commander.sentMessages) != 1 || !strings.Contains(commander.sentMessages[0], "do not push and do not open a PR/MR") {
+		t.Fatalf("turning off sent %q", commander.sentMessages)
+	}
+
+	commander.sendErr = errors.New("composer busy")
+	if _, err := svc.SetPublishing(context.Background(), "mer-1", domain.PublishingOn); err == nil {
+		t.Fatal("expected the delivery error")
+	}
+	if got := st.sessions["mer-1"].Publishing; got != domain.PublishingOff {
+		t.Fatalf("publishing after failed delivery = %q, want off", got)
+	}
+
+	commander.sendErr = nil
+	st.sessions["mer-1"] = domain.SessionRecord{ID: "mer-1", ProjectID: "mer", Publishing: domain.PublishingOn}
+	if _, err := svc.SetPublishing(context.Background(), "mer-1", domain.PublishingReview); err != nil {
+		t.Fatal(err)
+	}
+	if len(commander.sentMessages) != 1 {
+		t.Fatalf("a review claim messaged the agent: %q", commander.sentMessages)
+	}
+
+	st.sessions["mer-1"] = domain.SessionRecord{ID: "mer-1", ProjectID: "mer", Publishing: domain.PublishingOff}
+	for _, step := range []struct{ set, want domain.PublishingState }{
+		{domain.PublishingReview, domain.PublishingReviewOff},
+		{domain.PublishingOn, domain.PublishingOff},
+	} {
+		if _, err := svc.SetPublishing(context.Background(), "mer-1", step.set); err != nil {
+			t.Fatal(err)
+		}
+		if got := st.sessions["mer-1"].Publishing; got != step.want {
+			t.Fatalf("set %s: publishing = %q, want %q", step.set, got, step.want)
+		}
 	}
 }
