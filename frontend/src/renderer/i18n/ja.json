@@ -622,6 +622,7 @@
 	"agentSwitch.effort": "推論量",
 	"agentSwitch.dismiss": "閉じる",
 	"agentSwitch.couldNotSwitch": "エージェントを切り替えられませんでした",
+	"session.boardLane": "ボードの列: {{lane}}",
 	"session.statusChecking": "確認中…",
 	"session.statusUnavailable": "確認できません",
 	"session.importedNotOpened": "インポート済み・まだ開いていません",

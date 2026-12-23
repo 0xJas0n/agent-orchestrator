@@ -634,6 +634,7 @@
 	"agentSwitch.effort": "Effort",
 	"agentSwitch.dismiss": "Ignorer",
 	"agentSwitch.couldNotSwitch": "Impossible de changer d'agent",
+	"session.boardLane": "Colonne du tableau : {{lane}}",
 	"session.statusChecking": "Vérification…",
 	"session.statusUnavailable": "Impossible de vérifier",
 	"session.importedNotOpened": "Importé, pas encore ouvert",

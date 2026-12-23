@@ -622,6 +622,7 @@
 	"agentSwitch.effort": "推理强度",
 	"agentSwitch.dismiss": "关闭",
 	"agentSwitch.couldNotSwitch": "无法切换代理",
+	"session.boardLane": "看板列：{{lane}}",
 	"session.statusChecking": "正在检查…",
 	"session.statusUnavailable": "无法验证",
 	"session.importedNotOpened": "已导入，尚未打开",

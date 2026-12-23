@@ -664,6 +664,7 @@
 	"agentSwitch.effort": "Effort",
 	"agentSwitch.dismiss": "Dismiss",
 	"agentSwitch.couldNotSwitch": "Couldn't switch agent",
+	"session.boardLane": "Board lane: {{lane}}",
 	"session.statusChecking": "Checking…",
 	"session.statusUnavailable": "Unable to verify",
 	"session.importedNotOpened": "Imported, not opened yet",

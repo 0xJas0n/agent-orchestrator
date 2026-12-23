@@ -23,7 +23,8 @@ import {
 } from "@aoagents/product-ui";
 import type { TFunction } from "i18next";
 import { appI18n, type MessageKey } from "../i18n";
-import { toKanbanColumn, type SessionActivity, type SessionStatus } from "../types/workspace";
+import { toKanbanColumn, type SessionActivity, type SessionStatus, type WorkspaceSession } from "../types/workspace";
+import { isArchivedSession } from "./standalone-archive";
 
 function translator(t: TFunction): ProductUITranslator {
 	return (key, values) => t(key as MessageKey, values);
@@ -55,6 +56,13 @@ export function getAttentionZoneViewForZone(
 	t: TFunction = appI18n.t,
 ): AttentionZoneView {
 	return getPortableAttentionZoneViewForZone(zone, translator(t));
+}
+
+export function boardLane(session: WorkspaceSession): KanbanColumn {
+	if (isArchivedSession(session)) return "archive";
+	if (!session.cloud && (session.status === "no_signal" || session.displayStatus === "No signal")) return "building";
+	if (!session.kanbanColumn && session.status === "no_signal") return "building";
+	return toKanbanColumn(session.kanbanColumn, session.status);
 }
 
 export type SessionStatusDotView = {

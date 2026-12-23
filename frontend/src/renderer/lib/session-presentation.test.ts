@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	attentionZone,
+	boardLane,
 	getAgentActivityView,
 	getAttentionZoneView,
 	getSessionRowIndicator,
@@ -411,5 +412,11 @@ describe("session presentation", () => {
 		["changes_requested", "Changes Requested", "var(--color-status-needs-you)"],
 	] as const)("centralizes the %s timeline pill", (status, label, tone) => {
 		expect(getSessionTimelinePillView(status)).toMatchObject({ label, tone, breathe: false });
+	});
+
+	it("places a session in the lane its board card sits in", () => {
+		expect(boardLane(sessionWith({ kanbanColumn: "needs_review" }))).toBe("needs_review");
+		expect(boardLane(sessionWith({ status: "no_signal", kanbanColumn: "needs_review" }))).toBe("building");
+		expect(boardLane(sessionWith({ kanbanColumn: "ready", isTerminated: true }))).toBe("archive");
 	});
 });
