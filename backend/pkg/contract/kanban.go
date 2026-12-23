@@ -6,8 +6,7 @@ import (
 )
 
 // KanbanColumn is the derived delivery-lifecycle placement of a session. It
-// answers where the session sits between first commit and merge, and which
-// loop is turning it. It is independent of the display SessionStatus and is
+// answers where the session sits between first commit and merge. It is independent of the display SessionStatus and is
 // never persisted.
 type KanbanColumn string
 
@@ -16,20 +15,16 @@ const (
 	// KanbanBuilding is a session with no PR yet, or one a person prompted
 	// again after all of its PRs merged or closed.
 	KanbanBuilding KanbanColumn = "building"
-	// KanbanValidating is a PR inside an AO-driven loop: AO's own review of
-	// the current head (scheduled, running, cancelled, failed, or asking for
-	// changes), auto review holding the PR until its own pass approves, AO
-	// addressing review feedback, or AO fixing CI.
+	// KanbanValidating is a draft PR, or a session whose output is files
+	// rather than a PR.
 	KanbanValidating KanbanColumn = "validating"
-	// KanbanNeedsReview is the human side of the review-feedback loop: the PR
-	// is waiting on a person's review on the provider, on an answer to that
-	// review's feedback, or on a decision about a failing check that no AO
-	// loop is fixing. It is not limited to PRs awaiting a first human review,
-	// and it does not mean the work is idle.
+	// KanbanNeedsReview is a PR that left draft and has no approval that can
+	// take it further: nobody approved it, or merge conflicts, failing CI,
+	// requested changes or an open stack parent hold it. AO's own review and fix
+	// loops run inside this column.
 	KanbanNeedsReview KanbanColumn = "needs_review"
-	// KanbanReady is a PR merged, closed, mergeable, or approved by a person
-	// with no merge conflicts or failing CI in the way. A PR stacked on
-	// another open PR is never ready: it can only land after its parent.
+	// KanbanReady is a PR merged, closed, or approved by AO's pass on the
+	// current head or on the provider, with nothing above holding it.
 	KanbanReady KanbanColumn = "ready"
 	// KanbanArchive is a terminated session.
 	KanbanArchive KanbanColumn = "archive"
@@ -37,9 +32,8 @@ const (
 
 // KanbanSessionFacts are the session-level durable facts the Kanban reducers
 // read: the worker facts DeriveStatus already reads, plus which follow-up loops
-// AO drives on the session's behalf. The inject flags decide whether the
-// review-feedback loop is turned by AO or by a person; the embedded worker
-// facts are what a session with no PR yet, or a worker that stopped mid-loop,
+// AO drives on the session's behalf. Those flags only shape the display status;
+// the embedded worker facts are what a session with no PR yet, or a worker that stopped mid-loop,
 // has to report.
 type KanbanSessionFacts struct {
 	SessionFacts
@@ -87,8 +81,8 @@ type KanbanReviewRunFacts struct {
 
 // KanbanExternalReviewFacts are the provider review verdicts on one PR that AO
 // did not author. AO's own provider reviews are matched by review id and
-// excluded, because the aggregate ReviewDecision mixes both sources and cannot
-// tell whose turn the review-feedback loop is on.
+// excluded, because the aggregate ReviewDecision mixes both sources. Approved
+// includes bot accounts; ChangesRequested and Comments are people only.
 type KanbanExternalReviewFacts struct {
 	Approved         bool
 	ChangesRequested bool
@@ -129,8 +123,8 @@ type KanbanPRFacts struct {
 // derivePRKanbanColumn places one PR. A PR that would be ready on its own but
 // is stacked on an open parent waits in review instead: it is mergeable only
 // into the parent's branch, which is not where the work has to land.
-func derivePRKanbanColumn(session KanbanSessionFacts, pr KanbanPRFacts) KanbanColumn {
-	column := prKanbanColumnOnItsOwn(session, pr)
+func derivePRKanbanColumn(pr KanbanPRFacts) KanbanColumn {
+	column := prKanbanColumnOnItsOwn(pr)
 	if column == KanbanReady && waitsOnStackParent(pr) {
 		return KanbanNeedsReview
 	}
@@ -141,11 +135,11 @@ func derivePRKanbanColumn(session KanbanSessionFacts, pr KanbanPRFacts) KanbanCo
 // the session also owns is placed on its own: the parent is in the same pool
 // and speaks for the stack, and landing it is the session's next step, so the
 // child waiting on it must not pull the session back into review.
-func placeSessionPR(session KanbanSessionFacts, pr KanbanPRFacts, owned map[kanbanPRKey]bool) KanbanColumn {
+func placeSessionPR(pr KanbanPRFacts, owned map[kanbanPRKey]bool) KanbanColumn {
 	if pr.StackParent > 0 && owned[kanbanPRKeyOf(pr, pr.StackParent)] {
-		return prKanbanColumnOnItsOwn(session, pr)
+		return prKanbanColumnOnItsOwn(pr)
 	}
-	return derivePRKanbanColumn(session, pr)
+	return derivePRKanbanColumn(pr)
 }
 
 // kanbanPRKey names a PR by repository and number. Repository names compare
@@ -165,76 +159,35 @@ func waitsOnStackParent(pr KanbanPRFacts) bool {
 	return pr.StackParent > 0 && !pr.Merged && !pr.Closed
 }
 
-func prKanbanColumnOnItsOwn(session KanbanSessionFacts, pr KanbanPRFacts) KanbanColumn {
+func prKanbanColumnOnItsOwn(pr KanbanPRFacts) KanbanColumn {
 	switch {
 	case pr.Merged || pr.Closed:
 		return KanbanReady
 	case pr.Draft:
 		return KanbanValidating
-	case pr.ExternalReview.ChangesRequested:
-		return KanbanNeedsReview
-	case externallyApproved(pr) && !mergeBlockedByPR(pr):
+	case approved(pr) && !mergeBlockedByPR(pr) && !providerRequestsChanges(pr):
 		return KanbanReady
-	case aoOwnsNextStep(session, pr):
-		return KanbanValidating
-	// Approved, but conflicts or failing CI keep it from merging and no AO
-	// loop is fixing that, so the next turn is a person's.
-	case externallyApproved(pr):
-		return KanbanNeedsReview
-	// Validating holds everything about AO's own review: a pass that asked for
-	// changes, and, while auto review is on, every head its own pass has not
-	// approved yet, whether that pass is scheduled, failed, or was cancelled.
-	// A cancelled pass stays here even if another harness approved the head.
-	// In review is reserved for a person's review on the provider.
-	case pr.ReviewRun.ChangesRequested:
-		return KanbanValidating
-	case session.AutoReview && (!approvedByAO(pr) || pr.ReviewRun.Cancelled):
-		return KanbanValidating
-	// Without auto review nothing will run AO's pass again, so a pass that
-	// was cancelled or failed without a verdict hands the PR to a person.
-	case pr.ReviewRun.Cancelled || (pr.ReviewRun.Failed && !pr.ReviewRun.Outcome):
-		return KanbanNeedsReview
-	case pr.Mergeability == MergeMergeable:
-		return KanbanReady
-	// Fallthrough: the PR is in its review cycle and no AO loop is turning it,
-	// so the next turn is a person's -- give the review, answer the feedback
-	// already on it, or decide what to do about a failing check.
 	default:
 		return KanbanNeedsReview
 	}
 }
 
-// approvedByAO reports whether AO's own review pass approved the PR's current
-// head. A pass that requested changes, one that has not run yet, and one that
-// failed or was cancelled without a verdict are all "not approved."
-func approvedByAO(pr KanbanPRFacts) bool {
-	return pr.ReviewRun.Outcome && !pr.ReviewRun.ChangesRequested
+// approved reports an approval from anyone. AO posts its provider reviews as
+// comments, so its own verdict only counts through the pass on the current head.
+// The aggregate Review is not enough: GitHub keeps it approved after new commits.
+func approved(pr KanbanPRFacts) bool {
+	approvedByAO := pr.ReviewRun.Outcome && !pr.ReviewRun.ChangesRequested
+	return approvedByAO || pr.ExternalReview.Approved
 }
 
-// externallyApproved requires both the provider's aggregate decision (which
-// honors dismissed reviews) and a surviving approval AO did not author.
-func externallyApproved(pr KanbanPRFacts) bool {
-	return pr.Review == ReviewApproved && pr.ExternalReview.Approved
+func providerRequestsChanges(pr KanbanPRFacts) bool {
+	return pr.ExternalReview.ChangesRequested || pr.Review == ReviewChangesRequest
 }
 
 // mergeBlockedByPR reports facts on the PR itself that stop it merging and
 // that someone has to fix: merge conflicts or failing CI.
 func mergeBlockedByPR(pr KanbanPRFacts) bool {
 	return pr.Mergeability == MergeConflicting || pr.CI == CIFailing
-}
-
-// aoOwnsNextStep reports whether AO itself is turning the PR's review-feedback
-// loop: its review pass on the current head is still running, it is addressing
-// review feedback, or it is fixing failing CI. When it is not, the same loop
-// continues with a person taking the next turn.
-func aoOwnsNextStep(session KanbanSessionFacts, pr KanbanPRFacts) bool {
-	if pr.ReviewRun.Running {
-		return true
-	}
-	if session.AutoInjectReview && pr.ReviewRun.ChangesRequested {
-		return true
-	}
-	return session.AutoInjectCI && pr.CI == CIFailing
 }
 
 func liveKanbanPRs(prs []KanbanPRFacts) []KanbanPRFacts {
@@ -270,8 +223,8 @@ func outranksKanban(candidate KanbanColumn, pr KanbanPRFacts, current KanbanColu
 	return pr.URL < chosen.URL
 }
 
-// kanbanPriority orders columns from least to most ready. In review comes
-// first because the next turn there is a person's, ahead of AO's own loops.
+// kanbanPriority orders columns from least to most ready. A PR out of draft
+// that still needs an approval speaks before a draft.
 func kanbanPriority(column KanbanColumn) int {
 	switch column {
 	case KanbanNeedsReview:
@@ -311,14 +264,14 @@ const (
 	DisplayNoSignal    DisplayStatus = "No signal"
 	DisplayInterrupted DisplayStatus = "Interrupted"
 	DisplayIdle        DisplayStatus = "Idle"
-	// Validating.
+	// Validating and In review.
 	DisplayFixingCI           DisplayStatus = "Fixing CI failures"
 	DisplayAddressingComments DisplayStatus = "Addressing comments"
-	DisplayReviewScheduled    DisplayStatus = "Review scheduled"
 	DisplayReviewing          DisplayStatus = "Reviewing"
-	DisplayRetryingReview     DisplayStatus = "Retrying review"
 	DisplayDraft              DisplayStatus = "Draft"
 	// In review.
+	DisplayReviewScheduled  DisplayStatus = "Review scheduled"
+	DisplayRetryingReview   DisplayStatus = "Retrying review"
 	DisplayAwaitingReview   DisplayStatus = "Awaiting review"
 	DisplayReviewFailed     DisplayStatus = "Review failed"
 	DisplayReviewCancelled  DisplayStatus = "Review cancelled"
@@ -405,7 +358,7 @@ func DeriveKanbanPresentation(
 	column := KanbanColumn("")
 	var chosen KanbanPRFacts
 	for _, pr := range pool {
-		candidate := placeSessionPR(session, pr, owned)
+		candidate := placeSessionPR(pr, owned)
 		if column == "" || outranksKanban(candidate, pr, column, chosen) {
 			column, chosen = candidate, pr
 		}
@@ -494,11 +447,10 @@ func noPRDisplayStatus(session KanbanSessionFacts, now time.Time, noSignalGrace 
 	return settled
 }
 
-// validatingDisplayStatus reports the AO-driven loop turning the PR. A worker
-// that needs a person outranks the loop it was running, and the work AO is
-// doing outranks the review pass that asked for it. "Addressing comments" and
-// "Fixing CI" mean the worker is busy on them right now, so an idle worker
-// reads as the outcome it is sitting on even after AO delivered the feedback.
+// validatingDisplayStatus reports a draft. A worker that needs a person
+// outranks everything, and the work AO is doing outranks the review pass that
+// asked for it. "Addressing comments" and "Fixing CI" mean the worker is busy on
+// them right now, so an idle worker reads as the outcome it is sitting on.
 func validatingDisplayStatus(session KanbanSessionFacts, pr KanbanPRFacts, now time.Time, noSignalGrace time.Duration) DisplayStatus {
 	if status, ok := workerNeedsAttention(session, now, noSignalGrace); ok {
 		return status
@@ -517,17 +469,8 @@ func validatingDisplayStatus(session KanbanSessionFacts, pr KanbanPRFacts, now t
 		return DisplayCIFailing
 	case pr.ReviewRun.ChangesRequested:
 		return DisplayChangesRequested
-	case pr.Draft:
-		return DisplayDraft
-	case pr.ReviewRun.Failed && !pr.ReviewRun.Outcome:
-		if pr.ReviewRun.RetryExhausted {
-			return DisplayReviewFailed
-		}
-		return DisplayRetryingReview
-	case pr.ReviewRun.Cancelled:
-		return DisplayReviewCancelled
 	default:
-		return DisplayReviewScheduled
+		return DisplayDraft
 	}
 }
 
@@ -538,8 +481,8 @@ func interruptedWhileIdle(session KanbanSessionFacts) bool {
 	return session.Interrupted && session.Activity == ActivityIdle
 }
 
-// inReviewDisplayStatus reports the review-feedback loop from the person's
-// side: what is waiting on them. A worker that needs a person, or one that is
+// inReviewDisplayStatus reports what is happening to, or holding up, a PR that
+// is out of draft. A worker that needs a person, or one that is
 // working right now, outranks it; crediting AO's auto-fix loops requires the
 // worker to actually be active, so a stale flag on an idle worker falls
 // through to the plain CI/review-facts reading below.
@@ -555,6 +498,8 @@ func inReviewDisplayStatus(session KanbanSessionFacts, pr KanbanPRFacts, now tim
 		return DisplayAddressingComments
 	case pr.ExternalReview.Comments && session.AutoInjectReview && active:
 		return DisplayAddressingComments
+	case pr.ReviewRun.Running:
+		return DisplayReviewing
 	case active:
 		return DisplayWorking
 	case pr.CI == CIFailing:
@@ -566,12 +511,17 @@ func inReviewDisplayStatus(session KanbanSessionFacts, pr KanbanPRFacts, now tim
 	case pr.ExternalReview.Comments:
 		return DisplayCommented
 	case pr.ReviewRun.Failed && !pr.ReviewRun.Outcome:
+		if session.AutoReview && !pr.ReviewRun.RetryExhausted {
+			return DisplayRetryingReview
+		}
 		return DisplayReviewFailed
 	case pr.ReviewRun.Cancelled:
 		return DisplayReviewCancelled
 	// In review only because of its stack: on its own it would be ready.
-	case waitsOnStackParent(pr) && prKanbanColumnOnItsOwn(session, pr) == KanbanReady:
+	case waitsOnStackParent(pr) && prKanbanColumnOnItsOwn(pr) == KanbanReady:
 		return DisplayWaitingOnBasePR
+	case session.AutoReview && !pr.ReviewRun.Present:
+		return DisplayReviewScheduled
 	default:
 		return DisplayAwaitingReview
 	}

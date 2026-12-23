@@ -3,8 +3,7 @@ package domain
 import "github.com/aoagents/agent-orchestrator/backend/pkg/contract"
 
 // KanbanColumn is the derived delivery-lifecycle placement of a session:
-// building, the AO-driven validating loop, the review-feedback loop
-// (needs_review), ready, or archive.
+// building, validating (draft), needs_review, ready, or archive.
 type KanbanColumn = contract.KanbanColumn
 
 // Kanban columns.

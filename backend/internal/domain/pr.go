@@ -30,10 +30,10 @@ type PRFacts struct {
 	StateChangedAt time.Time
 	CIChangedAt    time.Time
 	LastReviewAt   time.Time
-	// ExternalApproved and ExternalChangesRequested are the human review
-	// verdicts AO did not author. Review above aggregates AO's own provider
-	// reviews with everyone else's, so it cannot say whose turn the
-	// review-feedback loop is on.
+	// ExternalApproved and ExternalChangesRequested are the current-head review
+	// verdicts AO did not author; bots count for approvals only. Review above
+	// aggregates AO's own provider reviews with everyone else's, so it cannot
+	// say whose turn the review-feedback loop is on.
 	ExternalApproved         bool
 	ExternalChangesRequested bool
 	// StaleChangesRequested is evidence of a GitHub request on an older head

@@ -308,15 +308,14 @@ effective_changes_request AS (
       )
 ),
 eligible_external_review AS (
-    -- Each human reviewer's CURRENT verdict on the PR's current head. Reviews
+    -- Each reviewer's CURRENT verdict on the PR's current head. Reviews
     -- for an older explicit target_sha are stale and must not drive current
     -- readiness. Empty target_sha is kept as a compatibility fallback for
     -- older provider rows that did not record which head they reviewed.
-    SELECT pr_reviews.pr_url, pr_reviews.author, pr_reviews.review_id, pr_reviews.state, pr_reviews.submitted_at
+    SELECT pr_reviews.pr_url, pr_reviews.author, pr_reviews.review_id, pr_reviews.state, pr_reviews.submitted_at, pr_reviews.is_bot
     FROM pr_reviews
     JOIN current_pr ON current_pr.url = pr_reviews.pr_url
-    WHERE pr_reviews.is_bot = 0
-      AND pr_reviews.state IN ('approved', 'changes_requested')
+    WHERE pr_reviews.state IN ('approved', 'changes_requested')
       AND (pr_reviews.target_sha = '' OR pr_reviews.target_sha = current_pr.head_sha)
       AND NOT EXISTS (
           SELECT 1
@@ -330,7 +329,7 @@ external_review AS (
     -- sqlc 1.31 truncate the tail of the generated SQL by the extra byte count
     -- (an em dash here silently cut `DESC` to `DE`), the same class of parser
     -- bug documented in queries/sessions.sql and queries/changelog.sql.
-    SELECT eligible_external_review.pr_url, eligible_external_review.state
+    SELECT eligible_external_review.pr_url, eligible_external_review.state, eligible_external_review.is_bot
     FROM eligible_external_review
     WHERE NOT EXISTS (
         SELECT 1
@@ -392,6 +391,7 @@ SELECT
         FROM external_review
         WHERE external_review.pr_url = pr.url
           AND external_review.state = 'changes_requested'
+          AND external_review.is_bot = 0
     ) AS external_changes_requested,
     -- Clear an aggregate GitHub request only with proof on an older head.
     -- Bot and unknown-SHA current requests make that proof inconclusive.
@@ -495,15 +495,14 @@ effective_changes_request AS (
       )
 ),
 eligible_external_review AS (
-    -- Each human reviewer's CURRENT verdict on the PR's current head. Reviews
+    -- Each reviewer's CURRENT verdict on the PR's current head. Reviews
     -- for an older explicit target_sha are stale and must not drive current
     -- readiness. Empty target_sha is kept as a compatibility fallback for
     -- older provider rows that did not record which head they reviewed.
-    SELECT current_pr.session_id, pr_reviews.pr_url, pr_reviews.author, pr_reviews.review_id, pr_reviews.state, pr_reviews.submitted_at
+    SELECT current_pr.session_id, pr_reviews.pr_url, pr_reviews.author, pr_reviews.review_id, pr_reviews.state, pr_reviews.submitted_at, pr_reviews.is_bot
     FROM pr_reviews
     JOIN current_pr ON current_pr.url = pr_reviews.pr_url
-    WHERE pr_reviews.is_bot = 0
-      AND pr_reviews.state IN ('approved', 'changes_requested')
+    WHERE pr_reviews.state IN ('approved', 'changes_requested')
       AND (pr_reviews.target_sha = '' OR pr_reviews.target_sha = current_pr.head_sha)
       AND NOT EXISTS (
           SELECT 1
@@ -520,7 +519,8 @@ external_review AS (
     SELECT
         eligible_external_review.session_id,
         eligible_external_review.pr_url,
-        eligible_external_review.state
+        eligible_external_review.state,
+        eligible_external_review.is_bot
     FROM eligible_external_review
     WHERE NOT EXISTS (
         SELECT 1
@@ -584,6 +584,7 @@ SELECT
         WHERE external_review.pr_url = pr.url
           AND external_review.session_id = pr.session_id
           AND external_review.state = 'changes_requested'
+          AND external_review.is_bot = 0
     ) AS external_changes_requested,
     -- The batch read uses the same positive stale-head proof as the detail read.
     CAST((pr.provider = 'github' AND pr.head_sha != ''

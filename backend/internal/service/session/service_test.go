@@ -6238,8 +6238,8 @@ func TestToSessionWithFactsRemapsTransferredAliasReviewRuns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if sess.KanbanColumn != "validating" {
-		t.Fatalf("column = %q, want validating", sess.KanbanColumn)
+	if sess.KanbanColumn != "needs_review" {
+		t.Fatalf("column = %q, want needs_review", sess.KanbanColumn)
 	}
 	if sess.DisplayStatus != "Reviewing" {
 		t.Fatalf("displayStatus = %q, want Reviewing", sess.DisplayStatus)
@@ -6296,11 +6296,11 @@ func TestToSessionWithFactsCanonicalAliasRunSupersedesOlderAliasRun(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if sess.KanbanColumn != "needs_review" {
-		t.Fatalf("column = %q, want needs_review", sess.KanbanColumn)
+	if sess.KanbanColumn != "ready" {
+		t.Fatalf("column = %q, want ready", sess.KanbanColumn)
 	}
-	if sess.DisplayStatus != "Awaiting review" {
-		t.Fatalf("displayStatus = %q, want Awaiting review", sess.DisplayStatus)
+	if sess.DisplayStatus != "Approved" {
+		t.Fatalf("displayStatus = %q, want Approved", sess.DisplayStatus)
 	}
 }
 
