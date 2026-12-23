@@ -206,6 +206,8 @@ export type WorkspaceSession = {
 	 * Absent from a daemon too old to send one, which keeps the label
 	 * {@link status} already produced.
 	 */
+	/** A review pass is queued, launching or running. Absent on Cloud and older hosts. */
+	reviewing?: boolean;
 	displayStatus?: string;
 	statusReadiness?: "checking" | "ready" | "unavailable";
 	/**

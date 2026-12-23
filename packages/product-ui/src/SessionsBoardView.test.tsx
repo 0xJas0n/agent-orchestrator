@@ -63,6 +63,20 @@ describe("SessionsBoardView", () => {
 		expect(screen.getByText(statusReadiness === "checking" ? "Checking…" : "Unable to verify")).toBeInTheDocument();
 	});
 
+	it.each([
+		["idle", true, "text-status-in-review"],
+		["active", true, "text-status-working"],
+		["idle", false, null],
+	] as const)("tints the loader by who is at work (agent %s, reviewing %s)", (state, reviewing, tone) => {
+		render(<SessionCardView externalLink={ExternalLink}
+			labels={{ formatTime: () => "now", intakeIssue: (id) => id, pr: progressLabels, updatedAt: (at) => at }}
+			renderAvatar={() => null}
+			session={{ ...baseSession, displayStatus: "Reviewing", reviewing, activity: { state, lastActivityAt: "2026-08-09T10:00:00Z" } }} />);
+		const loader = screen.getByTestId("session-status").querySelector(".animate-spin");
+		if (tone) expect(loader).toHaveClass(tone);
+		else expect(loader).toBeNull();
+	});
+
 	it("animates only a settled card that changes lanes", () => {
 		const animate = vi.fn(() => ({}));
 		Object.assign(HTMLElement.prototype, { animate });

@@ -29546,6 +29546,9 @@ components:
           - cline
           - autohand
           type: string
+        reviewing:
+          description: A review pass for this session is queued, launching or running.
+          type: boolean
         roleAgent:
           type: string
         scmStatus:
@@ -29638,6 +29641,7 @@ components:
       - status
       - kanbanColumn
       - displayStatus
+      - reviewing
       - unread
       - lastEventAt
       - prs
@@ -36459,6 +36463,9 @@ components:
           - cline
           - autohand
           type: string
+        reviewing:
+          description: A review pass for this session is queued, launching or running.
+          type: boolean
         scmStatus:
           enum:
           - pr_open
@@ -36541,6 +36548,7 @@ components:
       - status
       - kanbanColumn
       - displayStatus
+      - reviewing
       type: object
     SessionActivityResponse:
       properties:

@@ -47,15 +47,15 @@ function observeWorkingRow(spinner: HTMLSpanElement | null) {
 }
 
 export function SessionActivityGlyph({ state, ...rest }: {
-	state: "working" | "fixing_ci" | "unread" | "read";
+	state: "working" | "fixing_ci" | "reviewing" | "unread" | "read";
 } & Record<`data-${string}`, string | undefined>) {
-	if (state === "working" || state === "fixing_ci") {
+	if (state === "working" || state === "fixing_ci" || state === "reviewing") {
 		return (
 			<Spinner
 				ref={rest["data-session-spinner"] !== undefined ? observeWorkingRow : undefined}
 				className={cn(
 					"-mx-0.5 size-icon-xs",
-					state === "fixing_ci" ? "text-status-validating" : "text-status-working",
+					state === "fixing_ci" ? "text-status-validating" : state === "reviewing" ? "text-status-in-review" : "text-status-working",
 				)}
 				{...rest}
 			/>

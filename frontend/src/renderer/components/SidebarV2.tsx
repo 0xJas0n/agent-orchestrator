@@ -667,9 +667,11 @@ function SessionStatusDot({ session, indicator }: {
 	// the agent may be on another PR, and the hover card has the PR detail.
 	// The marker returns once the agent stops.
 	const working = isSessionRowWorkingIndicator(indicator);
-	const marker = isSessionRowWorkingIndicator(indicator) ? null : indicator;
+	const reviewing = indicator === "reviewing";
+	const marker = isSessionRowWorkingIndicator(indicator) || indicator === "reviewing" ? null : indicator;
 	// Filled until the user has opened the session since it last changed.
 	const unread = useSessionUnread(session);
+	const { t } = useTranslation();
 	const previous = useRef(marker);
 	const [popped, setPopped] = useState(false);
 	useEffect(() => {
@@ -682,8 +684,11 @@ function SessionStatusDot({ session, indicator }: {
 		session.activity?.state === "exited" || session.status === "exited" || session.status === "no_signal";
 	return (
 		<span
-			aria-hidden="true"
+			aria-hidden={reviewing ? undefined : true}
+			aria-label={reviewing ? t("displayStatus.reviewing") : undefined}
 			className="relative z-[1] inline-flex shrink-0 items-center justify-center px-1.5"
+			role={reviewing ? "img" : undefined}
+			title={reviewing ? t("displayStatus.reviewing") : undefined}
 		>
 			{marker ? (
 				<SessionMarkerIcon
@@ -692,11 +697,11 @@ function SessionStatusDot({ session, indicator }: {
 					onPopEnd={() => setPopped(false)}
 					popped={popped}
 				/>
-			) : working ? (
+			) : working || reviewing ? (
 				<SessionActivityGlyph
 					data-session-spinner=""
 					data-session-status={session.status}
-					state={indicator === "fixing_ci" ? "fixing_ci" : "working"}
+					state={reviewing ? "reviewing" : indicator === "fixing_ci" ? "fixing_ci" : "working"}
 				/>
 			) : (
 				<SessionActivityGlyph
@@ -3384,7 +3389,7 @@ function OrchestratorPreviewCard({
 							<span className="flex h-7 min-w-0 items-center text-sm text-foreground" data-orchestrator-preview-worker={worker.id} key={worker.id}>
 								<SessionStatusDot indicator={indicator} session={worker} />
 								<span className="truncate">{worker.title}</span>
-								{statusKey ? <span className="sr-only" data-orchestrator-preview-worker-status="">{`, ${t(statusKey)}`}</span> : null}
+								{statusKey && indicator !== "reviewing" ? <span className="sr-only" data-orchestrator-preview-worker-status="">{`, ${t(statusKey)}`}</span> : null}
 							</span>
 						);
 					})
@@ -3967,6 +3972,7 @@ const ACTIVITY_LABEL_KEYS = {
 	review: "shell.activityReview",
 	ready: "shell.activityReady",
 	merged: "shell.activityMerged",
+	reviewing: "displayStatus.reviewing",
 } as const;
 
 // The words take their mark's colour, so a glance down the right edge sorts
@@ -3980,6 +3986,7 @@ const ACTIVITY_LABEL_TONE = {
 	ready: "text-status-ready",
 	review: "text-muted-foreground",
 	merged: "text-passive",
+	reviewing: "text-status-in-review",
 } as const;
 
 function attentionLabelKey(displayStatus: string | undefined) {

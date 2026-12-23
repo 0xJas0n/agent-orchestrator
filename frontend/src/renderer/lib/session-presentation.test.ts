@@ -419,4 +419,12 @@ describe("session presentation", () => {
 		expect(boardLane(sessionWith({ status: "no_signal", kanbanColumn: "needs_review" }))).toBe("building");
 		expect(boardLane(sessionWith({ kanbanColumn: "ready", isTerminated: true }))).toBe("archive");
 	});
+
+	it("shows a running review behind agent work and needs-you marks, ahead of PR marks", () => {
+		const reviewed = { displayStatus: "Mergeable", kanbanColumn: "ready", reviewing: true, status: "mergeable" } as const;
+		expect(getSessionRowIndicator(sessionWith(reviewed))).toBe("reviewing");
+		expect(getSessionRowIndicator(sessionWith({ ...reviewed, reviewing: false }))).toBe("ready");
+		expect(getSessionRowIndicator(sessionWith({ ...reviewed, activity: { state: "active", lastActivityAt: "2026-01-01T00:00:00Z" } }))).toBe("working");
+		expect(getSessionRowIndicator(sessionWith({ ...reviewed, displayStatus: "CI failing" }))).toBe("attention");
+	});
 });
