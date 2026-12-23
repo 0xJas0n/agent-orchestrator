@@ -583,6 +583,7 @@
 	"agentSwitch.effort": "Akıl yürütme düzeyi",
 	"agentSwitch.dismiss": "Kapatın",
 	"agentSwitch.couldNotSwitch": "Aracı değiştirilemedi",
+	"session.boardLane": "Pano sütunu: {{lane}}",
 	"session.statusChecking": "Denetleniyor…",
 	"session.statusUnavailable": "Doğrulanamıyor",
 	"session.importedNotOpened": "İçe aktarıldı, henüz açılmadı",

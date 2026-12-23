@@ -622,6 +622,7 @@
 	"agentSwitch.effort": "Aufwand",
 	"agentSwitch.dismiss": "Schließen",
 	"agentSwitch.couldNotSwitch": "Agent konnte nicht gewechselt werden",
+	"session.boardLane": "Board-Spalte: {{lane}}",
 	"session.statusChecking": "Wird geprüft…",
 	"session.statusUnavailable": "Status nicht überprüfbar",
 	"session.importedNotOpened": "Importiert, noch nicht geöffnet",

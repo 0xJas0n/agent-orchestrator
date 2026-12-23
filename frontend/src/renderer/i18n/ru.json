@@ -638,6 +638,7 @@
 	"agentSwitch.effort": "Уровень рассуждений",
 	"agentSwitch.dismiss": "Скрыть",
 	"agentSwitch.couldNotSwitch": "Не удалось переключить агента",
+	"session.boardLane": "Колонка доски: {{lane}}",
 	"session.statusChecking": "Проверка…",
 	"session.statusUnavailable": "Не удалось проверить",
 	"session.importedNotOpened": "Импортирован, ещё не открыт",

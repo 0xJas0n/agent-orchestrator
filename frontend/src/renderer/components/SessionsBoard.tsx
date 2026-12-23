@@ -25,6 +25,7 @@ import { isArchivedSession } from "../lib/standalone-archive";
 import { boardSearchTokens, filterBoardSessions } from "../lib/board-search";
 import {
 	boardKanbanColumnOrder,
+	boardLane,
 	getKanbanColumnView,
 	type KanbanColumnView,
 } from "../lib/session-presentation";
@@ -205,12 +206,10 @@ export function SessionsBoard({ projectId, hostId }: SessionsBoardProps) {
 	const [shareTarget, setShareTarget] = useState<WorkspaceSession | null>(null);
 	const [shareOpen, setShareOpen] = useState(false);
 	const shareTargetWorkspace = shareTarget ? workspaces.find((candidate) => candidate.id === shareTarget.workspaceId) : undefined;
-	const boardSessions = activeSessions.map((session) =>
-		(!session.cloud && (session.status === "no_signal" || session.displayStatus === "No signal")) ||
-		(!session.kanbanColumn && session.status === "no_signal")
-			? { ...session, kanbanColumn: "building" as const }
-			: session,
-	);
+	const boardSessions = activeSessions.map((session) => {
+		const lane = boardLane(session);
+		return lane === session.kanbanColumn ? session : { ...session, kanbanColumn: lane };
+	});
 	// Search narrows the cards already loaded for this board; lanes and their
 	// order are the grid's, so a match stays where it was. Each board scope
 	// starts unfiltered (the local project route keeps this component mounted).
