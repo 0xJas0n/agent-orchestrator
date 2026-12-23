@@ -105,6 +105,7 @@ export function toBoardSessionPresentation(
 		isTerminated: session.isTerminated,
 		kanbanColumn: session.kanbanColumn,
 		displayStatus: session.displayStatus,
+		reviewing: session.reviewing,
 		prMix: sessionPRMix(session),
 		provider: session.provider,
 		status: session.status,

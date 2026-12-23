@@ -87,6 +87,7 @@ type fakeStore struct {
 	commentsErr         error
 	reviewRuns          map[domain.SessionID][]domain.CurrentHeadReviewRun
 	interrupted         map[domain.SessionID]bool
+	activeRuns          []domain.ReviewRun
 	listPRFactsCalls    int
 	listReviewRunsCalls int
 	num                 int
@@ -239,6 +240,32 @@ func TestInterruptedChatSessionShowsInterruptedOnTheBoard(t *testing.T) {
 	sess, err := svc.Get(context.Background(), "mer-1")
 	if err != nil || sess.DisplayStatus != "Interrupted" {
 		t.Fatalf("get displayStatus = %q, %v; want Interrupted", sess.DisplayStatus, err)
+	}
+}
+
+func TestReviewingFollowsActiveReviewRuns(t *testing.T) {
+	st := newFakeStore()
+	for _, id := range []domain.SessionID{"mer-1", "mer-2"} {
+		st.sessions[id] = domain.SessionRecord{ID: id, ProjectID: "mer"}
+	}
+	st.activeRuns = []domain.ReviewRun{
+		{SessionID: "mer-1", Status: domain.ReviewRunQueued},
+		{SessionID: "mer-2", Status: domain.ReviewRunCancelling},
+	}
+	svc := &Service{store: st}
+
+	list, err := svc.List(context.Background(), ListFilter{ProjectID: "mer"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, sess := range list {
+		if sess.Reviewing != (sess.ID == "mer-1") {
+			t.Fatalf("list %s reviewing = %v", sess.ID, sess.Reviewing)
+		}
+	}
+	sess, err := svc.Get(context.Background(), "mer-1")
+	if err != nil || !sess.Reviewing {
+		t.Fatalf("get reviewing = %v, %v; want true", sess.Reviewing, err)
 	}
 }
 
@@ -761,6 +788,10 @@ func (f *fakeStore) ListCurrentHeadReviewRunsForSessions(_ context.Context, ids 
 		out[id] = append([]domain.CurrentHeadReviewRun(nil), f.reviewRuns[id]...)
 	}
 	return out, nil
+}
+
+func (f *fakeStore) ListActiveReviewRuns(context.Context) ([]domain.ReviewRun, error) {
+	return f.activeRuns, nil
 }
 
 func (f *fakeStore) ListInterruptedSessions(_ context.Context, ids []domain.SessionID) (map[domain.SessionID]bool, error) {

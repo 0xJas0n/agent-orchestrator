@@ -61,6 +61,7 @@ type Store interface {
 	ListCurrentHeadReviewRunsForSession(ctx context.Context, id domain.SessionID) ([]domain.CurrentHeadReviewRun, error)
 	ListCurrentHeadReviewRunsForSessions(ctx context.Context, ids []domain.SessionID) (map[domain.SessionID][]domain.CurrentHeadReviewRun, error)
 	ListInterruptedSessions(ctx context.Context, ids []domain.SessionID) (map[domain.SessionID]bool, error)
+	ListActiveReviewRuns(ctx context.Context) ([]domain.ReviewRun, error)
 	ListPRsBySession(ctx context.Context, sessionID domain.SessionID) ([]domain.PullRequest, error)
 	ListReportedPRURLs(ctx context.Context, id domain.SessionID) ([]string, error)
 	ListRepositoryRenames(ctx context.Context) ([]domain.RepositoryRename, error)
@@ -2249,6 +2250,10 @@ func (s *Service) sessionsFromRecords(ctx context.Context, filtered []domain.Ses
 			return nil, errors.Errorf("list workspace cleanup facts: %w", err)
 		}
 	}
+	reviewing, err := s.reviewingSessions(ctx)
+	if err != nil {
+		return nil, err
+	}
 	titles := s.storedTerminalTitles(ctx, ids)
 	turnErrors := s.failedLatestTurns(ctx, filtered)
 	subagents := s.subagentActivity(ctx)
@@ -2262,6 +2267,7 @@ func (s *Service) sessionsFromRecords(ctx context.Context, filtered []domain.Ses
 		}
 		sess.TerminalTitle = presentedTerminalTitle(rec, titles[rec.ID])
 		sess.LastTurnError = turnErrors[rec.ID]
+		sess.Reviewing = !rec.IsTerminated && reviewing[rec.ID]
 		out = append(out, sess)
 	}
 	if s.statusRecoveryRevision() != recoveryRevision {
@@ -2888,7 +2894,26 @@ func (s *Service) toSession(ctx context.Context, rec domain.SessionRecord) (doma
 	}
 	sess.TerminalTitle = presentedTerminalTitle(rec, s.storedTerminalTitles(ctx, []domain.SessionID{rec.ID})[rec.ID])
 	sess.LastTurnError = s.failedLatestTurns(ctx, []domain.SessionRecord{rec})[rec.ID]
+	reviewing, err := s.reviewingSessions(ctx)
+	if err != nil {
+		return domain.Session{}, err
+	}
+	sess.Reviewing = !rec.IsTerminated && reviewing[rec.ID]
 	return sess, nil
+}
+
+func (s *Service) reviewingSessions(ctx context.Context) (map[domain.SessionID]bool, error) {
+	runs, err := s.store.ListActiveReviewRuns(ctx)
+	if err != nil {
+		return nil, errors.Errorf("list active review runs: %w", err)
+	}
+	out := make(map[domain.SessionID]bool, len(runs))
+	for _, run := range runs {
+		if run.Status != domain.ReviewRunCancelling {
+			out[run.SessionID] = true
+		}
+	}
+	return out, nil
 }
 
 type liveSubagentLister interface {

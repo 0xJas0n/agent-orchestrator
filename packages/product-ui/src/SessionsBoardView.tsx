@@ -51,6 +51,8 @@ export type BoardSessionPresentation = {
 	 * send one falls back to the translated {@link status} label.
 	 */
 	displayStatus?: string;
+	/** A review pass is running; absent from hosts that do not report it. */
+	reviewing?: boolean;
 	/**
 	 * How a multi-PR session's live PRs stand when they do not all agree with
 	 * the one {@link displayStatus} speaks for: `lead`, when several PRs share
@@ -95,8 +97,6 @@ const IN_PROGRESS_DISPLAY_STATUSES = new Set<string>([
 	"Working",
 	"Fixing CI failures",
 	"Addressing comments",
-	"Reviewing",
-	"Retrying review",
 ]);
 
 export type BoardReviewerPresentation = {
@@ -341,14 +341,23 @@ export function SessionCardView({
 			? labels.pr.progress?.(countBoardPullRequests(prs))
 			: undefined;
 	// The loader follows the label: it spins only when the phrase itself names
-	// work in progress, so a card never spins beside a settled phrase. Fall back
-	// to `status` only for a daemon too old to send `displayStatus`.
+	// work in progress, so a card never spins beside a settled phrase. A running
+	// review also spins, amber, unless the agent is working. Fall back to
+	// `status` only for a daemon too old to send `displayStatus`.
+	const statusKnown = session.statusReadiness !== "checking" && session.statusReadiness !== "unavailable";
+	const workPhrase = session.displayStatus
+		? IN_PROGRESS_DISPLAY_STATUSES.has(session.displayStatus)
+		: session.status === "working";
+	const agentActive = session.activity?.state === "active";
+	const reviewing = session.reviewing ?? session.displayStatus === "Reviewing";
+	// An active agent outranks its review: it keeps its own tint, and a settled phrase stays still.
+	const showReviewLoader = statusKnown && !needsAttention && reviewing && !workPhrase &&
+		(!agentActive || session.displayStatus === "Reviewing");
+	// A host that cannot say whether a pass is running keeps spinning on a retry.
+	const retryMayBeRunning = session.displayStatus === "Retrying review" && session.reviewing === undefined;
 	const showStatusLoader =
-		session.statusReadiness === "checking" || (session.statusReadiness !== "unavailable" &&
-		!needsAttention &&
-		(session.displayStatus
-			? IN_PROGRESS_DISPLAY_STATUSES.has(session.displayStatus)
-			: session.status === "working" || session.status === "review_pending"));
+		session.statusReadiness === "checking" || showReviewLoader ||
+		(statusKnown && !needsAttention && (workPhrase || retryMayBeRunning));
 
 	const statusLabel = (
 		<span
@@ -362,7 +371,15 @@ export function SessionCardView({
 			data-testid="session-status"
 		>
 			{/* The span spins, not the SVG, so the spin runs on the compositor. */}
-			{showStatusLoader ? <span aria-hidden="true" className="mr-1 block size-icon-xs animate-spin align-middle"><LoaderCircleIcon className="size-full" /></span> : null}
+			{showStatusLoader ? (
+				<span
+					aria-hidden={showReviewLoader && !agentActive ? undefined : true}
+					aria-label={showReviewLoader && !agentActive ? getDisplayStatusLabel("Reviewing", translate) : undefined}
+					className={cn("mr-1 block size-icon-xs animate-spin align-middle motion-reduce:animate-none", showReviewLoader && (agentActive ? "text-status-working" : "text-status-in-review"))}
+					role={showReviewLoader && !agentActive ? "img" : undefined}
+					title={showReviewLoader && !agentActive ? getDisplayStatusLabel("Reviewing", translate) : undefined}
+				><LoaderCircleIcon className="size-full" /></span>
+			) : null}
 			<span className="min-w-0 truncate" title={statusDetail ? `${renderedStatusLabel} · ${statusDetail}` : undefined}>
 				{renderedStatusLabel}
 				{statusDetail ? <span className="text-muted-foreground"> · {statusDetail}</span> : null}
