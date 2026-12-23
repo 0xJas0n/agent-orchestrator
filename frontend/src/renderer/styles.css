@@ -917,6 +917,11 @@ html[data-theme="light"] .browser-popout-overlay--tab-pills [data-terminal-tab-f
 	background-color: color-mix(in oklab, var(--color-bg-primary), var(--secondary));
 }
 
+html :is(.center-panel-shell--tab-pills, .browser-popout-overlay--tab-pills) [data-terminal-tab-frame][data-tone="review"][data-active]::before {
+	background-color: color-mix(in oklab, var(--color-status-in-review) 14%, var(--color-bg-primary));
+	border-color: var(--color-status-in-review);
+}
+
 :is(.center-panel-shell--tab-pills, .browser-popout-overlay--tab-pills) [data-terminal-tab-frame]:has(> button:focus-visible)::before {
 	outline: 2px solid var(--ring);
 	outline-offset: 2px;

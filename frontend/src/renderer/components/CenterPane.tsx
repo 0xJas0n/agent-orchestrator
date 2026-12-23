@@ -1,3 +1,4 @@
+import { ReviewViewBanner } from "./ReviewViewBanner";
 import { isSettingsPageOpen, onDedicatedShortcut } from "../hooks/useAppShortcut";
 import { tabShortcutsTargetInspector, useTabShortcutsTargetInspector } from "../lib/inspector-shortcut-scope";
 import { motion, Reorder, useDragControls, useMotionValue } from "motion/react";
@@ -612,6 +613,7 @@ export function CenterPane({
 														}
 																		isActive={tab.kind === "reviewer" ? target.kind === "reviewer" && !workspaceActiveTabKey : reviewerChatSelected && !workspaceActiveTabKey}
 														label={t("terminal.reviewer")}
+														tone="review"
 														onSelect={() =>
 															tab.kind === "reviewer"
 																? onSelectReviewerTerminal?.(tab.terminal)
@@ -662,12 +664,13 @@ export function CenterPane({
 			{isFullscreen ? terminalTopbar : <SessionTopbarPortal>{terminalTopbar}</SessionTopbarPortal>}
 			<div
 				aria-label={t("terminal.panelAria", { title: activeTerminalLabel })}
-				className="relative min-h-0 flex-1"
+				className="relative flex min-h-0 flex-1 flex-col"
 				role="tabpanel"
 			>
+				{target.kind === "reviewer" || reviewerChatSelected ? <ReviewViewBanner /> : null}
 				{reviewerChatSelected && reviewerChatContent ? reviewerChatContent : (
 					<div
-						className="h-full min-h-0"
+						className="min-h-0 flex-1"
 						data-testid="terminal-interaction-surface"
 						inert={workerInputDisabled ? true : undefined}
 					>
@@ -727,6 +730,7 @@ type SessionPaneTabProps = {
 	tabMenu?: boolean;
 	/** The tab's strip key, for split actions in its menu. */
 	tabKey?: string;
+	tone?: "review";
 };
 
 // The session, reviewer and no-session tabs of the strip. The full label only
@@ -743,6 +747,7 @@ export function SessionPaneTab({
 	tabAction,
 	tabMenu = false,
 	tabKey = SESSION_TAB_KEY,
+	tone,
 }: SessionPaneTabProps) {
 	const { t } = useTranslation();
 	const { ref, isTruncated } = useTruncatedText<HTMLButtonElement>(label);
@@ -785,6 +790,7 @@ export function SessionPaneTab({
 			actionInline
 			wide={session ? "session" : undefined}
 			active={isActive}
+			tone={tone}
 			buttonProps={{
 				"aria-current": isActive,
 				"aria-keyshortcuts": renameSession ? "F2" : undefined,

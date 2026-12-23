@@ -21,6 +21,7 @@ import {
 	useMemo,
 	useRef,
 	useState,
+	type SetStateAction,
 	type CSSProperties,
 	type ReactNode,
 	type RefObject,
@@ -81,13 +82,14 @@ import {
 } from "../lib/pane-relay";
 import { useShellAgentStore } from "../stores/shell-agent-store";
 import { createTerminalMux, muxUrlFromApiBase } from "../lib/terminal-mux";
-import type { FileOpenOptions, FileViewMode } from "./FileContentPane";
+import type { FileOpenOptions } from "./FileContentPane";
 import { SessionChatSurface } from "./chat/SessionChatSurface";
 import { openingStartFor } from "./chat/LaunchSettingsBar";
 import { OrchestratorBotEra } from "./bots/OrchestratorBotEra";
 import { orchestratorChatItems } from "../lib/bot-chat";
 import { CHAT_EVENTS_SAFETY_POLL_MS, CloudSessionChatSurface } from "./chat/CloudSessionChatSurface";
 import { useCloudOpening } from "../lib/cloud-opening";
+import { ReviewViewBanner } from "./ReviewViewBanner";
 import { ReviewerChatSurface } from "./chat/ReviewerChatSurface";
 import { CloudReviewerChatSurface } from "./chat/CloudReviewerChatSurface";
 import { SessionInspectorRail, initialInspectorSize, inspectorSizing, sizingGeometryEqual, INSPECTOR_SPRING_MS, type InspectorSizing } from "./SessionInspectorRail";
@@ -212,13 +214,18 @@ import {
 	EMPTY_SESSION_FILE_TABS,
 	openSessionFile,
  sessionFileTabKey,
-	type SessionFileTabState,
 } from "../lib/session-file-tabs";
 import { isMacPlatform } from "../lib/platform";
 import { useShell } from "../lib/shell-context";
 import { cn } from "../lib/utils";
 import { usesPreviewWorkspaceData } from "../lib/preview-mode";
 import { canArchiveWorkerSession, isOrchestratorSession, isScratchpadWorkspace, resolveNextNavigationAfterSessionKill, sessionAgentExited, sessionIsActive, sessionWorkspaceReady, STANDALONE_WORKSPACE_ID, type SessionArtifact, type WorkspaceSummary } from "../types/workspace";
+import {
+	setCenterFileRequestsBySession,
+	setCenterViewEntry,
+	setFileTabsBySession,
+	useCenterViewStore,
+} from "../stores/center-view-store";
 import { terminalTargetBelongsToSession, type TerminalTarget } from "../types/terminal";
 import { useCloudSessionPresence } from "../hooks/useCloudSessionPresence";
 import { CloudSessionNotificationReader } from "./CloudSessionNotificationReader";
@@ -244,12 +251,14 @@ import {
 	inspectorMaxWidthCss,
 } from "../lib/inspector-width";
 
-type CenterFileOpenRequest = { path?: string; source?: FileOpenOptions["source"]; annotationRange?: FileOpenOptions["annotationRange"]; previousPath?: string; commitSha?: string; editing: boolean; key: number; line?: number; mode: FileViewMode; scope?: FileOpenOptions["scope"] };
 const EMPTY_AUXILIARY_TAB_ORDER: string[] = [];
 // Centre-file open requests take keys from this process-wide counter, not a
 // per-mount one: the display mode remembered for a request (ui-store) outlives a
 // SessionView remount, so a new request must never reuse a recorded key.
 let lastCenterFileRequestKey = 0;
+const consumedCenterEditingRequests = new Set<string>();
+const consumedCenterLineRequests = new Set<string>();
+const WORKER_TARGET: TerminalTarget = { kind: "worker" };
 function nextCenterFileRequestKey(): number {
 	lastCenterFileRequestKey += 1;
 	return lastCenterFileRequestKey;
@@ -1032,8 +1041,16 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 	useLayoutEffect(() => {
 		setBrowserPanelVisible(isBrowserInspectorView(inspectorView) && inspectorPanelVisibleRef.current);
 	}, [inspectorView]);
-	const [terminalTarget, setTerminalTarget] = useState<TerminalTarget>({ kind: "worker" });
-	const [reviewerChatId, setReviewerChatId] = useState<string | null>(null);
+	const terminalTarget = useCenterViewStore((state) => state.terminalTargets[uiSessionId] ?? WORKER_TARGET);
+	const setTerminalTarget = useCallback(
+		(next: SetStateAction<TerminalTarget>) => setCenterViewEntry("terminalTargets", uiSessionId, next, WORKER_TARGET),
+		[uiSessionId],
+	);
+	const reviewerChatId = useCenterViewStore((state) => state.reviewerChatIds[uiSessionId] ?? null);
+	const setReviewerChatId = useCallback(
+		(next: string | null) => setCenterViewEntry("reviewerChatIds", uiSessionId, next, null),
+		[uiSessionId],
+	);
 	const [browserPopOutState, setBrowserPopOutState] = useState<BrowserPopOutState>({
 		sessionId,
 		phase: "docked",
@@ -1041,7 +1058,7 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 	const [filesPoppedOut, setFilesPoppedOut] = useState(false);
 	const [filesSplit, setFilesSplit] = useState(() => window.localStorage.getItem("ao.files.diffStyle") === "split");
 	const [artifactRequestsBySession, setArtifactRequestsBySession] = useState<Record<string, ArtifactOpenRequest>>({});
-	const [fileTabsBySession, setFileTabsBySession] = useState<Record<string, SessionFileTabState>>({});
+	const fileTabsBySession = useCenterViewStore((state) => state.fileTabs);
 	const fileTabs = fileTabsBySession[uiSessionId] ?? EMPTY_SESSION_FILE_TABS;
 	const prTabs = usePRTabs(uiSessionId);
 	const activePRUrl = prTabs.active ?? undefined;
@@ -1061,11 +1078,7 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 	}, [prTabs.open, sessionPRUrls, uiSessionId]);
 	const [dirtyFilesBySession, setDirtyFilesBySession] = useState<Record<string, Record<string, true>>>({});
 	const dirtyFiles = dirtyFilesBySession[uiSessionId] ?? {};
-	const [centerFileRequestsBySession, setCenterFileRequestsBySession] = useState<
-		Record<string, Record<string, CenterFileOpenRequest>>
-	>({});
-	const consumedCenterEditingRequestsRef = useRef(new Set<string>());
-	const consumedCenterLineRequestsRef = useRef(new Set<string>());
+	const centerFileRequestsBySession = useCenterViewStore((state) => state.fileRequests);
 	const [auxiliaryTabOrderBySession, setAuxiliaryTabOrderBySession] = useState<Record<string, string[]>>({});
 	const auxiliaryTabOrder = auxiliaryTabOrderBySession[uiSessionId] ?? EMPTY_AUXILIARY_TAB_ORDER;
 	const setAuxiliaryTabOrder = useCallback(
@@ -1116,8 +1129,6 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 	const [stateSessionId, setStateSessionId] = useState(sessionId);
 	if (stateSessionId !== sessionId) {
 		setStateSessionId(sessionId);
-		setTerminalTarget({ kind: "worker" });
-		setReviewerChatId(null);
 		setBrowserPopOutState({ sessionId, phase: "docked" });
 		setFilesPoppedOut(false);
 	}
@@ -1775,10 +1786,10 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 	);
 
 	const markCenterFileEditingConsumed = useCallback((path: string, requestKey: number) => {
-		consumedCenterEditingRequestsRef.current.add(`${uiSessionId}:${path}:${requestKey}`);
+		consumedCenterEditingRequests.add(`${uiSessionId}:${path}:${requestKey}`);
 	}, [uiSessionId]);
 	const markCenterFileLineConsumed = useCallback((path: string, requestKey: number) => {
-		consumedCenterLineRequestsRef.current.add(`${uiSessionId}:${path}:${requestKey}`);
+		consumedCenterLineRequests.add(`${uiSessionId}:${path}:${requestKey}`);
 	}, [uiSessionId]);
 	const setCenterFileDirty = useCallback((path: string, dirty: boolean) => {
 		setDirtyFilesBySession((current) => {
@@ -1935,12 +1946,13 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 	// elsewhere — fall back to the session's own pane rather than render a tab
 	// that isn't shown here.
 	useEffect(() => {
+		if (shellTerminalsQuery.data === undefined) return;
 		setTerminalTarget((current) =>
 			current.kind === "shell" && !shellTerminals.some((s) => s.handleId === current.handleId)
 				? { kind: "worker" }
 				: current,
 		);
-	}, [shellTerminals]);
+	}, [setTerminalTarget, shellTerminals, shellTerminalsQuery.data]);
 	// Reviewer selection belongs to the tab, not its replaceable controller.
 	// Keep it through switch teardown, then follow the replacement surface.
 	useEffect(() => {
@@ -4163,14 +4175,15 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 								: null}
 							{retainedReviewerChatId && reviewerPaneKey ? (
 								<div
-									className={cn("min-h-0 min-w-0 overflow-hidden bg-background", !reviewerVisible && "invisible pointer-events-none [content-visibility:hidden]")}
+									className={cn("flex min-h-0 min-w-0 flex-col overflow-hidden bg-background", !reviewerVisible && "invisible pointer-events-none [content-visibility:hidden]")}
 									data-split-pane={reviewerInPane ? reviewerPaneKey : undefined}
 									inert={!reviewerVisible ? true : undefined}
 									key={`reviewer-chat:${retainedReviewerChatId}`}
 									style={{ ...(reviewerInPane ? paneStyle(reviewerPaneKey) : FULL_PANE_STYLE), visibility: reviewerVisible ? undefined : "hidden" }}
 								>
 									<Activity mode={reviewerVisible ? "visible" : "hidden"}>
-										{renderReviewerChat(retainedReviewerChatId)}
+										<ReviewViewBanner />
+										<div className="min-h-0 flex-1">{renderReviewerChat(retainedReviewerChatId)}</div>
 									</Activity>
 								</div>
 							) : null}
@@ -4199,8 +4212,8 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 														annotation={fileAnnotation}
 														commitSha={request?.commitSha}
 														fileKey={fileKey}
-														initialEditing={Boolean(request?.editing && !consumedCenterEditingRequestsRef.current.has(token))}
-														initialLine={request?.line != null && !consumedCenterLineRequestsRef.current.has(token) ? request.line : undefined}
+														initialEditing={Boolean(request?.editing && !consumedCenterEditingRequests.has(token))}
+														initialLine={request?.line != null && !consumedCenterLineRequests.has(token) ? request.line : undefined}
 														initialMode={request?.mode ?? "file"}
 														initialRequestKey={request?.key ?? 0}
 														onDirtyChange={setCenterFileDirty}
@@ -4223,8 +4236,8 @@ export function SessionView({ sessionId, cloudOrgId, projectId, hostId }: Sessio
 														previousPath={request?.previousPath}
 														annotation={fileAnnotation}
 														commitSha={request?.commitSha}
-														initialEditing={Boolean(request?.editing && !consumedCenterEditingRequestsRef.current.has(token))}
-														initialLine={request?.line != null && !consumedCenterLineRequestsRef.current.has(token) ? request.line : undefined}
+														initialEditing={Boolean(request?.editing && !consumedCenterEditingRequests.has(token))}
+														initialLine={request?.line != null && !consumedCenterLineRequests.has(token) ? request.line : undefined}
 														initialMode={request?.mode ?? "file"}
 														initialRequestKey={request?.key ?? 0}
 														onDirtyChange={setCenterFileDirty}

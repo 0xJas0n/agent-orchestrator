@@ -1,3 +1,4 @@
+import { ReviewViewBanner } from "../ReviewViewBanner";
 import { uiUsage, useTelemetrySurface } from "../../lib/ui-usage-telemetry";
 import { bottomAnchorOffset, bottomAnchorProbe, scrollTopForBottomAnchor } from "../../lib/chat-resize-anchor";
 import type { ChatExcerptSnapshot } from "../../../shared/chat-excerpt";
@@ -2982,11 +2983,12 @@ function ChatWorkspaceContent({
 				{reviewerTarget && session ? (
 					<div
 						aria-label="Reviewer terminal"
-						className="relative min-h-0 flex-1"
+						className="relative flex min-h-0 flex-1 flex-col"
 						data-testid="chat-reviewer-panel"
 						role="tabpanel"
 					>
-						<div className="h-full min-h-0" data-testid="chat-reviewer-terminal">
+						<ReviewViewBanner />
+						<div className="min-h-0 flex-1" data-testid="chat-reviewer-terminal">
 							{activeRemoteHostId && !assetBaseUrl ? <OfflineRemoteTerminal /> : <TerminalPane
 								key={activeRemoteHostId ? `${activeRemoteHostId}:${assetBaseUrl}` : undefined}
 								createMux={activeRemoteHostId ? remoteCreateMux : undefined}
@@ -3994,6 +3996,7 @@ function ChatHeader({
 													icon={<AgentAvatar className="size-icon-sm!" decorative provider={tab.terminal.harness} />}
 													isActive={Boolean(reviewerActive && !workspaceActiveTabKey)}
 													label={t("terminal.reviewer")}
+													tone="review"
 													onSelect={() => tab.kind === "reviewer" ? onOpenReviewerTerminal?.(tab.terminal) : onOpenReviewerChat?.(tab.terminal)}
 													tabKey={tab.key}
 													tabMenu

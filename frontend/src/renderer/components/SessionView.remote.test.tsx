@@ -7,6 +7,7 @@ import { setChatDraftBoundary } from "../lib/chat-draft-boundary";
 import { sessionUiKey } from "../lib/hosts";
 import { aoBridge } from "../lib/bridge";
 import { useUiStore } from "../stores/ui-store";
+import { useCenterViewStore } from "../stores/center-view-store";
 
 const { localGet, localPost, remoteConnect } = vi.hoisted(() => ({ localGet: vi.fn(), localPost: vi.fn(), remoteConnect: vi.fn() }));
 vi.mock("../lib/api-client", async (importOriginal) => ({
@@ -56,6 +57,7 @@ function conversationBody(body: Record<string, unknown> = {}) {
 afterEach(async () => {
 	setChatDraftBoundary(sessionUiKey("session-1", "box-a"), "queued-edit", undefined);
 	useUiStore.setState({ inspectorSessions: {} });
+	useCenterViewStore.setState(useCenterViewStore.getInitialState(), true);
 	await disconnectHost("box-a");
 	await disconnectHost("box-b");
 	vi.unstubAllGlobals();

@@ -24,6 +24,7 @@ import { conversationQueryKey } from "../hooks/useConversation";
 import type { BrowserTabsState } from "../../main/browser-view-host";
 import type { ObservedBrowserAgentActivity } from "../hooks/useBrowserView";
 import { inspectorIsOpen, rememberedFileDisplayMode, useUiStore, type InspectorView } from "../stores/ui-store";
+import { useCenterViewStore } from "../stores/center-view-store";
 import { useTerminalResetStore } from "../stores/terminal-reset-store";
 import type { WorkspaceSession, WorkspaceSummary } from "../types/workspace";
 import { setChatDraftBoundary } from "../lib/chat-draft-boundary";
@@ -1153,6 +1154,7 @@ describe("SessionView", () => {
 		chatSurfaceTransitionRenders.length = 0;
 		nativeFullScreenMock.mockReturnValue(false);
 		window.localStorage.clear();
+		useCenterViewStore.setState(useCenterViewStore.getInitialState(), true);
 		for (const session of workspaces.flatMap((workspace) => workspace.sessions)) {
 			delete session.activity;
 			delete session.cloud;
@@ -5582,6 +5584,30 @@ describe("SessionView", () => {
 		fireEvent.click(screen.getByRole("button", { name: "send review feedback" }));
 		expect(screen.queryByTestId("reviewer-chat-surface")).not.toBeInTheDocument();
 		expect(screen.getByTestId("chat-surface")).toBeInTheDocument();
+	});
+
+	it("returns to the reviewer chat after visiting another session or leaving the view", async () => {
+		workerSession("sess-1").mode = "chat";
+		workerSession("sess-2").mode = "chat";
+		const view = render(<SessionView sessionId="sess-1" />);
+		act(() => {
+			view.client.setQueryData(["session-reviews", "sess-1"], {
+				reviewerHandleId: "review-chat:review-1",
+				reviewerSurface: { mode: "chat", reviewId: "review-1", harness: "codex" },
+				reviews: [],
+				runs: [],
+			});
+		});
+		fireEvent.click(screen.getByRole("button", { name: "open reviewer chat" }));
+
+		view.rerender(<SessionView sessionId="sess-2" />);
+		expect(screen.queryByTestId("reviewer-chat-surface")).not.toBeInTheDocument();
+		view.rerender(<SessionView sessionId="sess-1" />);
+		expect(screen.getByTestId("reviewer-chat-surface")).toHaveTextContent("review-1");
+
+		view.unmount();
+		render(<SessionView sessionId="sess-1" />);
+		expect(await screen.findByTestId("reviewer-chat-surface")).toHaveTextContent("review-1");
 	});
 
 	it("keeps reviewer Chat selected when its controller is replaced", async () => {
