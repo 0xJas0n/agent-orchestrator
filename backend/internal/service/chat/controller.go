@@ -276,6 +276,7 @@ type Controller struct {
 	// queuedSwitch asks for the switch the message at the head of the queue waits
 	// for. It returns at once; the switch drains the queue again when it is done.
 	queuedSwitch             func(domain.SessionID)
+	planMode                 func(context.Context, *Controller, bool) (bool, error)
 	canRefreshEndpoint       func() bool
 	endpointRefresh          func(domain.SessionID, *Controller)
 	onUsageLimitResetMissing func(context.Context, string, string)
@@ -2428,20 +2429,44 @@ func (c *Controller) dispatch(
 	// the user's behalf: a queued message draining, or a relay from `ao send`. A
 	// setting that only applied when the user pressed send would silently stop
 	// applying exactly when they were not watching.
+	failUnsent := func(reason string, cause error) {
+		if len(followers) > 0 {
+			ids := append([]string{turnID}, followers...)
+			if failErr := c.store.FailQueuedBatch(context.WithoutCancel(ctx), c.conversation.ID, ids,
+				"batch "+reason+": "+cause.Error(), c.now(), false); failErr != nil {
+				c.log.Error("failed to settle unsent queued batch", "error", failErr)
+			}
+		} else if settleErr := c.store.SettleTurnByID(context.WithoutCancel(ctx), turnID,
+			domain.TurnStateFailed, reason+": "+cause.Error(), c.now()); settleErr != nil {
+			c.log.Error("failed to settle unsent turn", "error", settleErr)
+		}
+	}
+	msg, planOnly, err := c.applyPlanPrefix(ctx, msg)
+	if err != nil {
+		failUnsent("plan mode could not be turned on", err)
+		return domain.ConversationTurn{}, err
+	}
+	if planOnly {
+		completedAt := c.now()
+		if err := c.store.SettleTurnByID(context.WithoutCancel(ctx), turnID, domain.TurnStateCompleted, "", completedAt); err != nil {
+			return domain.ConversationTurn{}, errors.Errorf("settle plan command: %w", err)
+		}
+		c.clearSendingTurn(turnID)
+		c.reportDispatched(clientIDs...)
+		return domain.ConversationTurn{
+			ID:                 turnID,
+			ConversationID:     c.conversation.ID,
+			HandledBySessionID: c.sessionID,
+			State:              domain.TurnStateCompleted,
+			RequestedAt:        requestedAt,
+			CompletedAt:        &completedAt,
+		}, nil
+	}
 	msg.Settings = c.turnSettings()
 	msg = excerptDeliveryMessage(c.withSharedSkillInstructions(ctx, msg))
 	deferred, hasDeferredStart := c.conv.(ports.ChatDeferredTurnStarter)
 	if err := c.store.RecordProviderInput(ctx, turnID, msg.Text); err != nil {
-		if len(followers) > 0 {
-			ids := append([]string{turnID}, followers...)
-			if failErr := c.store.FailQueuedBatch(context.WithoutCancel(ctx), c.conversation.ID, ids,
-				"batch provider input could not be recorded: "+err.Error(), c.now(), false); failErr != nil {
-				c.log.Error("failed to settle unrecorded queued batch", "error", failErr)
-			}
-		} else if settleErr := c.store.SettleTurnByID(context.WithoutCancel(ctx), turnID,
-			domain.TurnStateFailed, "provider input could not be recorded: "+err.Error(), c.now()); settleErr != nil {
-			c.log.Error("failed to settle unrecorded provider input", "error", settleErr)
-		}
+		failUnsent("provider input could not be recorded", err)
 		return domain.ConversationTurn{}, errors.Errorf("record provider input: %w", err)
 	}
 	providerAccepted := false
@@ -2905,6 +2930,8 @@ func (c *Controller) drainLockedWithOptions(ctx context.Context, allowDispatch b
 		}
 		if limit == 0 {
 			preview = preview[:drainRun(preview)]
+			// The prefix only counts at the start of a provider input.
+			preview = preview[:max(c.firstPlanCommand(ctx, preview), 1)]
 			take = len(preview)
 		}
 		if cancelled, err := c.cancelDisabledReviewTurnsInPreview(ctx, preview); err != nil {
@@ -2943,10 +2970,15 @@ func (c *Controller) drainLockedWithOptions(ctx context.Context, allowDispatch b
 		}
 	}
 	followers := queuedBatchIDs(batch[1:])
-	if _, err := c.dispatch(ctx, batch[0].TurnID, msg, c.now(), true, followers, queuedClientIDs(batch)); err != nil {
+	turn, err := c.dispatch(ctx, batch[0].TurnID, msg, c.now(), true, followers, queuedClientIDs(batch))
+	if err != nil {
 		c.log.Error("failed to dispatch queued batch", "session", c.sessionID,
 			"firstTurn", batch[0].TurnID, "count", len(batch), "error", err)
 		return err
+	}
+	// A bare /plan starts no provider turn, so nothing else would drain the rest.
+	if turn.State == domain.TurnStateCompleted {
+		return c.drainLockedWithOptions(ctx, allowDispatch, limit, false)
 	}
 	return nil
 }
@@ -3069,7 +3101,18 @@ func (c *Controller) claimSteerBatch(ctx context.Context) ([]domain.QueuedTurn, 
 			break
 		}
 	}
-	return c.store.ClaimQueuedBatch(ctx, c.conversation.ID, false, 0, c.now())
+	preview, err := c.store.ListQueuedBatch(ctx, c.conversation.ID, 0)
+	if err != nil {
+		return nil, err
+	}
+	take := c.firstPlanCommand(ctx, preview)
+	if take == 0 {
+		return nil, domain.ErrNoQueuedTurn
+	}
+	if take == len(preview) {
+		take = 0
+	}
+	return c.store.ClaimQueuedBatch(ctx, c.conversation.ID, false, take, c.now())
 }
 
 // queuedClientIDs returns the client message ids of a claimed queued batch.

@@ -7,6 +7,12 @@ running turn, the message is queued and delivered as its own turn after the
 current turn ends; it does not reach the running turn. To correct or redirect
 an agent mid-turn, use `--steer`.
 
+A Chat message that starts with `/plan` turns plan mode on and sends the rest
+as the prompt; a bare `/plan` only turns it on. This also works after the
+`[from ...]` or `[via ...]` header `ao send` adds. Agents without a plan mode get
+the text as typed. With `--steer`, a `/plan` message does not join the running
+turn: it is queued as its own turn.
+
 ## Syntax
 
 ```

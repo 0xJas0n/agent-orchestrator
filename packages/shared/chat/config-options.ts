@@ -268,7 +268,10 @@ export function executionModeLabel(option: ConfigOption): string {
 }
 
 export function isPlanMode(option: ConfigOption | undefined): boolean {
-	return Boolean(option?.currentValue && isPlanChoice({ value: option.currentValue, name: option.currentValue }));
+	const value = option?.currentValue;
+	if (!value) return false;
+	// Copilot's mode values are URIs; only the choice's name says Plan.
+	return isPlanChoice(option.choices.find((choice) => choice.value === value) ?? { value, name: value });
 }
 
 export function isPlanChoice(choice: Pick<ConfigChoice, "name" | "value">): boolean {
