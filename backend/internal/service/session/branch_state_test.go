@@ -830,6 +830,8 @@ func TestRepoRemoteURLsFollowsOnBranchInclude(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("counts git through a shell wrapper")
 	}
+	// A developer's includeIf.hasconfig rules change which git reads the cache makes.
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	repo := newWorkspaceRepo(t)
 	commonDir := filepath.Join(repo, ".git")
 	included := filepath.Join(t.TempDir(), "remotes.cfg")
