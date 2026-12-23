@@ -5,6 +5,18 @@ Read this before opening, continuing, or reviewing a PR/MR. Flags for
 
 ## Opening one
 
+By default, push your feature branch after each meaningful commit and open a
+**draft** PR/MR once the work is finished and verified (`gh pr create --draft`,
+`glab mr create --draft`). Do not mark it ready or merge it unless asked. Project
+rules can change this. A direct local-only, read-only, review-only or
+do-not-publish instruction overrides it.
+
+Push only to the project's own repository, and name it when you create the PR
+(`--repo <owner>/<repo>`): in a fork, `gh` otherwise targets the upstream. Never
+push the default branch, force-push, or push secrets or local data for this
+default. Without a remote or provider access, keep working locally. If a push or
+PR is blocked, report it instead of working around it.
+
 Orchestrator tracks a PR when you claim it, and when its source branch is this
 session's branch or lives under the session's namespace.
 

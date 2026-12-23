@@ -78,6 +78,8 @@ For a TUI session, the terminal remains available when direct interaction is nee
 
 ### Review the pull request
 
+While it works, a worker pushes its feature branch after each meaningful commit. When the work is finished and verified, it opens a **draft** pull request; it does not mark it ready or merge it unless you ask. Project rules can change this, and telling the worker to stay local or not to publish overrides it. Review-only and artifact tasks do not push, and a project without a remote stays local. Automatic review waits until you mark the draft ready.
+
 After the worker opens or claims a pull request, Orchestrator shows a concise summary of CI, reviewers, unresolved review comments, and mergeability. You can run a reviewer agent, send requested changes back to the worker, resolve comments, or merge when appropriate.
 
 <Annotated src="/docs/images/desktop/session-summary.jpg" alt="The inspector's Summary tab: the pull request with checks passing, changes requested and not mergeable yet" width={2160} height={1350} />
