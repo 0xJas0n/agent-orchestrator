@@ -663,6 +663,10 @@ func (c *Controller) SteerOrSend(
 	if result, done, err := steerOrSendReceipt(ctx, c.store, c.conversation.ID, msg, recoverOnly); done {
 		return result, err
 	}
+	if c.isPlanCommand(ctx, msg.Text) {
+		turn, err := c.sendLocked(ctx, msg, true, nil, nil, nil)
+		return SteerOrSendResult{Turn: turn}, err
+	}
 
 	if !domain.UserSentMessage(normalizeOrigin(msg.Origin), msg.SenderSessionID, msg.AuthoredByUser) {
 		if held, err := c.queueHeld(ctx); err != nil {

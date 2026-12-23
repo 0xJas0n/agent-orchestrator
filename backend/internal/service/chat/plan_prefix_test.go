@@ -9,6 +9,8 @@ import (
 
 	"github.com/aoagents/agent-orchestrator/backend/internal/domain"
 	"github.com/aoagents/agent-orchestrator/backend/internal/ports"
+	chatsvc "github.com/aoagents/agent-orchestrator/backend/internal/service/chat"
+	"github.com/aoagents/agent-orchestrator/backend/internal/storage/sqlite"
 )
 
 func TestPlanPrefixEntersPlanMode(t *testing.T) {
@@ -85,4 +87,47 @@ func TestQueuedPlanCommandSwitchesModeOnlyWhenItRuns(t *testing.T) {
 	if got := conv.sentTexts(); !slices.Equal(got, []string{"first", "second", "third"}) || conv.mode != "plan" {
 		t.Fatalf("sent %q in mode %q", got, conv.mode)
 	}
+}
+
+func TestPlanPrefixFromAnAgentIsReadBeforeTextIsFitted(t *testing.T) {
+	conv := newFakeConversation()
+	caps := productionCaps()
+	caps[ports.ChatCapabilityPlanMode] = true
+	conv.setCapabilities(caps)
+	h := newHarnessWithConversationAndStoreForHarness(t, conv, func(st *sqlite.Store) chatsvc.Store { return st }, domain.HarnessCodex)
+
+	if _, err := h.svc.Send(context.Background(), testSession, ports.ChatUserMessage{Text: "/plan fix it", Origin: domain.MessageOriginAutomation, SenderSessionID: "mer-2"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := conv.sentTexts(); !slices.Equal(got, []string{"fix it"}) || !h.ctrl.Settings().PlanMode {
+		t.Fatalf("sent %q, plan mode %v", got, h.ctrl.Settings().PlanMode)
+	}
+}
+
+func TestSteerOrSendGivesPlanCommandItsOwnTurn(t *testing.T) {
+	steer := newSteerRecorder()
+	conv := &steeringModeConversation{modeConversation: &modeConversation{fakeConversation: steer.fakeConversation, mode: "build"}, steerRecorder: steer}
+	h := newHarnessWithConversation(t, conv)
+	ctx := context.Background()
+	if _, err := h.svc.Send(ctx, testSession, ports.ChatUserMessage{Text: "first", Origin: domain.MessageOriginHuman}); err != nil {
+		t.Fatal(err)
+	}
+	conv.emit(ports.ChatEvent{Kind: ports.ChatEventTurnStarted, ProviderTurnID: "provider-turn-1"})
+
+	result, err := h.svc.SteerOrSend(ctx, testSession, ports.ChatUserMessage{Text: "/plan second", ClientMessageID: "plan-1", Origin: domain.MessageOriginHuman}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Steered || result.Turn.State != domain.TurnStateQueued || len(steer.steers()) != 0 {
+		t.Fatalf("result = %+v, steers = %d", result, len(steer.steers()))
+	}
+}
+
+type steeringModeConversation struct {
+	*modeConversation
+	steerRecorder *steerRecorder
+}
+
+func (c *steeringModeConversation) Steer(ctx context.Context, turn string, msg ports.ChatUserMessage) (ports.ChatTurnRef, error) {
+	return c.steerRecorder.Steer(ctx, turn, msg)
 }

@@ -3351,6 +3351,8 @@ func TestACPDriverKeepsPickedPlanModeUntilApprovalChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	apply(ports.PermissionModeAuto, "plan")
+	// The controller reports a changed approval mode before the turn that carries it.
+	conv.SetApprovalMode(ports.PermissionModeDefault, 2)
 	apply(ports.PermissionModeDefault, "onRequest")
 }
 

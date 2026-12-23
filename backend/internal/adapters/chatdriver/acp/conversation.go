@@ -1029,6 +1029,9 @@ func (c *conversation) SetApprovalMode(mode ports.PermissionMode, revision uint6
 	}
 	c.mu.Lock()
 	if revision == 0 || revision >= c.liveApprovalRev {
+		if ports.NormalizePermissionMode(mode) != c.permissionMode {
+			c.planPicked = false
+		}
 		c.permissionMode = ports.NormalizePermissionMode(mode)
 		if revision > c.liveApprovalRev {
 			c.liveApprovalRev = revision
