@@ -152,7 +152,7 @@ import { readArtifactRef, readMediaRef, readRenderRef } from "../../lib/render-f
 import { aoToolView, formatMcpToolDisplay, mcpToolArguments, mcpToolName, type AOToolView, type McpIconKind } from "../../lib/mcp-tool";
 import { isWebLink, openLinkInSystemBrowser } from "../../lib/external-link-policy";
 import { useComposerTokenRenderer } from "./sentComposerTokens";
-import { ActivityTitle, ArtifactLinkReport, ChatMarkdown, ReplyArtifactCards, SessionLabelLink, useChatFileDefaultOpen, UserMarkdown } from "./ChatMarkdown";
+import { ActivityTitle, ArtifactLinkReport, ChatMarkdown, linkChatPaths, ReplyArtifactCards, SessionLabelLink, useChatFileDefaultOpen, UserMarkdown } from "./ChatMarkdown";
 import { HighlightedCode } from "./HighlightedCode";
 import { ProviderMark } from "./ProviderMark";
 import { CopyButton } from "./CopyButton";
@@ -1429,7 +1429,7 @@ function formatTokens(tokens: number): string {
 function inlineImageRenderer(attachments: string[], sessionId: string, apiBaseUrl: string | null) {
 	if (apiBaseUrl === null || !attachments.some((path) => IMAGE_ATTACHMENT_PATH.test(path))) return undefined;
 	return (text: string) => (
-		<ProseWithInlineImages text={text} attachments={attachments} sessionId={sessionId} apiBaseUrl={apiBaseUrl} renderText={(plain) => plain} />
+		<ProseWithInlineImages text={text} attachments={attachments} sessionId={sessionId} apiBaseUrl={apiBaseUrl} renderText={linkChatPaths} />
 	);
 }
 
@@ -1443,10 +1443,10 @@ function useUserTextRenderer(sessionId: string, body: string, attachments: strin
 	const attachmentKey = attachments.join("\n");
 	return useMemo(() => {
 		const renderImages = inlineImageRenderer(attachmentKey ? attachmentKey.split("\n") : [], sessionId, apiBaseUrl);
-		const render = renderTokens ? (text: string) => renderTokens(text, renderImages) : renderImages;
+		const render = renderTokens ? (text: string) => renderTokens(text, renderImages ?? linkChatPaths) : renderImages;
 		// The people and teams a shared Cloud message named stay chips once sent.
 		if (!mentions?.length) return render;
-		return (text: string) => <MentionedText text={text} mentions={mentions} renderText={render} />;
+		return (text: string) => <MentionedText text={text} mentions={mentions} renderText={render ?? linkChatPaths} />;
 	}, [renderTokens, attachmentKey, sessionId, apiBaseUrl, mentions]);
 }
 

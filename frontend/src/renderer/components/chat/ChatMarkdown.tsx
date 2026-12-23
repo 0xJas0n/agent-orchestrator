@@ -1,5 +1,6 @@
 import type { Element as HastElement } from "hast";
 import { rehypeExcerptSource, excerptElementProps } from "../../lib/rehype-excerpt-source";
+import { rehypeChatPaths, splitChatPaths } from "../../lib/rehype-chat-paths";
 /**
  * Markdown for agent prose.
  *
@@ -42,6 +43,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { QueryClientContext } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { isCloudArtifactFilesQueryKeyOf } from "../../hooks/useCloudArtifacts";
 import { cloudSessionsQueryKey, remoteWorkspaceQueryKey, workspaceQueryKey } from "../../hooks/useWorkspaceQuery";
 import { LOCAL_HOST } from "../../lib/hosts";
@@ -98,6 +100,7 @@ import {
 	workspaceFileReferenceLine,
 	createWorkspaceDirLookup,
 	namedPath,
+	isCopyablePath,
 } from "../../lib/workspace-file-path";
 import { HighlightedCode } from "./HighlightedCode";
 import { MermaidBlock } from "./MermaidBlock";
@@ -137,7 +140,7 @@ export const ActivityTitle = memo(function ActivityTitle({ text }: { text: strin
  */
 const PLUGINS = [remarkGfm, remarkSessionLinks, remarkHtmlBreaks];
 const MATH_PLUGINS = [...PLUGINS, remarkMath];
-const DEFAULT_EXCERPT_REHYPE_PLUGINS: NonNullable<Options["rehypePlugins"]> = [[rehypeExcerptSource, { offset: 0 }]];
+const DEFAULT_EXCERPT_REHYPE_PLUGINS: NonNullable<Options["rehypePlugins"]> = [[rehypeExcerptSource, { offset: 0 }], rehypeChatPaths];
 const STREAM_FADE = { animation: "fadeIn", duration: MOTION_MS.slow } as const;
 const MATH_FENCE = /(`{3,}|~{3,})[ \t]*math\b/i;
 const MATH_SVG = /^<svg[^>]*data-markdown="math(-display)?"[^>]*aria-label="([^"]*)"/;
@@ -430,6 +433,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
 			const mergedRehype: NonNullable<Options["rehypePlugins"]> = [
 				...(rehypePlugins ?? []),
 				[rehypeExcerptSource, { offset: sourceOffset }],
+				rehypeChatPaths,
 			];
 			return (
 				<Markdown remarkPlugins={mergedRemark} rehypePlugins={mergedRehype} components={COMPONENTS} urlTransform={chatUrlTransform}>
@@ -441,7 +445,7 @@ export const ChatMarkdown = memo(function ChatMarkdown({
 		return settledMarkdownCache.getOrRender(key, text.length, () =>
 			Markdown({
 				remarkPlugins: renderMath ? MATH_PLUGINS : PLUGINS,
-				rehypePlugins: sourceOffset === 0 ? DEFAULT_EXCERPT_REHYPE_PLUGINS : [[rehypeExcerptSource, { offset: sourceOffset }]],
+				rehypePlugins: sourceOffset === 0 ? DEFAULT_EXCERPT_REHYPE_PLUGINS : [[rehypeExcerptSource, { offset: sourceOffset }], rehypeChatPaths],
 				components: COMPONENTS,
 				urlTransform: chatUrlTransform,
 				children: text,
@@ -827,91 +831,97 @@ function MarkdownLinkTarget({ href, children, className, menuPath, node, labelTe
 	// A link to a workspace file reads as that file's chip, as its name in inline code does:
 	// the file's icon, then the link's words (its path, when it has none of its own).
 	const fileChip = Boolean(openInFiles && href && !sessionLink && !isWebLink(href) && !className && !chip && !linksImage(node));
+	const onlyChild = node?.children.length === 1 ? node.children[0] : undefined;
+	const shownPath = text ?? (onlyChild?.type === "element" && onlyChild.tagName === "code" ? hastLinkText(onlyChild) : undefined);
+	const copy = shownPath && href && !sessionLink && !isWebLink(href) && !className && !linksImage(node) ? <PathCopy text={shownPath} /> : null;
 	const markdownPreviewPath = !sessionLink && !ownArtifact && markdownFileSource && openInFiles && isMarkdownFilePath(openInFiles) ? openInFiles : undefined;
 	return (
-		<AppLink
-			href={href}
-			noHoverPreview={hostLocal || !linkPreviews}
-			inAppOnly={hostLocal}
-			onBrowserOpen={onLinkOpen}
-			inAppLink={href ? () => browserLink : undefined}
-			filePath={ownArtifact ?? (filePath && href ? workspaceFileOpenTarget(href, filePath) : filePath)}
-			menuPath={menuPath ?? (href && (filePath || isPotentialWorkspaceFileLink(href)) ? normalizeWorkspaceFileReference(href) : undefined)}
-			onFileOpen={onFileOpen}
-			hoverPreview={placeLink ? undefined : sessionLink
-				? () => isSessionLink(route!)
-					? <SessionLinkPreviewCard href={route!} sourceHostId={sessionLinkHostId} sourceKind={sessionLinkSourceKind} onOpen={onSessionLinkOpen && (() => onSessionLinkOpen(route!))} {...preview} />
-					: <ArtifactLinkPreviewCard href={route!} sourceHostId={sessionLinkHostId} sourceKind={sessionLinkSourceKind} />
-				: pullRequest
-					? () => <PullRequestHoverCard url={href!} onBrowserOpen={onLinkOpen} />
-					: markdownPreviewPath
-						? () => <MarkdownFrontmatterPreview path={markdownPreviewPath} source={markdownFileSource!} />
-					: undefined}
-			onClick={(event) => {
-				if (openFileDefault && (event.metaKey || event.ctrlKey) && !event.altKey) {
-					const defaultTarget = (sessionLink ? menuPath : undefined)
-						?? openInFiles
-						?? (filePath && hrefTarget && !sessionLink && !isWebLink(hrefTarget) ? workspaceFileOpenTarget(hrefTarget, filePath) : undefined);
-					if (defaultTarget) {
+		<>
+			<AppLink
+				href={href}
+				noHoverPreview={hostLocal || !linkPreviews}
+				inAppOnly={hostLocal}
+				onBrowserOpen={onLinkOpen}
+				inAppLink={href ? () => browserLink : undefined}
+				filePath={ownArtifact ?? (filePath && href ? workspaceFileOpenTarget(href, filePath) : filePath)}
+				menuPath={menuPath ?? (href && (filePath || isPotentialWorkspaceFileLink(href)) ? normalizeWorkspaceFileReference(href) : undefined)}
+				onFileOpen={onFileOpen}
+				hoverPreview={placeLink ? undefined : sessionLink
+					? () => isSessionLink(route!)
+						? <SessionLinkPreviewCard href={route!} sourceHostId={sessionLinkHostId} sourceKind={sessionLinkSourceKind} onOpen={onSessionLinkOpen && (() => onSessionLinkOpen(route!))} {...preview} />
+						: <ArtifactLinkPreviewCard href={route!} sourceHostId={sessionLinkHostId} sourceKind={sessionLinkSourceKind} />
+					: pullRequest
+						? () => <PullRequestHoverCard url={href!} onBrowserOpen={onLinkOpen} />
+						: markdownPreviewPath
+							? () => <MarkdownFrontmatterPreview path={markdownPreviewPath} source={markdownFileSource!} />
+						: undefined}
+				onClick={(event) => {
+					if (openFileDefault && (event.metaKey || event.ctrlKey) && !event.altKey) {
+						const defaultTarget = (sessionLink ? menuPath : undefined)
+							?? openInFiles
+							?? (filePath && hrefTarget && !sessionLink && !isWebLink(hrefTarget) ? workspaceFileOpenTarget(hrefTarget, filePath) : undefined);
+						if (defaultTarget) {
+							event.preventDefault();
+							void openFileDefault(defaultTarget);
+							return;
+						}
+					}
+					if (route && sessionLink) {
 						event.preventDefault();
-						void openFileDefault(defaultTarget);
+						if (sessionRoute && (event.metaKey || event.ctrlKey || event.altKey)) void openLinkInSystemBrowser(href!);
+						else onSessionLinkOpen?.(route);
 						return;
 					}
-				}
-				if (route && sessionLink) {
-					event.preventDefault();
-					if (sessionRoute && (event.metaKey || event.ctrlKey || event.altKey)) void openLinkInSystemBrowser(href!);
-					else onSessionLinkOpen?.(route);
-					return;
-				}
-				// A PR a local session owns opens in its PR view; a modified click,
-				// or a PR no session owns, opens like any other link.
-				if (pullRequest && href && openPullRequest && !event.metaKey && !event.ctrlKey && !event.altKey && openPullRequest(href)) {
-					event.preventDefault();
-					return;
-				}
-				if (openInFiles && onFileOpen) {
-					event.preventDefault();
-					if (line == null) onFileOpen(openInFiles);
-					else onFileOpen(openInFiles, line);
-					return;
-				}
-				if (href && !browserLink) {
-					event.preventDefault();
-					void openLinkInSystemBrowser(href);
-				}
-			}}
-			target="_blank"
-			rel="noreferrer noopener"
-			data-chat-chip={fileChip ? "" : undefined}
-			data-message-token={sessionChip ? "session" : undefined}
-			data-pr-chip={!sessionChip && chip ? "" : undefined}
-			className={sessionChip ? cn(composerChipClass("session"), COMPOSER_CHIP_LINK_CLASS) : chip ? cn(PULL_REQUEST_CHIP_CLASS, userMessage && "mx-0.5") : fileChip ? "group mx-0.5 inline rounded no-underline" : className ?? MARKDOWN_LINK_CLASS}
-		>
-			{sessionChip && route ? (
-				canReadSessions
-					? <LinkedSessionChipFace href={route} label={sessionChip} sourceHostId={sessionLinkHostId} sourceKind={sessionLinkSourceKind} />
-					: <ComposerChipFace kind="session" value={route} label={sessionChip} />
-			) : chip && href ? <PullRequestChipContent href={href} repo={chip.repo} number={chip.number} /> : fileChip ? (
-				<FileChip path={filePath ?? openInFiles!}>
-					{/* The image scope keeps a linked image to one action: opening the file. */}
-					<ChatImageLinkScope>
-						<InsideMarkdownLink.Provider value>
-							<InsideFileChip.Provider value>{children}</InsideFileChip.Provider>
-						</InsideMarkdownLink.Provider>
-					</ChatImageLinkScope>
-				</FileChip>
-			) : (
-				<>
-					{href && linkPreviews && !sessionLink && isWebLink(href) && !linksImage(node) ? <InlineLinkFavicon href={href} /> : null}
-					<ChatImageLinkScope>
-						<InsideMarkdownLink.Provider value>
-							<InsideArtifactLink.Provider value={sessionLink && !placeLink && !isSessionLink(href!)}>{children}</InsideArtifactLink.Provider>
-						</InsideMarkdownLink.Provider>
-					</ChatImageLinkScope>
-				</>
-			)}
-		</AppLink>
+					// A PR a local session owns opens in its PR view; a modified click,
+					// or a PR no session owns, opens like any other link.
+					if (pullRequest && href && openPullRequest && !event.metaKey && !event.ctrlKey && !event.altKey && openPullRequest(href)) {
+						event.preventDefault();
+						return;
+					}
+					if (openInFiles && onFileOpen) {
+						event.preventDefault();
+						if (line == null) onFileOpen(openInFiles);
+						else onFileOpen(openInFiles, line);
+						return;
+					}
+					if (href && !browserLink) {
+						event.preventDefault();
+						void openLinkInSystemBrowser(href);
+					}
+				}}
+				target="_blank"
+				rel="noreferrer noopener"
+				data-chat-chip={fileChip ? "" : undefined}
+				data-message-token={sessionChip ? "session" : undefined}
+				data-pr-chip={!sessionChip && chip ? "" : undefined}
+				className={sessionChip ? cn(composerChipClass("session"), COMPOSER_CHIP_LINK_CLASS) : chip ? cn(PULL_REQUEST_CHIP_CLASS, userMessage && "mx-0.5") : fileChip ? "group mx-0.5 inline rounded no-underline" : className ?? MARKDOWN_LINK_CLASS}
+			>
+				{sessionChip && route ? (
+					canReadSessions
+						? <LinkedSessionChipFace href={route} label={sessionChip} sourceHostId={sessionLinkHostId} sourceKind={sessionLinkSourceKind} />
+						: <ComposerChipFace kind="session" value={route} label={sessionChip} />
+				) : chip && href ? <PullRequestChipContent href={href} repo={chip.repo} number={chip.number} /> : fileChip ? (
+					<FileChip path={filePath ?? openInFiles!}>
+						{/* The image scope keeps a linked image to one action: opening the file. */}
+						<ChatImageLinkScope>
+							<InsideMarkdownLink.Provider value>
+								<InsideFileChip.Provider value>{children}</InsideFileChip.Provider>
+							</InsideMarkdownLink.Provider>
+						</ChatImageLinkScope>
+					</FileChip>
+				) : (
+					<>
+						{href && linkPreviews && !sessionLink && isWebLink(href) && !linksImage(node) ? <InlineLinkFavicon href={href} /> : null}
+						<ChatImageLinkScope>
+							<InsideMarkdownLink.Provider value>
+								<InsideArtifactLink.Provider value={sessionLink && !placeLink && !isSessionLink(href!)}>{children}</InsideArtifactLink.Provider>
+							</InsideMarkdownLink.Provider>
+						</ChatImageLinkScope>
+					</>
+				)}
+			</AppLink>
+			{copy}
+		</>
 	);
 }
 
@@ -1149,6 +1159,26 @@ function NamedPathChip({ named, children, className, ...props }: ComponentPropsW
 	);
 }
 
+/** Copy button for a path shown in a message; nothing for text that is not one. */
+function PathCopy({ text, known = false }: { text: string; known?: boolean }) {
+	const { findDir } = useContext(OpenChatLink);
+	const { t } = useTranslation();
+	if (!known && !isCopyablePath(text, findDir)) return null;
+	return <CopyButton compact size="icon-xs" text={text} label={t("chat.path.copy")} copiedLabel={t("chat.fullText.copied")} className="-my-1 ml-0.5 align-middle" />;
+}
+
+/** A run of a person's own words with copy buttons after its paths; the leaf of the bubble's text renderers. */
+export function linkChatPaths(text: string): ReactNode {
+	const segments = splitChatPaths(text);
+	if (!segments.some((segment) => segment.path)) return text;
+	return segments.map((segment, index) => (
+		<Fragment key={index}>
+			{segment.text}
+			{segment.path ? <PathCopy text={segment.path} /> : null}
+		</Fragment>
+	));
+}
+
 function InlineCode({ children, className, node }: { children?: ReactNode; className?: string; node?: HastElement }) {
 	const positions = excerptElementProps(node);
 	const { openSession, findDir } = useContext(OpenChatLink);
@@ -1179,43 +1209,51 @@ function InlineCode({ children, className, node }: { children?: ReactNode; class
 		// files, cut short, a folder) still wears its icon, on a plain chip.
 		const named = text ? namedPath(text, findDir) : undefined;
 		const plain = named ? <NamedPathChip named={named}><code {...positions} data-excerpt-kind="inline-code" className="[overflow-wrap:anywhere]">{children}</code></NamedPathChip> : code;
-		if (pathText?.includes("/") && openSession) return <ArtifactPathCode text={pathText} unlisted={plain}>{name}</ArtifactPathCode>;
+		const copy = pathText ? <PathCopy text={pathText} /> : null;
+		if (pathText?.includes("/") && openSession) return <><ArtifactPathCode text={pathText} unlisted={plain}>{name}</ArtifactPathCode>{copy}</>;
 		const path = pathText ? explicitWorkspaceFilePath(pathText) : undefined;
-		return path ? <ChatPathMenu path={path}>{plain}</ChatPathMenu> : plain;
+		return <>{path ? <ChatPathMenu path={path}>{plain}</ChatPathMenu> : plain}{copy}</>;
 	}
 	const openFile = () => file.open(workspaceFileReferenceLine(text ?? ""));
 	// A file this chat can open gets its Files-tree icon on a faint brand wash,
 	// so it reads apart from code names, which keep the plain chip.
 	return (
-		<ChatPathMenu path={normalizeWorkspaceFileReference(text ?? "")} onFileOpen={openFile}>
-			<Pressable
-				data-chat-find-include=""
-				data-excerpt-include=""
-				onClick={(event) => {
-					if ((event.metaKey || event.ctrlKey) && !event.altKey && file.openDefault) {
-						file.openDefault();
-						return;
-					}
-					openFile();
-				}}
-				aria-label={`Open ${file.filePath} in Files`}
-				className="group mx-0.5 inline max-w-full rounded"
-			>
-				{/* The tint sits on the chip's inline span, sized like a plain code chip (a
-				    button's box follows the line height and would grow it). Its icon stays
-				    outside the code element, whose text alone carries the excerpt offsets. */}
-				<FileChip path={file.filePath}>
-					<code {...positions} data-excerpt-kind="inline-code" className="text-chat-file-foreground [overflow-wrap:anywhere]">
-						{children}
-					</code>
-				</FileChip>
-			</Pressable>
-		</ChatPathMenu>
+		<>
+			<ChatPathMenu path={normalizeWorkspaceFileReference(text ?? "")} onFileOpen={openFile}>
+				<Pressable
+					data-chat-find-include=""
+					data-excerpt-include=""
+					onClick={(event) => {
+						if ((event.metaKey || event.ctrlKey) && !event.altKey && file.openDefault) {
+							file.openDefault();
+							return;
+						}
+						openFile();
+					}}
+					aria-label={`Open ${file.filePath} in Files`}
+					className="group mx-0.5 inline max-w-full rounded"
+				>
+					{/* The tint sits on the chip's inline span, sized like a plain code chip (a
+					    button's box follows the line height and would grow it). Its icon stays
+					    outside the code element, whose text alone carries the excerpt offsets. */}
+					<FileChip path={file.filePath}>
+						<code {...positions} data-excerpt-kind="inline-code" className="text-chat-file-foreground [overflow-wrap:anywhere]">
+							{children}
+						</code>
+					</FileChip>
+				</Pressable>
+			</ChatPathMenu>
+			<PathCopy text={text ?? ""} known />
+		</>
 	);
 }
 
 const COMPONENTS: Components = {
-	span: ({ children, node: _node, ...props }) => <span {...props}>{compactEmoji(children)}</span>,
+	span: ({ children, node, ...props }) => {
+		const path = node?.properties["data-chat-path"];
+		if (typeof path === "string") return <>{children}<PathCopy text={path} /></>;
+		return <span {...props}>{compactEmoji(children)}</span>;
+	},
 	// Headings step down in size but stay in the conversation's voice — an agent's
 	// "## Findings" is a paragraph label, not a page title.
 	h1: ({ children, node: _node, ...props }) => (
@@ -1370,8 +1408,7 @@ const UserTextRenderer = createContext<((text: string) => ReactNode) | undefined
 
 /** Hands the message's words to the bubble's own text renderer (inline images, chips), inside lists and emphasis too. */
 function UserProse({ children }: { children?: ReactNode }) {
-	const render = useContext(UserTextRenderer);
-	if (!render) return <>{children}</>;
+	const render = useContext(UserTextRenderer) ?? linkChatPaths;
 	if (typeof children === "string") return <>{render(children)}</>;
 	if (!Array.isArray(children)) return <>{children}</>;
 	return <>{children.map((child, index) => typeof child === "string" ? <Fragment key={index}>{render(child)}</Fragment> : child)}</>;
