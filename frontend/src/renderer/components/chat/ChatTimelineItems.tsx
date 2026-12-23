@@ -5499,8 +5499,8 @@ export function ApprovalCard({
 				<>
 					{/* Laid out like the composer it stands in for: what is asked about sits where
 					    a draft sits, and the question and its answers sit in the toolbar row. */}
-					<div className="relative" data-approval-subject="">
-						<div className="scrollbar-none max-h-40 min-h-[4.5rem] overflow-y-auto py-1 pr-8 pl-[7px]">
+					<div className="relative min-h-[4.5rem]" data-approval-subject="">
+						<div className="scrollbar-none max-h-40 overflow-y-auto py-1 pr-8 pl-[7px]">
 							{plan !== undefined ? (
 								<ChatMarkdown text={plan} inertImages linkPreviews={false} className="text-sm leading-relaxed text-foreground" />
 							) : (
@@ -5516,8 +5516,8 @@ export function ApprovalCard({
 							label={plan !== undefined ? "Copy plan" : "Copy command"}
 							className="absolute top-0.5 right-0 [&_svg]:size-icon-sm"
 						/>
+						{description ? <ApprovalDescription text={description} className="pl-[7px]" /> : null}
 					</div>
-					{description ? <ApprovalDescription text={description} className="pl-[7px]" /> : null}
 					<div className="flex min-h-7 flex-wrap items-center justify-end gap-1.5">
 						{/* Markdown like the reply, so its code, paths and links read as they do there. */}
 						<ChatMarkdown text={question} inertImages linkPreviews={false} className="mr-auto min-w-0 pl-[7px] text-sm leading-[1.4] text-foreground" />
