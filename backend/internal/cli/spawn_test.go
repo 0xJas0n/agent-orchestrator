@@ -288,6 +288,12 @@ func TestSpawnReviewTurnsSwitchesOffBeforeClaim(t *testing.T) {
 				t.Errorf("auto-review request = %#v err=%v, want off", req, err)
 			}
 			_, _ = io.WriteString(w, `{"session":{"id":"demo-9","status":"idle"}}`)
+		case r.Method == http.MethodPut && r.URL.Path == "/api/v1/sessions/demo-9/publishing":
+			var req sessionPublishingRequest
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Publishing != "review" {
+				t.Errorf("publishing request = %#v err=%v, want review", req, err)
+			}
+			_, _ = io.WriteString(w, `{"session":{"id":"demo-9","status":"idle"}}`)
 		case r.Method == http.MethodPost && r.URL.Path == "/api/v1/sessions/demo-9/pr/claim":
 			var req claimPRRequest
 			if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.AllowTakeover {
@@ -312,6 +318,7 @@ func TestSpawnReviewTurnsSwitchesOffBeforeClaim(t *testing.T) {
 		"PATCH /api/v1/sessions/demo-9/auto-inject-ci",
 		"PATCH /api/v1/sessions/demo-9/auto-inject-review",
 		"PUT /api/v1/sessions/demo-9/auto-review",
+		"PUT /api/v1/sessions/demo-9/publishing",
 		"POST /api/v1/sessions/demo-9/pr/claim",
 	}
 	if !reflect.DeepEqual(requests, want) {

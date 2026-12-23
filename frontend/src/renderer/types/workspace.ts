@@ -177,6 +177,8 @@ export type WorkspaceSession = {
 	};
 	/** Whether the daemon may automatically review this session after it becomes idle. */
 	autoReviewEnabled?: boolean;
+	/** Whether the session may push and open a draft PR; "review" is locked off. Absent on Cloud and older hosts. */
+	publishing?: "on" | "off" | "review" | "review_off";
 	kind?: SessionKind;
 	/**
 	 * Which controller is currently committed for this session. The session
@@ -190,10 +192,9 @@ export type WorkspaceSession = {
 	scmStatus?: SessionStatus;
 	/**
 	 * Board lane derived by the daemon from durable delivery facts (PR
-	 * lifecycle, review runs, review ownership). `validating` and
-	 * `needs_review` are the same review-feedback loop seen from either side:
-	 * AO turning it, or a person taking the next turn. The board groups by this
-	 * and never re-derives a lane from {@link status}. For a daemon too old to
+	 * lifecycle, approvals). `validating` is a draft, `needs_review` a PR out of
+	 * draft that is not ready yet. The board groups by this and never
+	 * re-derives a lane from {@link status}. For a daemon too old to
 	 * send one, {@link toKanbanColumn} keeps the placement the status already
 	 * implied rather than inventing a new one.
 	 */

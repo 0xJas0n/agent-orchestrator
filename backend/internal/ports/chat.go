@@ -3,6 +3,7 @@ package ports
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -1581,4 +1582,13 @@ type ChatDriverRegistry interface {
 	// SupportsChat reports whether a harness has a Chat driver registered at
 	// all, without probing the local install.
 	SupportsChat(harness domain.AgentHarness) bool
+}
+
+var planChoicePattern = regexp.MustCompile(`(?i)^plan([\s_-]mode)?$`)
+
+// IsPlanChoice reports a provider mode that is its plan mode. Whole names only,
+// so a custom agent with "plan" in its ID does not count.
+func IsPlanChoice(choice ChatConfigOptionChoice) bool {
+	return planChoicePattern.MatchString(strings.TrimSpace(choice.Value)) ||
+		planChoicePattern.MatchString(strings.TrimSpace(choice.Name))
 }

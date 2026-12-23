@@ -892,10 +892,14 @@ func TestImportMoveKeepsTheNameAndApprovalMode(t *testing.T) {
 			}}
 			manifest := importManifest(tip)
 			manifest.SourceSessionID, manifest.DisplayName, manifest.Permissions = "cloud-7", tc.displayName, tc.permissions
+			manifest.Publishing = domain.PublishingOff
 			if _, err := NewWithDeps(Deps{Manager: fc, Store: moveStore{fakeStore: st}}).ImportMove(context.Background(), MoveImportInput{
 				ProjectID: "mer", MoveID: "m-back-" + strings.ReplaceAll(tc.name, " ", "-"), Manifest: manifest,
 			}); err != nil {
 				t.Fatal(err)
+			}
+			if spawned.Publishing != domain.PublishingOff {
+				t.Fatalf("spawned publishing %q, want off before launch", spawned.Publishing)
 			}
 			if spawned.DisplayName != tc.wantName || !spawned.DisplayNameExplicit || spawned.AgentConfig.Permissions != tc.wantPermissions {
 				t.Fatalf("spawned name %q (explicit %v), permissions %q; want %q, explicit, %q",

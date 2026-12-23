@@ -397,6 +397,7 @@ type Store interface {
 	SessionCommitAttribution(ctx context.Context, id domain.SessionID) (string, error)
 	SetSessionPRFooter(ctx context.Context, id domain.SessionID, footer bool) error
 	SessionPRFooter(ctx context.Context, id domain.SessionID) (footer, recorded bool, err error)
+	SetSessionPublishing(ctx context.Context, id domain.SessionID, state domain.PublishingState, updatedAt time.Time) (bool, error)
 	CreateSession(ctx context.Context, rec domain.SessionRecord) (domain.SessionRecord, error)
 	CreateAutomationSession(ctx context.Context, rec domain.SessionRecord) (domain.SessionRecord, bool, error)
 	CreateClientRequestSession(ctx context.Context, rec domain.SessionRecord) (domain.SessionRecord, bool, error)
@@ -1858,6 +1859,18 @@ func (m *Manager) Spawn(ctx context.Context, cfg ports.SpawnConfig) (result doma
 		}
 	}
 	id := rec.ID
+	if cfg.Publishing.Paused() {
+		if _, err := m.store.SetSessionPublishing(ctx, id, cfg.Publishing, m.clock()); err != nil {
+			if prep != nil {
+				cleanupCtx, cancel := spawnRollbackContext(ctx)
+				m.discardClaimedTaskPreparation(cleanupCtx, prep)
+				cancel()
+			} else {
+				m.rollbackSpawnSeedRow(ctx, id)
+			}
+			return domain.SessionRecord{}, 0, 0, wrapSpawnStage(id, ErrSpawnCreate, err)
+		}
+	}
 	earlyAccountMatched := m.hasMatchingEarlyAccount(prep, id, cfg.Harness, cfg.AgentAccountID, project.Config.Env)
 	if (m.agentAccounts != nil || cfg.AgentAccountID != "") && !earlyAccountMatched {
 		err := ports.ErrAgentAccountUnknown
@@ -8447,6 +8460,12 @@ func (m *Manager) buildSystemPrompt(ctx context.Context, kind domain.SessionKind
 		}
 		starting, _ := ctx.Value(startedByUserKey{}).(bool)
 		cfg.StartedByUser = rec.StartedByUser || starting
+		switch {
+		case rec.Publishing == domain.PublishingReview:
+			cfg.AdditionalSections = append(cfg.AdditionalSections, publishingReviewPrompt)
+		case rec.Publishing.Paused():
+			cfg.AdditionalSections = append(cfg.AdditionalSections, publishingPausedPrompt)
+		}
 		rules, err := buildProjectRules(projectRulesConfig{
 			ProjectPath:    project.Path,
 			Rules:          project.Config.AgentRules,
@@ -8793,6 +8812,15 @@ func (m *Manager) artifactPrompt(id domain.SessionID, chat bool) string {
 		"Saving or attaching a file does not authorize publishing it: run `ao artifact share <path>` only when the user asks for a link or project rules require one (it makes a private link; only the user makes a link public). " +
 		"Read the `commands/artifact.md` guide before creating, revising, or sharing artifacts."
 }
+
+// publishingPausedPrompt is added for a session whose push switch is off.
+const publishingPausedPrompt = "## Publishing Off\n\n" +
+	"Pushing and opening a PR/MR are turned off for this session. Do not push and do not open a PR/MR until the user turns it on again."
+
+// publishingReviewPrompt states its own end: unlocking sends the running agent nothing.
+const publishingReviewPrompt = "## Publishing Off While Reviewing\n\n" +
+	"This session holds a review claim. Do not push and do not open a PR/MR while it lasts. " +
+	"It ends when you claim the PR with --review=false; then your Publishing Scope applies again."
 
 // artifactOutputPrompt is added for a session spawned with the artifact output
 // kind.

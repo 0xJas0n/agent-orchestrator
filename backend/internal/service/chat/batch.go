@@ -154,7 +154,8 @@ func drainRun(queue []domain.QueuedTurn) int {
 }
 
 func (c *Controller) overflowable(item batchInputItem) bool {
-	if item.ContentCount != 0 || item.userSent {
+	// A file pointer would hide the /plan prefix from dispatch.
+	if _, plan := cutPlanPrefix(item.Text); plan || item.ContentCount != 0 || item.userSent {
 		return false
 	}
 	if key, ok := domain.PRNudgeKeyFromClientID(item.clientID); ok && strings.HasPrefix(key, "merge-conflict:") {

@@ -54,6 +54,31 @@ func (c *conversation) SetConfigOption(
 	id string,
 	value ports.ChatConfigOptionValue,
 ) ([]ports.ChatConfigOption, error) {
+	options, err := c.setConfigOption(ctx, id, value)
+	if err == nil && id == "mode" {
+		c.mu.Lock()
+		c.planPicked = true
+		c.mu.Unlock()
+	}
+	return options, err
+}
+
+// inPickedPlan reports that the user chose a mode and it is still plan.
+func (c *conversation) inPickedPlan() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.planPicked && slices.ContainsFunc(c.configOptions, func(option ports.ChatConfigOption) bool {
+		return option.ID == "mode" && slices.ContainsFunc(option.Choices, func(choice ports.ChatConfigOptionChoice) bool {
+			return choice.Value == option.Current.Select && ports.IsPlanChoice(choice)
+		})
+	})
+}
+
+func (c *conversation) setConfigOption(
+	ctx context.Context,
+	id string,
+	value ports.ChatConfigOptionValue,
+) ([]ports.ChatConfigOption, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}

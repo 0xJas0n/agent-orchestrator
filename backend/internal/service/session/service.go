@@ -50,6 +50,7 @@ type Store interface {
 	SetSessionOwner(ctx context.Context, id domain.SessionID, ownerID, ownerName string, updatedAt time.Time) (bool, error)
 	SetSessionAutoInjectReview(ctx context.Context, id domain.SessionID, autoInject bool, updatedAt time.Time) (bool, error)
 	SetSessionAutoInjectCI(ctx context.Context, id domain.SessionID, autoInject bool, updatedAt time.Time) (bool, error)
+	SetSessionPublishing(ctx context.Context, id domain.SessionID, state domain.PublishingState, updatedAt time.Time) (bool, error)
 	SetSessionPinned(ctx context.Context, id domain.SessionID, isPinned bool, pinnedAt *time.Time, updatedAt time.Time) (bool, error)
 	SetSessionReviewerConfig(ctx context.Context, id domain.SessionID, harness domain.ReviewerHarness, config domain.AgentConfig, updatedAt time.Time) (bool, error)
 	SetSessionAutoReview(ctx context.Context, id domain.SessionID, enabled bool, updatedAt time.Time) (bool, error)
@@ -1981,6 +1982,54 @@ func (s *Service) SetAutoInjectCI(ctx context.Context, id domain.SessionID, auto
 	}
 	if !updated {
 		return domain.Session{}, apierr.NotFound("SESSION_NOT_FOUND", "Unknown session")
+	}
+	return s.Get(ctx, id)
+}
+
+const (
+	publishingOffMessage = "The user turned off \"Push and draft PR\" for this session in Session controls. From now on do not push and do not open a PR/MR; keep working and commit locally. This do-not-publish restriction lasts until the user turns it on again."
+	publishingOnMessage  = "The user turned \"Push and draft PR\" back on for this session in Session controls. Resume the default in your Publishing Scope and project rules: push your feature branch, including commits made meanwhile, and open a draft PR/MR when the work is finished and verified."
+)
+
+// SetPublishing stores whether the session may push and tells a running agent,
+// whose standing instructions were fixed when it launched. The stored value is
+// rolled back when the agent cannot be told, so the switch never claims a stop
+// the agent has not heard of.
+func (s *Service) SetPublishing(ctx context.Context, id domain.SessionID, state domain.PublishingState) (domain.Session, error) {
+	before, err := s.Get(ctx, id)
+	if err != nil {
+		return domain.Session{}, err
+	}
+	switch {
+	case state == domain.PublishingReview && (before.Publishing == domain.PublishingOff || before.Publishing == domain.PublishingReviewOff):
+		state = domain.PublishingReviewOff
+	case state == domain.PublishingOn && before.Publishing == domain.PublishingReviewOff:
+		state = domain.PublishingOff
+	}
+	if before.Publishing == state {
+		return before, nil
+	}
+	updated, err := s.store.SetSessionPublishing(ctx, id, state, s.now())
+	if err != nil {
+		return domain.Session{}, errors.Errorf("set publishing %s: %w", id, err)
+	}
+	if !updated {
+		return domain.Session{}, apierr.NotFound("SESSION_NOT_FOUND", "Unknown session")
+	}
+	// A review claim is made by the agent itself, so it needs no message. A
+	// stopped agent reads the state from its instructions when it is restored.
+	running := !before.IsTerminated && before.Activity.State != domain.ActivityExited
+	if running && !state.InReview() && !before.Publishing.InReview() {
+		message := publishingOnMessage
+		if state == domain.PublishingOff {
+			message = publishingOffMessage
+		}
+		if err := s.Send(ctx, id, message, nil); err != nil {
+			if _, rollbackErr := s.store.SetSessionPublishing(ctx, id, before.Publishing, s.now()); rollbackErr != nil {
+				return domain.Session{}, errors.Errorf("tell %s about publishing: %w; restore previous value: %w", id, err, rollbackErr)
+			}
+			return domain.Session{}, err
+		}
 	}
 	return s.Get(ctx, id)
 }

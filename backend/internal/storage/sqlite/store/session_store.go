@@ -1062,6 +1062,21 @@ func (s *Store) SetSessionAutoReview(ctx context.Context, id domain.SessionID, e
 	return rows > 0, nil
 }
 
+// SetSessionPublishing persists whether the session may push and open a draft PR.
+func (s *Store) SetSessionPublishing(ctx context.Context, id domain.SessionID, state domain.PublishingState, updatedAt time.Time) (bool, error) {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	rows, err := s.qw.SetSessionPublishing(ctx, gen.SetSessionPublishingParams{
+		Publishing: string(state),
+		UpdatedAt:  updatedAt,
+		ID:         id,
+	})
+	if err != nil {
+		return false, errors.Errorf("set publishing for %s: %w", id, err)
+	}
+	return rows > 0, nil
+}
+
 // DeleteSession removes a session row, but only if it is still in seed state
 // (no workspace, no runtime handle, no agent session id, no prompt, no handoff
 // metadata, and not already terminated). Rows that have observable spawn output are immutable
@@ -1493,6 +1508,7 @@ func rowToRecord(row gen.GetSessionRow) domain.SessionRecord {
 		ReviewerHarness:           row.ReviewerHarness,
 		ReviewerConfig:            unmarshalAgentConfig(row.ReviewerAgentConfig),
 		AutoReviewEnabled:         row.AutoReviewEnabled,
+		Publishing:                domain.PublishingState(row.Publishing),
 		DisplayName:               row.DisplayName,
 		DisplayNameExplicit:       row.DisplayNameExplicit,
 		Mode:                      domain.NormalizeSessionMode(row.SessionMode),

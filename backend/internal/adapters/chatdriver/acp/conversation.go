@@ -233,6 +233,7 @@ type conversation struct {
 	// place. It is the session's model, not a switch, on later sends.
 	unofferedModel  string
 	appliedMode     string
+	planPicked      bool
 	permissionMode  ports.PermissionMode
 	liveApprovalRev uint64
 	autoModeRefusal string
@@ -1028,6 +1029,9 @@ func (c *conversation) SetApprovalMode(mode ports.PermissionMode, revision uint6
 	}
 	c.mu.Lock()
 	if revision == 0 || revision >= c.liveApprovalRev {
+		if ports.NormalizePermissionMode(mode) != c.permissionMode {
+			c.planPicked = false
+		}
 		c.permissionMode = ports.NormalizePermissionMode(mode)
 		if revision > c.liveApprovalRev {
 			c.liveApprovalRev = revision
@@ -1197,7 +1201,9 @@ func (c *conversation) applyTurnSettings(ctx context.Context, settings ports.Cha
 			prevRefusal := c.autoModeRefusal
 			c.mu.Unlock()
 			currentMode := c.configOptionCurrent("mode")
-			if catalogStale || modelChanged || prevRefusal != "" || appliedMode != mode || (currentMode != "" && currentMode != mode) {
+			// Plan the user picked outlasts turns until the approval mode changes.
+			keepPlan := effectiveApproval == currentPermission && c.inPickedPlan()
+			if !keepPlan && (catalogStale || modelChanged || prevRefusal != "" || appliedMode != mode || (currentMode != "" && currentMode != mode)) {
 				setMode := func(mode string) error {
 					_, err := c.conn.SetSessionMode(ctx, acpsdk.SetSessionModeRequest{
 						SessionId: acpsdk.SessionId(sessionID), ModeId: acpsdk.SessionModeId(mode),

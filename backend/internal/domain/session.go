@@ -95,6 +95,28 @@ const (
 	SessionOutputPRAndArtifact SessionOutputType = "pr_artifact"
 )
 
+// PublishingState says whether a session may push its branch and open a draft PR.
+type PublishingState string
+
+// Publishing states. Review is set by a review claim; ReviewOff is that claim over a switch the user turned off.
+const (
+	PublishingOn        PublishingState = "on"
+	PublishingOff       PublishingState = "off"
+	PublishingReview    PublishingState = "review"
+	PublishingReviewOff PublishingState = "review_off"
+)
+
+// Valid reports whether s is a storable publishing state.
+func (s PublishingState) Valid() bool {
+	return s == PublishingOn || s == PublishingOff || s.InReview()
+}
+
+// Paused reports whether publishing is blocked. A record not yet read back from storage is on.
+func (s PublishingState) Paused() bool { return s == PublishingOff || s.InReview() }
+
+// InReview reports whether a review claim holds the switch.
+func (s PublishingState) InReview() bool { return s == PublishingReview || s == PublishingReviewOff }
+
 // RequestedOutput is the deliverable a spawn asks for. Empty is the ordinary
 // task flow; it does not change derived status or the Kanban column.
 type RequestedOutput string
@@ -508,6 +530,7 @@ type SessionRecord struct {
 	ReviewerHarness   ReviewerHarness `json:"reviewerHarness,omitempty" enum:"claude-code,codex,copilot,cursor,kilocode,opencode,opencode-v2,kiro,pi,agy,devin,droid,kimi,kimchi,muse,amp,aider,grok,crush,auggie,cline,autohand"`
 	ReviewerConfig    AgentConfig     `json:"reviewerConfig,omitempty"`
 	AutoReviewEnabled bool            `json:"autoReviewEnabled"`
+	Publishing        PublishingState `json:"publishing,omitempty" enum:"on,off,review,review_off"`
 	DisplayName       string          `json:"displayName,omitempty"`
 	// DisplayNameExplicit marks a name a person or caller chose, which outranks
 	// a terminal program's title. Generated and prompt-derived names do not.
@@ -833,9 +856,8 @@ type Session struct {
 	LastTurnError string        `json:"lastTurnError,omitempty" description:"Error of the session's latest Chat turn when that turn failed; absent once a newer turn starts. Best effort: also absent when the turn could not be read, so its absence does not prove the latest turn succeeded."`
 	Status        SessionStatus `json:"status" enum:"working,pr_open,draft,ci_failed,review_pending,changes_requested,commented,approved,mergeable,merged,needs_input,exited,idle,terminated,no_signal"`
 	SCMStatus     SessionStatus `json:"scmStatus,omitempty" enum:"pr_open,draft,ci_failed,review_pending,changes_requested,commented,approved,mergeable,merged"`
-	// KanbanColumn is where the session sits in its delivery lifecycle and
-	// which loop is turning it: an AO-driven one (validating) or the
-	// review-feedback loop whose next turn is a person's (needs_review). It is
+	// KanbanColumn is where the session sits in its delivery lifecycle: a draft
+	// (validating), out of draft and not yet ready (needs_review). It is
 	// derived independently of Status and, like it, is never persisted.
 	KanbanColumn KanbanColumn `json:"kanbanColumn" enum:"building,validating,needs_review,ready,archive"`
 	// DisplayStatus is the short phrase to render inside that column: the most

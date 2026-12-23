@@ -1516,6 +1516,7 @@ func (s *Service) startLocked(ctx context.Context, cfg StartConfig) (*Controller
 		controller.pendingResume, _ = ctx.Value(resumeSwitchKey{}).(*switchResume)
 	}
 	controller.turnsDispatched = s.turnsDispatched
+	controller.planMode = s.planMode
 	controller.telemetry = &s.telemetry
 	controller.onUsageLimitResetMissing = s.backfillUsageLimitReset
 	controller.onTurnFinished = s.notifyTurnFinished
@@ -3416,8 +3417,7 @@ func (s *Service) SetConfigOption(
 	configID string,
 	value ports.ChatConfigOptionValue,
 ) ([]ports.ChatConfigOption, error) {
-	record, err := s.requireChatSession(ctx, id)
-	if err != nil {
+	if _, err := s.requireChatSession(ctx, id); err != nil {
 		return nil, err
 	}
 	controller, release, err := s.admitController(ctx, id, wakeForSettings)
@@ -3430,14 +3430,26 @@ func (s *Service) SetConfigOption(
 	if !ok {
 		return nil, ErrConfigOptionsUnsupported
 	}
-	if record.Harness == domain.HarnessCopilot {
+	return s.setConfigOptionLocked(ctx, controller, configurer, configID, value)
+}
+
+// setConfigOptionLocked is SetConfigOption for a caller holding the settings gate.
+func (s *Service) setConfigOptionLocked(
+	ctx context.Context,
+	controller *Controller,
+	configurer ports.ChatConfigOptionController,
+	configID string,
+	value ports.ChatConfigOptionValue,
+) ([]ports.ChatConfigOption, error) {
+	if controller.harness == domain.HarnessCopilot {
 		if err := copilotConfigOptionAllowed(configID, value); err != nil {
 			return nil, err
 		}
 	}
 	previous := controller.Settings()
-	aoAutoApprove := record.Harness == domain.HarnessAgy && configID == "mode" && value.Select == agyAOApprovalChoice
+	aoAutoApprove := controller.harness == domain.HarnessAgy && configID == "mode" && value.Select == agyAOApprovalChoice
 	var options []ports.ChatConfigOption
+	var err error
 	if aoAutoApprove {
 		options, err = configurer.ListConfigOptions(ctx)
 	} else {
@@ -3451,8 +3463,8 @@ func (s *Service) SetConfigOption(
 			options = listed
 		}
 	}
-	options = permissionConfigOptions(record.Harness, options)
-	settings, _ := settingsFromConfigOptions(record.Harness, previous, options)
+	options = permissionConfigOptions(controller.harness, options)
+	settings, _ := settingsFromConfigOptions(controller.harness, previous, options)
 	if configID == "mode" {
 		if mode, ok := explicitModeApproval(options, value.Select); ok {
 			settings.ApprovalMode = mode
@@ -3461,7 +3473,7 @@ func (s *Service) SetConfigOption(
 	if aoAutoApprove && settings.ApprovalMode != domain.PermissionModeAuto && settings.ApprovalMode != domain.PermissionModeBypassPermissions {
 		settings.ApprovalMode = domain.PermissionModeAuto
 	}
-	if record.Harness == domain.HarnessClaudeCode {
+	if controller.harness == domain.HarnessClaudeCode {
 		// A picked "default" is saved so a relaunch passes --model default and gets
 		// the model the picker showed; without it Claude uses settings.json's model.
 		if settings.Model == "default" && configID != "model" {
@@ -3471,7 +3483,7 @@ func (s *Service) SetConfigOption(
 			settings.ReasoningEffort = ""
 		}
 	}
-	if isOpenCodeHarness(record.Harness) && configID == "mode" {
+	if isOpenCodeHarness(controller.harness) && configID == "mode" {
 		for _, option := range options {
 			if option.ID == "mode" {
 				settings.OpenCodeMode = option.Current.Select
@@ -3485,13 +3497,13 @@ func (s *Service) SetConfigOption(
 		// The config-options route is how provider-owned pickers (e.g. Claude
 		// Code's model menu) change the model; it must persist the pick the same
 		// way the turn-settings route does.
-		s.persistPickedSelection(id, previous, settings)
+		s.persistPickedSelection(controller.sessionID, previous, settings)
 	}
 	// A mode with no AO setting (Claude's Don't Ask) moves no column the settings trigger watches.
 	if !storedSettingsChanged(previous, settings) {
 		_ = controller.NoteConfigOptionsChanged(ctx, s.now())
 	}
-	return composerConfigOptions(record.Harness, options), nil
+	return composerConfigOptions(controller.harness, options), nil
 }
 
 // composerConfigOptions leaves out `agy acp`'s mode list. AO's auto and bypass

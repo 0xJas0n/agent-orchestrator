@@ -3312,6 +3312,50 @@ func TestACPDriverPreservesSessionModeOnOmittedApproval(t *testing.T) {
 	}
 }
 
+func TestACPDriverKeepsPickedPlanModeUntilApprovalChanges(t *testing.T) {
+	agent := &fakeAgent{
+		promptNoPermission: true,
+		newConfig: []acpsdk.SessionConfigOption{
+			selectConfigOption("mode", "Mode", "mode", "onRequest", "onRequest", "allowAll", "plan"),
+		},
+	}
+	driver := New(Config{
+		Harness: domain.HarnessMuse,
+		Probe:   func(context.Context) error { return nil },
+		Launch:  func(context.Context, LaunchConfig) (Launch, error) { return Launch{Command: "fake"}, nil },
+		SessionMode: func(mode ports.PermissionMode) string {
+			if ports.NormalizePermissionMode(mode) == ports.PermissionModeAuto {
+				return "allowAll"
+			}
+			return "onRequest"
+		},
+	}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	driver.useTestProcess(fakeSpawn(agent))
+	opened, err := driver.Start(t.Context(), ports.ChatStartConfig{WorkspacePath: t.TempDir(), Permissions: ports.PermissionModeAuto})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	defer opened.Close()
+	conv := opened.(*conversation)
+	apply := func(approval ports.PermissionMode, want string) {
+		t.Helper()
+		if err := conv.applyTurnSettings(t.Context(), ports.ChatTurnSettings{Approval: approval}); err != nil {
+			t.Fatal(err)
+		}
+		if got := conv.configOptionCurrent("mode"); got != want {
+			t.Fatalf("mode after %s turn = %q, want %q", approval, got, want)
+		}
+	}
+	apply(ports.PermissionModeAuto, "allowAll")
+	if _, err := conv.SetConfigOption(t.Context(), "mode", ports.ChatConfigOptionValue{Select: "plan"}); err != nil {
+		t.Fatal(err)
+	}
+	apply(ports.PermissionModeAuto, "plan")
+	// The controller reports a changed approval mode before the turn that carries it.
+	conv.SetApprovalMode(ports.PermissionModeDefault, 2)
+	apply(ports.PermissionModeDefault, "onRequest")
+}
+
 // Model a provider that stops requesting approval after allow_always. A local
 // mode change cannot undo that cache, so automatic grants must remain per-call.
 func TestACPDriverPermissionDowngradePromptsAfterAutomaticGrant(t *testing.T) {

@@ -77,6 +77,7 @@ type MoveManifest struct {
 	TerminateOnPRMerge bool                   `json:"terminateOnPrMerge"`
 	AutoInjectReview   bool                   `json:"autoInjectReview"`
 	AutoInjectCI       bool                   `json:"autoInjectCI"`
+	Publishing         domain.PublishingState `json:"publishing,omitempty"`
 }
 
 // MoveExport is the pushed session: what AO Cloud needs to continue it.
@@ -165,7 +166,7 @@ func (s *Service) ExportMove(ctx context.Context, id domain.SessionID, in MoveEx
 		Harness: rec.Harness, Model: rec.Metadata.Model, Effort: rec.Metadata.Effort,
 		Permissions: rec.Metadata.Permissions, Mode: rec.Mode, DisplayName: rec.DisplayName,
 		IssueID: rec.IssueID, RequestedOutput: rec.RequestedOutput, PullRequests: prs,
-		AutoReview: rec.AutoReviewEnabled, TerminateOnPRMerge: rec.TerminateOnPRMerge,
+		Publishing: rec.Publishing, AutoReview: rec.AutoReviewEnabled, TerminateOnPRMerge: rec.TerminateOnPRMerge,
 		AutoInjectReview: rec.AutoInjectReview, AutoInjectCI: rec.AutoInjectCI,
 	}
 	if s.moveNotes != nil {
@@ -444,6 +445,7 @@ func (s *Service) ImportMove(ctx context.Context, in MoveImportInput) (MoveImpor
 	if chat && cfg.Transfer != nil {
 		cfg.RequestedMode = domain.SessionModeTUI
 	}
+	cfg.Publishing = m.Publishing
 	sess, _, _, err := s.Spawn(ctx, cfg)
 	if err != nil && cfg.RequestedMode == domain.SessionModeChat && chatUnavailable(err) {
 		// An explicit Chat this computer cannot run costs nothing, so the

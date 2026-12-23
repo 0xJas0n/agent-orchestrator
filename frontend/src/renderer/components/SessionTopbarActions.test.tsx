@@ -372,8 +372,8 @@ describe("SessionTopbarActions embedded actions", () => {
 		expect(screen.queryByText("ao/sess-1")).toBeNull();
 		expect(screen.queryByText("Working")).toBeNull();
 		const buttons = within(screen.getByTestId("workspace-topbar-actions")).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
-		expect(buttons[0]).toBe("Open orchestrator");
-		expect(buttons.slice(1, 4)).toEqual(["New terminal", "Session option", "Switch to chat UI"]);
+		expect(buttons.slice(0, 2)).toEqual(["Board", "Open orchestrator"]);
+		expect(buttons.slice(2, 5)).toEqual(["New terminal", "Session option", "Switch to chat UI"]);
 		expect(screen.queryByRole("button", { name: "Archive session" })).not.toBeInTheDocument();
 	});
 
@@ -497,6 +497,13 @@ describe("SessionTopbarActions orchestrator actions", () => {
 		expect(newTask).toHaveClass("button-raised", "text-primary-foreground");
 		expect(buttons.at(-1)).toBe(newTask);
 		expect(buttons.filter((button) => button.classList.contains("[--button-color:var(--primary)]"))).toEqual([newTask]);
+	});
+
+	it("takes a worker to its project board", async () => {
+		renderTopbarSessions([worker, orchestrator], worker.id);
+
+		await userEvent.click(screen.getByRole("button", { name: "Board" }));
+		expect(navigateMock).toHaveBeenCalledWith({ to: "/projects/$projectId", params: { projectId: "proj-1" } });
 	});
 
 	it("keeps the worker's Orchestrator link quiet and drops the Archive button", () => {

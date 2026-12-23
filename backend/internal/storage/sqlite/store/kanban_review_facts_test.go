@@ -138,7 +138,7 @@ func TestCurrentHeadReviewRunsKeepPostedVerdictDuringNoVerdictRerun(t *testing.T
 }
 
 // The aggregate review_decision mixes AO's own provider reviews with everyone
-// else's, so the PR facts must expose the human-only verdicts separately. AO's
+// else's, so the PR facts must expose the verdicts AO did not author separately. AO's
 // review is matched by the review id it recorded when it posted.
 func TestListPRFactsForSessionSplitsExternalReviewVerdicts(t *testing.T) {
 	s := newTestStore(t)
@@ -160,6 +160,7 @@ func TestListPRFactsForSessionSplitsExternalReviewVerdicts(t *testing.T) {
 		}
 	}
 	write("pr/ao-only", nil)
+	write("pr/bot-changes", []domain.PullRequestReview{{ID: "gh-bot-changes", Author: "linter", State: domain.ReviewChangesRequest, IsBot: true, SubmittedAt: now}})
 	write("pr/human", []domain.PullRequestReview{{ID: "gh-human", Author: "maintainer", State: domain.ReviewChangesRequest, SubmittedAt: now}})
 
 	// AO's own provider review, recorded by id on its review run.
@@ -182,10 +183,13 @@ func TestListPRFactsForSessionSplitsExternalReviewVerdicts(t *testing.T) {
 	for _, f := range facts {
 		byURL[f.URL] = f
 	}
-	if got := byURL["pr/ao-only"]; got.ExternalApproved || got.ExternalChangesRequested {
-		t.Fatalf("ao-authored and bot reviews leaked into external verdicts: %+v", got)
+	if got := byURL["pr/ao-only"]; !got.ExternalApproved || got.ExternalChangesRequested {
+		t.Fatalf("bot approval lost: %+v", got)
 	}
-	if got := byURL["pr/human"]; got.ExternalApproved || !got.ExternalChangesRequested {
+	if got := byURL["pr/bot-changes"]; got.ExternalChangesRequested {
+		t.Fatalf("bot changes request counted as a person's: %+v", got)
+	}
+	if got := byURL["pr/human"]; !got.ExternalChangesRequested {
 		t.Fatalf("human changes request lost: %+v", got)
 	}
 }

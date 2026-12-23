@@ -25,6 +25,7 @@ import { isArchivedSession } from "../lib/standalone-archive";
 import { boardSearchTokens, filterBoardSessions } from "../lib/board-search";
 import {
 	boardKanbanColumnOrder,
+	boardLane,
 	getKanbanColumnView,
 	type KanbanColumnView,
 } from "../lib/session-presentation";
@@ -60,7 +61,7 @@ import { LOCAL_HOST, refKey, sessionUiKey } from "../lib/hosts";
 import { useShellMaybe } from "../lib/shell-context";
 import { sessionNavigateTarget } from "../lib/navigate-to-session";
 import { ProjectTerminationFeedback } from "./SessionTopbarActions";
-import { ProjectBoardActions } from "./ProjectBoardActions";
+import { BoardNavButton, ProjectBoardActions } from "./ProjectBoardActions";
 import { useDiagnosticsEnabled, usePressureState, useSessionMemory } from "../hooks/useSessionMemory";
 import { AppMemoryIndicator, toSessionFacts } from "./SessionMemoryPanel";
 import { Button } from "./ui/button";
@@ -205,12 +206,10 @@ export function SessionsBoard({ projectId, hostId }: SessionsBoardProps) {
 	const [shareTarget, setShareTarget] = useState<WorkspaceSession | null>(null);
 	const [shareOpen, setShareOpen] = useState(false);
 	const shareTargetWorkspace = shareTarget ? workspaces.find((candidate) => candidate.id === shareTarget.workspaceId) : undefined;
-	const boardSessions = activeSessions.map((session) =>
-		(!session.cloud && (session.status === "no_signal" || session.displayStatus === "No signal")) ||
-		(!session.kanbanColumn && session.status === "no_signal")
-			? { ...session, kanbanColumn: "building" as const }
-			: session,
-	);
+	const boardSessions = activeSessions.map((session) => {
+		const lane = boardLane(session);
+		return lane === session.kanbanColumn ? session : { ...session, kanbanColumn: lane };
+	});
 	// Search narrows the cards already loaded for this board; lanes and their
 	// order are the grid's, so a match stays where it was. Each board scope
 	// starts unfiltered (the local project route keeps this component mounted).
@@ -333,22 +332,26 @@ export function SessionsBoard({ projectId, hostId }: SessionsBoardProps) {
 	};
 
 	const search = <ToolbarSearch persistent inputRef={searchInputRef} label={t("board.search")} query={searchQuery} onQueryChange={setSearchQuery} shortcut="find-in-chat" />;
+	const boardNav = projectId ? <BoardNavButton active /> : null;
 	const actions = projectId && (!hostId || connected) ? (
 		<>
 			<ProjectTerminationFeedback projectId={projectId} hostId={hostId} />
 			{memoryLight}
 			{search}
+			{boardNav}
 			{guest ? leaveButton : <ProjectBoardActions actions={projectActions} placement="header" quiet={showProjectEmpty} cloud={workspace?.kind === CLOUD_PROJECT_KIND} />}
 		</>
 	) : hostOffline ? (
 		<>
 			{search}
+			{boardNav}
 			<HostOfflineStatus host={savedHost} label={hostLabel ?? ""} updatedAt={workspace ? remoteProjectQuery.dataUpdatedAt : undefined} />
 		</>
 	) : (
 		<>
 			{memoryLight}
 			{search}
+			{boardNav}
 		</>
 	);
 

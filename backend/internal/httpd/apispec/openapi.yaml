@@ -19072,6 +19072,63 @@ paths:
       summary: Switch an idle Chat session to another provider
       tags:
       - conversations
+  /api/v1/sessions/{sessionId}/publishing:
+    put:
+      operationId: setSessionPublishing
+      parameters:
+      - description: Session identifier, e.g. project-1.
+        in: path
+        name: sessionId
+        required: true
+        schema:
+          description: Session identifier, e.g. project-1.
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetSessionPublishingRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+          description: Conflict
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+          description: Internal Server Error
+        "501":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APIError'
+          description: Not Implemented
+      summary: Allow or stop a session's pushes and draft PR
+      tags:
+      - sessions
   /api/v1/sessions/{sessionId}/read:
     post:
       operationId: markSessionRead
@@ -29440,6 +29497,13 @@ components:
           items:
             $ref: '#/components/schemas/SessionPRFacts'
           type: array
+        publishing:
+          enum:
+          - "on"
+          - "off"
+          - review
+          - review_off
+          type: string
         readAt:
           format: date-time
           type:
@@ -33675,6 +33739,8 @@ components:
           type: string
         permissions:
           type: string
+        publishing:
+          type: string
         pullRequests:
           items:
             type: string
@@ -36354,6 +36420,13 @@ components:
           items:
             $ref: '#/components/schemas/SessionProvisionStep'
           type: array
+        publishing:
+          enum:
+          - "on"
+          - "off"
+          - review
+          - review_off
+          type: string
         requestedOutput:
           enum:
           - artifact
@@ -38220,6 +38293,18 @@ components:
           description: Preview target URL. When empty, the daemon autodetects a static
             entry point in the session workspace.
           type: string
+      type: object
+    SetSessionPublishingRequest:
+      properties:
+        publishing:
+          enum:
+          - "on"
+          - "off"
+          - review
+          - review_off
+          type: string
+      required:
+      - publishing
       type: object
     SetSessionReviewerRequest:
       properties:

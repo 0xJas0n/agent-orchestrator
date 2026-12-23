@@ -123,6 +123,12 @@ func TestOpenCodeV2PromptListsPermittedShellCommands(t *testing.T) {
 
 	spec.Harness = domain.ReviewerClaudeCode
 	prompt, _ = reviewTexts(spec)
+	if strings.Contains(prompt, "Your shell runs only") || !strings.Contains(prompt, "run one command per call") {
+		t.Fatalf("Claude reviewer prompt does not state its shell limits:\n%s", prompt)
+	}
+
+	spec.Harness = domain.ReviewerAider
+	prompt, _ = reviewTexts(spec)
 	if strings.Contains(prompt, "Your shell runs only") || !strings.Contains(prompt, "conclusions.\n\nDo these steps") {
 		t.Fatalf("shell rules leaked into another harness's prompt:\n%s", prompt)
 	}

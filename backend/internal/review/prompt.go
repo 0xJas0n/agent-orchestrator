@@ -25,6 +25,8 @@ func reviewTexts(spec LaunchSpec) (prompt, systemPrompt string) {
 	prompt = fmt.Sprintf(`Review the requested implementation pull request(s) owned by worker session %[1]s.
 %[2]s
 
+Each run ID is a new task: post and record it even if you already reviewed the same commit or an earlier command was refused.
+
 Complete every review task in the queue autonomously. Do not ask the user whether to continue to the next PR, and do not stop after the first PR unless the provider or checkout is genuinely unusable for every queued task.
 
 For each task, use its queued head commit as the review target. Read PR metadata to identify the base commit, then use `+"`git diff <base-sha>...<head-commit-from-queue>`"+` to compare the PR's merge base with that target. Read source and tests at the target commit with `+"`git show`"+`. The worker may change the checkout while you review: do not substitute the working tree, local HEAD, or a newer PR head for the queued commit. Inspect relevant callers, callees, and repository guidance before drawing conclusions.
@@ -81,6 +83,11 @@ var reviewMarkerTemplate = domain.ReviewRunMarker("<run-id>")
 // its policy denies everything else, so the reviewer does not spend its turn on
 // denied variants. It must match that harness's permission rules.
 func reviewShellText(spec LaunchSpec) string {
+	if spec.Harness == domain.ReviewerClaudeCode {
+		return `
+No one can approve a shell command for you, so run one command per call: no ` + "`;`, `&&`, `cd`, `$(...)`" + `, or variable assignments. Read PR metadata with ` + "`gh pr view <number> --repo <owner>/<repo> --json baseRefOid,title,body`" + ` (also ` + "`gh pr diff` and `gh pr checks`" + `), not ` + "`gh api`" + `.
+`
+	}
 	if spec.Harness != domain.ReviewerOpenCodeV2 {
 		return ""
 	}

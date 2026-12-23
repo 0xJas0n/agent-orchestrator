@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AgentAccount } from "../hooks/useAgentAccounts";
-import { formatCountdown, formatResetTime, groupAccounts, limitWindowPace, usedPercent } from "./usage-limits";
+import { compactLimits, formatCountdown, formatResetTime, groupAccounts, limitWindowPace, usedPercent } from "./usage-limits";
 
 function account(overrides: Partial<AgentAccount>): AgentAccount {
 	return { id: "a", provider: "codex", kind: "subscription", default: false, device: false, signedIn: true, loggedIn: true, ...overrides };
@@ -107,5 +107,31 @@ describe("formatResetTime", () => {
 		expect(formatResetTime("2026-11-30T11:00:00Z", now, "en-US")).toBeNull();
 		expect(formatResetTime(undefined, now, "en-US")).toBeNull();
 		expect(formatResetTime("not a time", now, "en-US")).toBeNull();
+	});
+});
+
+describe("compactLimits", () => {
+	const window = (label: string, durationMinutes: number, used: number) => ({ id: label, label, durationMinutes, usedPercent: used });
+	const account = (id: string, isDefault: boolean, windows: ReturnType<typeof window>[], signedIn = true) =>
+		({ id, provider: "claude", default: isDefault, signedIn, loggedIn: signedIn, limits: { windows, fetchedAt: "2026-12-23T10:00:00Z" } }) as unknown as AgentAccount;
+
+	it("meters the default account's account-wide windows", () => {
+		const [entry] = compactLimits([
+			account("a", false, [window("Weekly", 10_080, 99)]),
+			account("b", true, [window("Session (5h)", 300, 40), window("Weekly", 10_080, 10), window("Weekly · Opus", 10_080, 90)]),
+		]);
+		expect([entry.session?.usedPercent, entry.weekly?.usedPercent]).toEqual([40, 10]);
+	});
+
+	it("takes the fullest window when every one is scoped, and drops a provider with nothing to show", () => {
+		const [entry] = compactLimits([account("a", true, [window("Gemini · 5h", 300, 5), window("Claude · 5h", 300, 70)])]);
+		expect(entry.session?.label).toBe("Claude · 5h");
+		expect(compactLimits([account("a", true, [])])).toEqual([]);
+		expect(compactLimits([account("a", true, [window("Weekly", 10_080, 1)], false)])).toEqual([]);
+	});
+
+	it("shows nothing when the default account is per-token, rather than another account's limits", () => {
+		const windows = [window("Weekly", 10_080, 50)];
+		expect(compactLimits([{ ...account("key", true, []), kind: "api_key" }, account("a", false, windows)])).toEqual([]);
 	});
 });

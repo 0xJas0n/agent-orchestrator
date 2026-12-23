@@ -1335,7 +1335,7 @@ const SummaryView = memo(function SummaryView({
 	const linkedPRs = query.data?.linkedPrs ?? [];
 	const projectQuery = useQuery({
 		queryKey: hostId ? ["project", hostId, session.workspaceId] : ["project", session.workspaceId],
-		enabled: linkedPRs.length > 0 && !session.cloud,
+		enabled: (linkedPRs.length > 0 || session.publishing !== undefined) && !session.cloud,
 		queryFn: async () => {
 			const { data, error } = await clientForSessionHost(hostId).GET("/api/v1/projects/{id}", {
 				params: { path: { id: session.workspaceId } },
@@ -1395,8 +1395,16 @@ const SummaryView = memo(function SummaryView({
 	const stopEligible = canStopTurn(session);
 	const agentsQuery = useAgentReadinessQuery(stopEligible, hostId);
 	const stopTurn = stopEligible && agentsQuery.data?.agents.some((agent) => agent.id === session.provider && agent.canStopTurn) === true;
-	// Stop turn needs no PR, so a busy worker without one still gets the section.
-	const showSessionControls = hasPRs || scratchpadSession || stopTurn;
+	const canPublish =
+		session.publishing !== undefined &&
+		session.kind !== "orchestrator" &&
+		session.requestedOutput !== "artifact" &&
+		!session.cloudOrigin?.walled &&
+		!session.isTerminated &&
+		!scratchpadSession &&
+		(projectRepositories?.length ?? 0) > 0;
+	// Stop turn and publishing need no PR, so a worker without one still gets the section.
+	const showSessionControls = hasPRs || scratchpadSession || stopTurn || canPublish;
 	// Cloud orchestrators list the workers they spawned; local orchestrators
 	// have no parent/child model and every other session has no children.
 	// A bot's page lists them under Sessions, in its own details.
@@ -1506,7 +1514,7 @@ const SummaryView = memo(function SummaryView({
 					title={prSectionTitle}
 				/>
 			)}
-			completion={showSessionControls && !guest ? <SessionControls hostId={hostId} policies={hasPRs} scratchpad={scratchpadSession} session={session} stopTurn={stopTurn} /> : undefined}
+			completion={showSessionControls && !guest ? <SessionControls hostId={hostId} policies={hasPRs} publishing={canPublish} scratchpad={scratchpadSession} session={session} stopTurn={stopTurn} /> : undefined}
 			scripts={session.cloud ? <CloudScriptRunSections cloud={session.cloud} sessionId={session.id} /> : undefined}
 			workers={<>{lead}{showWorkers ? <OrchestratorChildrenSection session={session} /> : <SessionForksSection session={session} />}</>}
 		/>
@@ -1771,7 +1779,7 @@ function canStopTurn(session: WorkspaceSession): boolean {
 	return !session.isTerminated && !session.cloud && session.mode !== "chat" && session.activity?.state === "active";
 }
 
-function SessionControls({ session, hostId, policies, scratchpad, stopTurn }: { session: WorkspaceSession; hostId?: string; policies: boolean; scratchpad: boolean; stopTurn: boolean }) {
+function SessionControls({ session, hostId, policies, publishing, scratchpad, stopTurn }: { session: WorkspaceSession; hostId?: string; policies: boolean; publishing: boolean; scratchpad: boolean; stopTurn: boolean }) {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
@@ -1905,13 +1913,21 @@ function SessionControls({ session, hostId, policies, scratchpad, stopTurn }: { 
 		);
 	}
 
+	const publishingControl = publishing ? <PublishingPolicyControl hostId={hostId} session={session} /> : null;
+
 	if (!policies) {
-		return <Section title={t("inspector.sessionControls")}>{interruptAction}</Section>;
+		return (
+			<Section title={t("inspector.sessionControls")}>
+				{interruptAction}
+				{publishingControl}
+			</Section>
+		);
 	}
 
 	return (
 		<Section title={t("inspector.sessionControls")}>
 			{interruptAction}
+			{publishingControl}
 			<AutoInjectCIPolicyControl hostId={hostId} session={session} />
 			<AutoInjectReviewPolicyControl hostId={hostId} session={session} />
 			<PRSettingsHint hostId={hostId} session={session} />
@@ -1937,6 +1953,42 @@ function SessionControls({ session, hostId, policies, scratchpad, stopTurn }: { 
 				</>
 			) : null}
 		</Section>
+	);
+}
+
+function PublishingPolicyControl({ session, hostId }: { session: WorkspaceSession; hostId?: string }) {
+	const { t } = useTranslation();
+	const queryClient = useQueryClient();
+	const save = useMutation({
+		mutationFn: async (publishing: "on" | "off") => {
+			if (usePreviewData) return;
+			const { error } = await clientForSessionHost(hostId).PUT("/api/v1/sessions/{sessionId}/publishing", {
+				params: { path: { sessionId: session.id } },
+				body: { publishing },
+			});
+			if (error) throw apiErrorException(error, t("inspector.publishingError"));
+		},
+		onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceQueryKeyForHost(hostId) }),
+	});
+	const reviewing = session.publishing === "review" || session.publishing === "review_off";
+	const pending = save.isPending ? save.variables : undefined;
+	return (
+		<>
+			<InspectorPolicyRow
+				checked={(pending ?? session.publishing) === "on"}
+				description={t(reviewing ? "inspector.publishingReviewDescription" : "inspector.publishingDescription")}
+				disabled={reviewing || save.isPending}
+				id={`publishing-${sessionUiKey(session.id, hostId)}`}
+				label={t("inspector.publishing")}
+				onCheckedChange={(checked) => save.mutate(checked ? "on" : "off")}
+				tooltipClassName="max-w-60"
+			/>
+			{save.error ? (
+				<p className="mt-1 text-xs leading-normal text-error" role="alert">
+					{save.error.message}
+				</p>
+			) : null}
+		</>
 	);
 }
 

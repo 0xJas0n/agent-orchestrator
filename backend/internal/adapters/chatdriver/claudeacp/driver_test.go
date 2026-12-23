@@ -510,6 +510,11 @@ func TestReviewerPermissionPolicyAllowsOnlyTheSubmitCommands(t *testing.T) {
 			ToolCallId: "call-1", Kind: acpsdk.Ptr(kind), RawInput: map[string]any{"command": command},
 		}}
 	}
+	kindless := func(command string) acpsdk.RequestPermissionRequest {
+		return acpsdk.RequestPermissionRequest{Options: options, ToolCall: acpsdk.ToolCallUpdate{
+			ToolCallId: "call-1", RawInput: map[string]any{"command": command},
+		}}
+	}
 	post := `printf '%s' '{"event":"COMMENT"}' | gh api --method POST repos/acme/app/pulls/12/reviews --input - --jq '.id'`
 	submit := `printf '%s' 'ok' | ao review submit --session ` + worker + ` --run run-1 --verdict approved --body -`
 	tests := []struct {
@@ -525,9 +530,9 @@ func TestReviewerPermissionPolicyAllowsOnlyTheSubmitCommands(t *testing.T) {
 		{"shell write", worker, request(acpsdk.ToolKindExecute, "touch pwned"), "reject"},
 		{"submit with a chained command", worker, request(acpsdk.ToolKindExecute, post+"; rm -rf ."), "reject"},
 		{"file edit", worker, request(acpsdk.ToolKindEdit, post), "reject"},
-		{"omitted kind", worker, acpsdk.RequestPermissionRequest{Options: options, ToolCall: acpsdk.ToolCallUpdate{
-			ToolCallId: "call-1", RawInput: map[string]any{"command": post},
-		}}, "reject"},
+		{"heredoc review POST without kind", worker, kindless("gh api --method POST repos/acme/app/pulls/12/reviews --input - --jq '.id' <<'AO_REVIEW_EOF'\n{\"event\":\"COMMENT\"}\nAO_REVIEW_EOF"), "allow"},
+		{"heredoc submit without kind", worker, kindless("ao review submit --session " + worker + " --run run-1 --verdict approved --body - <<'AO_REVIEW_EOF'\nok\nAO_REVIEW_EOF"), "allow"},
+		{"other command without kind", worker, kindless("gh pr merge 12"), "reject"},
 		{"no input", worker, acpsdk.RequestPermissionRequest{Options: options, ToolCall: acpsdk.ToolCallUpdate{
 			ToolCallId: "call-1", Kind: acpsdk.Ptr(acpsdk.ToolKindExecute),
 		}}, "reject"},

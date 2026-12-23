@@ -55,14 +55,10 @@ const englishLabels: Record<SessionPresentationMessageKey, string> = {
 	"zone.done": "Terminated",
 	"column.building": "Building",
 	"column.validating": "Validating",
-	// Deliberate: this lane is the review-feedback loop, not a queue of PRs
-	// awaiting a first human review. It is the fallthrough of
-	// derivePRKanbanColumn, so a card lands here whenever the PR is in its
-	// review cycle and no AO loop is turning it -- awaiting review, carrying
-	// feedback someone has to answer, or holding a failing check someone has to
-	// decide about. The next turn is a person's, but the loop is the same one
-	// "validating" holds while AO turns it. The enum stays needs_review, so
-	// different wording later is one string per locale.
+	// Deliberate: not a queue of PRs awaiting a first human review. Every PR out
+	// of draft stays here until it is ready, including while AO reviews or fixes
+	// it. The enum stays needs_review, so different wording later is one string
+	// per locale.
 	"column.needs_review": "In review",
 	"column.ready": "Ready",
 	"column.archive": "Archive",
@@ -336,8 +332,7 @@ export const boardAttentionZoneOrder: AttentionZone[] = ["working", "action", "p
 
 /**
  * Board lanes in delivery order: building -> validating -> in review ->
- * ready. The middle two are the same review-feedback loop seen from either
- * side: validating while AO turns it, in review while a person does.
+ * ready. Validating holds drafts, in review every other PR not yet ready.
  * `archive` is deliberately absent — terminated sessions render in the archive
  * sheet, not as a lane.
  */
