@@ -6944,6 +6944,7 @@
 	"backgroundTasks.state.ended": "状态未知",
 	"backgroundTasks.stopAction": "停止",
 	"backgroundTasks.panel.back": "所有后台任务",
+	"backgroundTasks.panel.copyCommand": "复制命令",
 	"backgroundTasks.panel.finished": "已结束",
 	"backgroundTasks.panel.group": "{{label}} · {{n}}",
 	"backgroundTasks.panel.groupWithNote": "{{label}} · {{n}} · {{note}}",

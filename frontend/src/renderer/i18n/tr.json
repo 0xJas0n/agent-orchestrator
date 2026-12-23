@@ -6189,6 +6189,7 @@
 	"backgroundTasks.state.ended": "Durumu bilinmiyor",
 	"backgroundTasks.stopAction": "Durdur",
 	"backgroundTasks.panel.back": "Tüm arka plan görevleri",
+	"backgroundTasks.panel.copyCommand": "Komutu kopyalayın",
 	"backgroundTasks.panel.finished": "Bitenler",
 	"backgroundTasks.panel.group": "{{label}} · {{n}}",
 	"backgroundTasks.panel.groupWithNote": "{{label}} · {{n}} · {{note}}",

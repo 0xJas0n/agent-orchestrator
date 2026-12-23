@@ -7201,6 +7201,7 @@
 	"backgroundTasks.state.ended": "Finalizada",
 	"backgroundTasks.stopAction": "Detener",
 	"backgroundTasks.panel.back": "Todas las tareas en segundo plano",
+	"backgroundTasks.panel.copyCommand": "Copiar comando",
 	"backgroundTasks.panel.finished": "Terminadas",
 	"backgroundTasks.panel.group": "{{label}} · {{n}}",
 	"backgroundTasks.panel.groupWithNote": "{{label}} · {{n}} · {{note}}",

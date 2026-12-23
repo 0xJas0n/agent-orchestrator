@@ -8,6 +8,8 @@ import { useUiStore, type BackgroundTaskTab } from "../stores/ui-store";
 import { lineTone, outputLines, outputSummary } from "../lib/output-lines";
 import { cn } from "../lib/utils";
 import { backgroundTaskName, elapsed, isLive, useNow, useTaskStops } from "./BackgroundTasks";
+import { CHAT_BOX_CLASS, ChatBoxHeader } from "./chat/ChatBox";
+import { HighlightedCode } from "./chat/HighlightedCode";
 import { EmptyState } from "./EmptyState";
 import { Button } from "./ui/button";
 import { Pressable } from "./ui/pressable";
@@ -121,7 +123,7 @@ function BackgroundTaskGroup({ label, note, tasks, now, onOpen }: {
 				surface={false}
 				title={note ? t("backgroundTasks.panel.groupWithNote", { label, n: tasks.length, note }) : t("backgroundTasks.panel.group", { label, n: tasks.length })}
 			>
-				<ul className="flex min-w-0 flex-col">
+				<ul className="flex min-w-0 flex-col divide-y divide-border">
 					{tasks.map((entry) => (
 						<li key={entry.task.id}>
 							<BackgroundTaskRow entry={entry} now={now} onClick={() => onOpen(entry.task.id)} />
@@ -138,19 +140,31 @@ function BackgroundTaskRow({ entry, now, onClick }: { entry: BackgroundTaskTab; 
 	const { t } = useTranslation();
 	// A task that ended unreported has no end time to measure to.
 	const time = entry.ended ? null : elapsed(entry.task, now);
+	const name = backgroundTaskName(entry.task, t);
+	const command = entry.task.kind === "shell" ? entry.task.command : undefined;
+	const preview = command ? (
+		<span className="markdown-code line-clamp-2 min-w-0 whitespace-pre-wrap font-mono text-xs leading-4.5 text-foreground wrap-anywhere">
+			<HighlightedCode code={command} language="zsh" />
+		</span>
+	) : null;
+	const named = name !== command?.trim();
 	return (
 		<Pressable
 			data-task-row={entry.task.id}
-			className="group/task flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md px-1 text-left text-sm transition-colors hover:bg-interactive-hover focus-visible:bg-interactive-hover"
+			className="group/task flex w-full min-w-0 flex-col gap-0.5 rounded-md px-1 py-1.5 text-left text-sm transition-colors hover:bg-interactive-hover focus-visible:bg-interactive-hover"
 			onClick={onClick}
 		>
-			<TaskMark entry={entry} />
-			<span className="min-w-0 truncate text-foreground">{backgroundTaskName(entry.task, t)}</span>
-			<span className="flex flex-1 items-center justify-end gap-2">
-				<TaskState entry={entry} />
-				{time ? <span className="shrink-0 text-caption tabular-nums text-passive">{time}</span> : null}
-				<ChevronRight aria-hidden="true" className="size-icon-xs shrink-0 text-passive group-hover/task:text-muted-foreground" />
+			<span className="flex w-full min-w-0 items-center gap-2">
+				<TaskMark entry={entry} />
+				{named ? <span className="min-w-0 truncate text-foreground">{name}</span> : preview}
+				<span className="flex flex-1 items-center justify-end gap-2">
+					<TaskState entry={entry} />
+					{time ? <span className="shrink-0 text-caption tabular-nums text-passive">{time}</span> : null}
+					<ChevronRight aria-hidden="true" className="size-icon-xs shrink-0 text-passive group-hover/task:text-muted-foreground" />
+				</span>
 			</span>
+			{/* Indented to the name: the mark's width and the gap. */}
+			{named && preview ? <span className="flex min-w-0 pl-6">{preview}</span> : null}
 		</Pressable>
 	);
 }
@@ -241,7 +255,8 @@ export function BackgroundTaskPanel({ sessionId, hostId, tab, isVisible, onBack,
 
 	const backLabel = t("backgroundTasks.panel.back");
 	const time = elapsed(task, now);
-	const command = task.command && task.command !== name ? task.command : null;
+	const shell = task.kind === "shell";
+	const command = task.command && (shell || task.command !== name) ? task.command : null;
 	const text = shown?.output ?? "";
 	const summary = useMemo(() => (text ? outputSummary(text) : null), [text]);
 	// Lines to follow, rather than a one-line note in their place.
@@ -305,14 +320,21 @@ export function BackgroundTaskPanel({ sessionId, hostId, tab, isVisible, onBack,
 					</span>
 				</div>
 				{command || summary ? (
-					<div className="flex min-h-0 min-w-0 items-baseline gap-3 pr-1">
+					<div className="flex min-h-0 min-w-0 flex-col gap-1">
 						{command ? (
-							<code className="board-scrollbar max-h-full min-w-0 flex-1 overflow-y-auto font-mono text-xs leading-[18px] break-all whitespace-pre-wrap text-muted-foreground select-text">
-								{command}
-							</code>
+							<div className={cn(CHAT_BOX_CLASS, "my-0 min-h-0")}>
+								<ChatBoxHeader
+									label={shell ? "zsh" : "text"}
+									copyText={command}
+									copyLabel={t("backgroundTasks.panel.copyCommand")}
+								/>
+								<code className="board-scrollbar block min-h-0 overflow-y-auto px-3 pb-2 font-mono text-xs leading-4.5 whitespace-pre-wrap text-foreground select-text wrap-anywhere">
+									<HighlightedCode code={command} language={shell ? "zsh" : undefined} />
+								</code>
+							</div>
 						) : null}
 						{summary ? (
-							<span className="ml-auto shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+							<span className="shrink-0 self-end pr-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
 								{t("backgroundTasks.output.lines", { count: summary.lines })}
 								{summary.warnings ? (
 									<><span aria-hidden="true"> · </span><span className="text-(--color-term-yellow)">{t("backgroundTasks.output.warnings", { count: summary.warnings })}</span></>

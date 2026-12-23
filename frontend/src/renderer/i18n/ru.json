@@ -7349,6 +7349,7 @@
 	"backgroundTasks.state.ended": "Закончена",
 	"backgroundTasks.stopAction": "Остановить",
 	"backgroundTasks.panel.back": "Все фоновые задачи",
+	"backgroundTasks.panel.copyCommand": "Скопировать команду",
 	"backgroundTasks.panel.finished": "Завершённые",
 	"backgroundTasks.panel.group": "{{label}} · {{n}}",
 	"backgroundTasks.panel.groupWithNote": "{{label}} · {{n}} · {{note}}",
