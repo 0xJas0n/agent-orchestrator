@@ -1113,6 +1113,7 @@ function PullRequestFeedbackLine({ entries, queued }: { entries: readonly PullRe
 	}
 	return (
 		<div ref={rootRef} className="min-w-0" data-testid="pull-request-feedback">
+			<ClippedPeek>
 			<div className={cn("relative flex min-h-7 w-full min-w-0 items-center justify-end gap-1.5 text-xs text-muted-foreground", hasDetails && "group/pr-feedback")}>
 				{hasDetails ? (
 					/* The whole row toggles, not just its text. The PR link sits above this, so it still opens the PR. */
@@ -1124,9 +1125,9 @@ function PullRequestFeedbackLine({ entries, queued }: { entries: readonly PullRe
 						className="absolute inset-0 rounded-md focus-visible:ring-1 focus-visible:ring-ring"
 					/>
 				) : null}
-				<ExpandableText id={headingId} className={hoverText}>
+				<span id={headingId} className={cn("min-w-0 truncate", hoverText)}>
 					{heading}
-				</ExpandableText>
+				</span>
 				<span aria-hidden="true" className="shrink-0 text-passive">·</span>
 				{queued ? (
 					<span id={stateId} className={cn("shrink-0", hoverText)}>{t("chat.automation.afterThisTurn")}</span>
@@ -1140,6 +1141,7 @@ function PullRequestFeedbackLine({ entries, queued }: { entries: readonly PullRe
 					/>
 				) : null}
 			</div>
+			</ClippedPeek>
 			{hasDetails ? (
 				/* Grid rows 0fr to 1fr: the line never moves and nothing is measured. */
 				<div
@@ -1230,6 +1232,7 @@ export function ArtifactCommentsLine({ batch, createdAt, queued }: { batch: Arti
 	};
 	return (
 		<div ref={rootRef} className="min-w-0" data-testid="artifact-comments-line">
+			<ClippedPeek>
 			<div className="group/artifact-comments relative flex min-h-7 w-full min-w-0 items-center justify-end gap-1.5 text-xs text-muted-foreground">
 				<Pressable
 					aria-expanded={open}
@@ -1239,18 +1242,18 @@ export function ArtifactCommentsLine({ batch, createdAt, queued }: { batch: Arti
 					className="absolute inset-0 rounded-md focus-visible:ring-1 focus-visible:ring-ring"
 				/>
 				<MessageSquare aria-hidden="true" className="size-icon-sm shrink-0 text-logo-accent" />
-				<ExpandableText id={headingId} className={hoverText}>
+				<span id={headingId} className={cn("min-w-0 truncate", hoverText)}>
 					<Trans
 						t={t}
 						i18nKey="artifactComments.local.chatLine"
 						values={{ comments: t("artifactComments.local.count", { count: batch.comments.length }), name: batch.name }}
 						components={{ strong: <span className="font-medium text-foreground" />, file: <ArtifactFileName path={batch.path} /> }}
 					/>
-				</ExpandableText>
+				</span>
 				{singlePlace ? (
 					<>
 						<span aria-hidden="true" className="shrink-0 text-passive">·</span>
-						<ExpandableText className={cn("max-w-40 shrink", hoverText)}>{singlePlace}</ExpandableText>
+						<span className={cn("min-w-0 max-w-40 shrink truncate", hoverText)}>{singlePlace}</span>
 					</>
 				) : null}
 				<span aria-hidden="true" className="shrink-0 text-passive">·</span>
@@ -1264,6 +1267,7 @@ export function ArtifactCommentsLine({ batch, createdAt, queued }: { batch: Arti
 					className={cn("pointer-events-none size-icon-xs shrink-0 transition-transform duration-normal group-hover/artifact-comments:text-foreground motion-reduce:transition-none", open && "rotate-90")}
 				/>
 			</div>
+			</ClippedPeek>
 			<div
 				id={bodyId}
 				inert={!open}
@@ -1378,6 +1382,7 @@ function ReviewDoneEvent({ automation, createdAt, queued }: { automation: Review
 
 	return (
 		<div ref={rootRef} className="min-w-0" data-testid="review-done-event" data-verdict={automation.verdict}>
+			<ClippedPeek>
 			<div className={cn("relative flex min-h-7 w-full min-w-0 items-center justify-end gap-1.5 text-xs text-muted-foreground", hasDetails && "group/review-done")}>
 				{hasDetails ? (
 					<Pressable
@@ -1389,7 +1394,7 @@ function ReviewDoneEvent({ automation, createdAt, queued }: { automation: Review
 					/>
 				) : null}
 				<Icon aria-hidden="true" className={cn("size-icon-sm shrink-0", style.tone)} />
-				<ExpandableText id={headingId} className={hoverText}>
+				<span id={headingId} className={cn("min-w-0 truncate", hoverText)}>
 					{automation.pr ? (
 						<Trans
 							t={t}
@@ -1403,13 +1408,13 @@ function ReviewDoneEvent({ automation, createdAt, queued }: { automation: Review
 					) : (
 						<span className="font-medium text-foreground">{t(style.withoutPr)}</span>
 					)}
-				</ExpandableText>
+				</span>
 				{automation.reviewer ? (
 					<>
 						<span aria-hidden="true" className="shrink-0 text-passive">·</span>
 						<span className={cn("inline-flex min-w-0 shrink items-center gap-1", hoverText)}>
 							<AgentAvatar provider={automation.reviewer} className="size-icon-sm shrink-0" decorative />
-							<ExpandableText className="font-medium text-foreground">{agentLabel(automation.reviewer)}</ExpandableText>
+							<span className="truncate font-medium text-foreground">{agentLabel(automation.reviewer)}</span>
 						</span>
 					</>
 				) : null}
@@ -1451,6 +1456,7 @@ function ReviewDoneEvent({ automation, createdAt, queued }: { automation: Review
 					/>
 				) : null}
 			</div>
+			</ClippedPeek>
 			{!open && automation.verdict === "failed" && automation.reason ? (
 				<ExpandableText as="p" className="mt-0.5 text-right text-xs text-muted-foreground" title={automation.reason}>
 					{automation.reason}

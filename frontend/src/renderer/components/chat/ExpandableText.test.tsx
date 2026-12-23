@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { TooltipProvider } from "../ui/tooltip";
+import { OriginMessage } from "./ChatTimelineItems";
 import { ExpandableText, useRowPeek } from "./ExpandableText";
 
 function widths(scrollWidth: number) {
@@ -51,5 +52,15 @@ describe("ExpandableText", () => {
 		expect(container.querySelector("[data-full-text-block] pre")).toHaveTextContent("npm run a-very-long-command");
 		await userEvent.click(row);
 		expect(container.querySelector("[data-full-text-block]")).not.toBeInTheDocument();
+	});
+
+	it("leaves a clipped row label to the row and offers the text separately", () => {
+		widths(900);
+		const message = { kind: "message", id: "m1", sequence: 1, revision: 0, role: "user", origin: "automation", text: "body", streaming: false, createdAt: "2026-12-23T12:00:00Z" } as const;
+		render(<OriginMessage message={message} />);
+		const [row, ...others] = screen.getAllByRole("button");
+		expect(row).toHaveAttribute("aria-expanded", "false");
+		expect(others).toHaveLength(1);
+		expect(others[0]).toHaveAccessibleName("Show full text");
 	});
 });

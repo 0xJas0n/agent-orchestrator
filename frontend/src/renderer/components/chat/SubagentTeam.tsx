@@ -36,7 +36,7 @@ import {
 import type { ConversationActivity } from "../../types/conversation";
 import { EASE_OUT, MOTION_S } from "@/lib/motion";
 import { Pressable } from "../ui/pressable";
-import { ClippedPeek, ExpandableText, useRowPeek } from "./ExpandableText";
+import { useClippedPeek, useRowPeek } from "./ExpandableText";
 
 /** At most this many avatars stack in the header; the count says the rest. */
 const STACKED_AVATARS = 3;
@@ -126,6 +126,7 @@ export function SubagentTeam({
 	// The list starts closed, working or finished; the header opens it.
 	const open = isOpen(teamKey, false);
 	const counts = countStates(agents);
+	const teamPeek = useRowPeek({ hasBody: true, open, onToggle: () => setOpen(teamKey, !open) });
 
 	return (
 		<motion.div
@@ -137,8 +138,7 @@ export function SubagentTeam({
 		>
 			<Pressable
 				type="button"
-				onClick={() => setOpen(teamKey, !open)}
-				aria-expanded={open}
+				{...teamPeek.row}
 				// The thread under an opened team starts at its first mark (18px wide).
 				data-thread-parent={open ? "" : undefined}
 				// One line: the count, the states beside it, then the chevron right after them,
@@ -174,6 +174,7 @@ export function SubagentTeam({
 					)}
 				/>
 			</Pressable>
+			{teamPeek.fullText}
 
 			<AnimatePresence initial={false}>
 				{open ? (
@@ -262,14 +263,14 @@ function TeamSummary({ counts }: { counts: StateCounts }) {
 	}
 	if (parts.length === 0) return null;
 	return (
-		<ExpandableText className="text-xs tabular-nums">
+		<span className="min-w-0 truncate text-xs tabular-nums">
 			{parts.map((part, index) => (
 				<Fragment key={part.key}>
 					{index > 0 ? <span className="text-passive"> · </span> : null}
 					<span className={part.className}>{part.text}</span>
 				</Fragment>
 			))}
-		</ExpandableText>
+		</span>
 	);
 }
 
@@ -293,10 +294,11 @@ export function SubagentRowButton({
 	}) {
 	const elapsed = elapsedLabel(agent, now);
 	const peek = useRowPeek({ hasBody: true, open: Boolean(expanded), onToggle: onClick });
+	const clip = useClippedPeek<HTMLButtonElement>();
 	const row = (
 		<Pressable
 			type="button"
-			ref={peek.row.ref}
+			ref={expanded === undefined ? clip.ref : peek.row.ref}
 			onClick={onClick}
 			aria-expanded={expanded}
 			data-thread-anchor=""
@@ -330,7 +332,17 @@ export function SubagentRowButton({
 			</span>
 		</Pressable>
 	);
-	if (expanded === undefined) return <ClippedPeek>{row}</ClippedPeek>;
+	if (expanded === undefined) {
+		return (
+			<>
+				<div className="flex min-w-0 items-center gap-1">
+					{row}
+					{clip.toggle}
+				</div>
+				{clip.fullText}
+			</>
+		);
+	}
 	return (
 		<>
 			{row}

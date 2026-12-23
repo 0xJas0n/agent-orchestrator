@@ -129,32 +129,41 @@ export function useRowPeek({ hasBody, open, onToggle }: { hasBody: boolean; open
 	};
 }
 
-export function ClippedPeek({ children, className }: { children: ReactNode; className?: string }) {
+export function useClippedPeek<E extends HTMLElement>() {
 	const { t } = useTranslation();
-	const ref = useRef<HTMLDivElement>(null);
+	const ref = useRef<E>(null);
 	const clipped = useClippedText(ref);
 	const [open, setOpen] = useState(false);
+	return {
+		ref,
+		toggle: clipped ? (
+			<Button
+				type="button"
+				variant="ghost"
+				size="icon-xs"
+				className="relative z-10"
+				aria-expanded={open}
+				aria-label={open ? t("chat.fullText.hide") : t("chat.fullText.show")}
+				onClick={() => setOpen(!open)}
+			>
+				<ChevronDown aria-hidden="true" className={cn("size-icon-xs", open && "rotate-180")} />
+			</Button>
+		) : null,
+		fullText: open && clipped ? <FullText text={clipped} /> : null,
+	};
+}
+
+export function ClippedPeek({ children, className }: { children: ReactNode; className?: string }) {
+	const peek = useClippedPeek<HTMLDivElement>();
 	return (
 		<div className={cn("flex min-w-0 max-w-full flex-col", className)}>
 			<div className="flex min-w-0 items-center gap-1">
-				<div ref={ref} className="min-w-0 flex-1">
+				<div ref={peek.ref} className="min-w-0 flex-1">
 					{children}
 				</div>
-				{clipped ? (
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon-xs"
-						className="relative z-10"
-						aria-expanded={open}
-						aria-label={open ? t("chat.fullText.hide") : t("chat.fullText.show")}
-						onClick={() => setOpen(!open)}
-					>
-						<ChevronDown aria-hidden="true" className={cn("size-icon-xs", open && "rotate-180")} />
-					</Button>
-				) : null}
+				{peek.toggle}
 			</div>
-			{open && clipped ? <FullText text={clipped} /> : null}
+			{peek.fullText}
 		</div>
 	);
 }

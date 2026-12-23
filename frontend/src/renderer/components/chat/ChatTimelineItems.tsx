@@ -2180,6 +2180,7 @@ function AutomationMessageFrame({
 	};
 	return (
 		<div className="cursor-chat-origin-message min-w-0">
+			<ClippedPeek>
 			<div className="group/origin-message relative flex min-h-7 w-full min-w-0 items-center justify-end gap-1.5 text-xs text-muted-foreground">
 				<Pressable
 					aria-expanded={open}
@@ -2189,9 +2190,9 @@ function AutomationMessageFrame({
 					className="absolute inset-0 rounded-md focus-visible:ring-1 focus-visible:ring-ring"
 				/>
 				<Icon aria-hidden="true" className={cn("shrink-0", icon === "steer" ? "size-icon-xs" : "size-icon-sm", hoverText)} />
-				<ExpandableText id={headingId} className={hoverText}>
+				<span id={headingId} className={cn("min-w-0 truncate", hoverText)}>
 					{label}
-				</ExpandableText>
+				</span>
 				<span aria-hidden="true" className="shrink-0 text-passive">·</span>
 				{queued ? (
 					<span id={stateId} className={cn("shrink-0", hoverText)}>
@@ -2207,6 +2208,7 @@ function AutomationMessageFrame({
 					className={cn("pointer-events-none size-icon-xs shrink-0 transition-transform duration-normal group-hover/origin-message:text-foreground motion-reduce:transition-none", open && "rotate-90")}
 				/>
 			</div>
+			</ClippedPeek>
 			<div
 				id={bodyId}
 				inert={!open}

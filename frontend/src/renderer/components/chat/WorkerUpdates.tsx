@@ -29,7 +29,7 @@ import { useProjectOrchestratorBot } from "../projectbots/ProjectBotsSidebar";
 import { AgentAvatar } from "../AgentAvatar";
 import { AGENT_LABELS, type AgentId } from "../../lib/agent-options";
 import { Pressable } from "../ui/pressable";
-import { ClippedPeek, ExpandableText, useRowPeek } from "./ExpandableText";
+import { ClippedPeek, ExpandableText, useClippedPeek, useRowPeek } from "./ExpandableText";
 import { isSubagentSpawn } from "./subagent-team";
 
 export interface WorkerUpdate {
@@ -397,10 +397,11 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 	const href = sessionHref({ sessionId: update.sessionId, projectId: update.projectId ?? session?.workspaceId });
 	const name = <span className="block truncate">{update.name === update.sessionId ? session?.title || update.name : update.name}</span>;
 	const peek = useRowPeek({ hasBody: true, open, onToggle: () => setOpen((current) => !current) });
+	const clip = useClippedPeek<HTMLDivElement>();
 	const details = (
 		<>
 			{artifacts.map((path) => (
-				<p key={path} className="ml-6 flex min-h-6 min-w-0 items-center gap-1.5 text-muted-foreground">
+				<div key={path} className="ml-6 flex min-h-6 min-w-0 items-center gap-1.5 text-muted-foreground">
 					<ChatFileIcon path={path} className="shrink-0" />
 					{/* A listed artifact links to its preview; one the session no longer lists stays a name. */}
 					<ClippedPeek>
@@ -408,7 +409,7 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 							<ArtifactPathCode text={artifactReference(path, update.sessionId)}>{path.split("/").at(-1)}</ArtifactPathCode>
 						</span>
 					</ClippedPeek>
-				</p>
+				</div>
 			))}
 			{open ? (
 				<div className="mb-2 ml-6 mt-1 min-w-0">
@@ -423,7 +424,7 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 		const time = formatTime(update.createdAt);
 		return (
 			<div className="min-w-0 text-xs" data-testid="worker-update">
-				<div data-thread-anchor="" className="group relative flex min-w-0 items-center gap-2 py-1.5 text-muted-foreground">
+				<div ref={clip.ref} data-thread-anchor="" className="group relative flex min-w-0 items-center gap-2 py-1.5 text-muted-foreground">
 					<span aria-hidden="true" className="flex shrink-0">
 						{session?.provider
 							? <AgentAvatar provider={session.provider} decorative className="size-icon-md" />
@@ -432,8 +433,7 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 					<span className="flex min-w-0 flex-1 flex-col">
 						<span className="flex min-w-0 items-baseline gap-2">
 							{/* Over the row's toggle, so the sender still opens its session. */}
-							<ClippedPeek>
-{href ? (
+							{href ? (
 								<SessionLabelLink
 									href={href}
 									className="relative z-10 min-w-0 font-medium text-foreground decoration-foreground/40 underline-offset-2 hover:underline"
@@ -443,12 +443,11 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 							) : (
 								<span className="min-w-0 font-medium text-foreground">{name}</span>
 							)}
-</ClippedPeek>
 							{state ? (
 								<span className={cn("shrink-0 text-caption", attention ? "font-medium text-status-needs-you" : "text-passive")}>{state.label}</span>
 							) : null}
 						</span>
-						<ExpandableText className="block text-caption transition-colors group-hover:text-foreground">{headline}</ExpandableText>
+						<span className="block min-w-0 truncate text-caption transition-colors group-hover:text-foreground">{headline}</span>
 					</span>
 					{/* The toggle is the time and chevron, stretched over the whole row. */}
 					<Pressable
@@ -463,7 +462,9 @@ function WorkerUpdateRow({ update, initiallyOpen = false, threaded = false }: { 
 							className={cn("size-icon-xs shrink-0 text-passive transition-transform group-hover:text-muted-foreground motion-reduce:transition-none", open && "rotate-90")}
 						/>
 					</Pressable>
+					{clip.toggle}
 				</div>
+				{clip.fullText}
 				{details}
 			</div>
 		);
@@ -1178,8 +1179,9 @@ export function SpawnedAgentRow({ spawn, as: Row = "li", arrow = true }: {
 		</>
 	);
 	return (
+		<Row data-testid="spawned-agent" className="min-w-0 max-w-full text-control font-medium text-foreground">
 		<ClippedPeek>
-		<Row data-testid="spawned-agent" className="flex h-[26px] min-w-0 max-w-full items-center gap-2 text-control font-medium text-foreground">
+		<div className="flex h-[26px] min-w-0 items-center gap-2">
 			{arrow ? <CornerDownRight aria-hidden="true" className="size-icon-sm shrink-0 text-muted-foreground" /> : null}
 			{href ? (
 				<SessionLabelLink
@@ -1194,7 +1196,8 @@ export function SpawnedAgentRow({ spawn, as: Row = "li", arrow = true }: {
 			) : (
 				<span className={SPAWN_LINK_CLASS}>{content}</span>
 			)}
-		</Row>
+		</div>
 		</ClippedPeek>
+		</Row>
 	);
 }
