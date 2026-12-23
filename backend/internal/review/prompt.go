@@ -83,6 +83,11 @@ var reviewMarkerTemplate = domain.ReviewRunMarker("<run-id>")
 // its policy denies everything else, so the reviewer does not spend its turn on
 // denied variants. It must match that harness's permission rules.
 func reviewShellText(spec LaunchSpec) string {
+	if spec.Harness == domain.ReviewerClaudeCode {
+		return `
+No one can approve a shell command for you, so run one command per call: no ` + "`;`, `&&`, `cd`, `$(...)`" + `, or variable assignments. Read PR metadata with ` + "`gh pr view <number> --repo <owner>/<repo> --json baseRefOid,title,body`" + ` (also ` + "`gh pr diff` and `gh pr checks`" + `), not ` + "`gh api`" + `.
+`
+	}
 	if spec.Harness != domain.ReviewerOpenCodeV2 {
 		return ""
 	}
