@@ -1466,3 +1466,31 @@ describe("updateStreamGraphemes", () => {
 		}
 	});
 });
+
+describe("ApprovalCard command description", () => {
+	const approval = (detail: Record<string, unknown>) => ({
+		kind: "activity" as const,
+		id: "approval-description",
+		turnId: "turn-1",
+		sequence: 1,
+		revision: 0,
+		activityKind: "approval" as const,
+		status: "pending" as const,
+		summary: "npm test",
+		requestId: "description-request",
+		decisions: [{ id: "accept", label: "Approve", kind: "allow_once" as const }],
+		detail: { subjectKind: "command" as const, command: "npm test", ...detail },
+		createdAt: "2026-08-08T00:00:00Z",
+	});
+
+	it.each([
+		["description", false],
+		["reason", false],
+		["description", true],
+	])("shows the agent's %s as plain text beside the command (embedded: %s)", (key, embedded) => {
+		render(<ApprovalCard activity={approval({ [key]: "Run the **tests**" })} embedded={embedded} />);
+		expect(screen.getByText("Run the **tests**")).toBeInTheDocument();
+		expect(screen.getByText("npm test")).toBeInTheDocument();
+		expect(screen.getByText("Do you want to run this command?")).toBeInTheDocument();
+	});
+});

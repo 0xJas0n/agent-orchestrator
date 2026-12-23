@@ -394,6 +394,10 @@ func approvalToolDetail(tool acpsdk.ToolCallUpdate, activityKind domain.Activity
 	if tool.RawInput != nil {
 		detail["input"] = cappedPayload(tool.RawInput)
 	}
+	// Commands only: another tool's "description" is its content, not the call's goal.
+	if input, ok := tool.RawInput.(map[string]any); ok && activityKind == domain.ActivityKindCommand {
+		copyDetail(detail, input, "description", "description")
+	}
 	if claude := nestedMap(tool.Meta, "claudeCode"); claude != nil {
 		copyDetail(detail, claude, "toolName", "providerToolName")
 	}

@@ -5355,7 +5355,11 @@ export function ApprovalCard({
 			? decision.label
 			: approvalDecisionLabel(decision, subjectKind);
 	const subject = detail?.rawCommand ?? command;
-	const question = detail?.reason ?? (plan !== undefined ? command : approvalPrompt(subjectKind));
+	const goal = detail?.description ?? detail?.reason;
+	// A request with no command of its own shows its reason as the subject, so it stays the question.
+	const reasonIsSubject = detail?.reason !== undefined && detail.reason === subject;
+	const description = !reasonIsSubject && typeof goal === "string" && goal.trim() ? goal : undefined;
+	const question = reasonIsSubject ? subject : plan !== undefined ? command : approvalPrompt(subjectKind);
 	const requestId = activity.requestId ?? "";
 	const cardRef = useRef<HTMLDivElement>(null);
 
@@ -5495,8 +5499,8 @@ export function ApprovalCard({
 				<>
 					{/* Laid out like the composer it stands in for: what is asked about sits where
 					    a draft sits, and the question and its answers sit in the toolbar row. */}
-					<div className="relative" data-approval-subject="">
-						<div className="scrollbar-none max-h-40 min-h-[4.5rem] overflow-y-auto py-1 pr-8 pl-[7px]">
+					<div className="relative min-h-[4.5rem]" data-approval-subject="">
+						<div className="scrollbar-none max-h-40 overflow-y-auto py-1 pr-8 pl-[7px]">
 							{plan !== undefined ? (
 								<ChatMarkdown text={plan} inertImages linkPreviews={false} className="text-sm leading-relaxed text-foreground" />
 							) : (
@@ -5512,6 +5516,7 @@ export function ApprovalCard({
 							label={plan !== undefined ? "Copy plan" : "Copy command"}
 							className="absolute top-0.5 right-0 [&_svg]:size-icon-sm"
 						/>
+						{description ? <ApprovalDescription text={description} className="pl-[7px]" /> : null}
 					</div>
 					<div className="flex min-h-7 flex-wrap items-center justify-end gap-1.5">
 						{/* Markdown like the reply, so its code, paths and links read as they do there. */}
@@ -5541,11 +5546,21 @@ export function ApprovalCard({
 							</>
 						)}
 					</div>
+					{description ? <ApprovalDescription text={description} className="mt-1.5" /> : null}
 
 					<div className="mt-2 flex flex-wrap justify-end gap-1.5">{actions}</div>
 				</div>
 			)}
 		</div>
+	);
+}
+
+/** Agent-written and untrusted: plain text only, and scrolled so it cannot push the command or the buttons away. */
+function ApprovalDescription({ text, className }: { text: string; className: string }) {
+	return (
+		<p data-approval-description="" className={cn("m-0 max-h-16 overflow-y-auto whitespace-pre-wrap break-words text-xs text-muted-foreground", className)}>
+			{text}
+		</p>
 	);
 }
 

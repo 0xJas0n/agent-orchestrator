@@ -22,6 +22,7 @@ import (
 
 	acpsdk "github.com/coder/acp-go-sdk"
 
+	"github.com/aoagents/agent-orchestrator/backend/internal/adapters/chatdriver/commanddetail"
 	"github.com/aoagents/agent-orchestrator/backend/internal/adapters/chatdriver/persistenthost"
 	"github.com/aoagents/agent-orchestrator/backend/internal/domain"
 	"github.com/aoagents/agent-orchestrator/backend/internal/errors/errorstest"
@@ -4517,6 +4518,21 @@ func TestACPToolDetailCapsInputAndDropsImageData(t *testing.T) {
 // tool" call is the live case — must not store JSON nulls in its detail: the
 // timeline expanded the row onto a literal "null" body, reading as data when
 // it is only absence.
+func TestApprovalToolDetailDescribesCommandsOnly(t *testing.T) {
+	tool := acpsdk.ToolCallUpdate{RawInput: map[string]any{
+		"command": strings.Repeat("x", commanddetail.MaxToolPayloadChars), "description": "Write the fixture",
+	}}
+	for kind, want := range map[domain.ActivityKind]any{domain.ActivityKindCommand: "Write the fixture", domain.ActivityKindMCPTool: nil} {
+		var detail map[string]any
+		if err := json.Unmarshal(approvalToolDetail(tool, kind), &detail); err != nil {
+			t.Fatal(err)
+		}
+		if detail["description"] != want {
+			t.Fatalf("%s description = %v, want %v", kind, detail["description"], want)
+		}
+	}
+}
+
 func TestACPToolDetailOmitsMissingInputAndContent(t *testing.T) {
 	tool := &toolState{id: "agent-1", kind: acpsdk.ToolKindOther, status: acpsdk.ToolCallStatusCompleted}
 	event := (&conversation{harness: domain.HarnessHermes}).toolEvent("turn-1", tool, true)
