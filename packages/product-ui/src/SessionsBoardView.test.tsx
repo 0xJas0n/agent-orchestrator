@@ -63,6 +63,32 @@ describe("SessionsBoardView", () => {
 		expect(screen.getByText(statusReadiness === "checking" ? "Checking…" : "Unable to verify")).toBeInTheDocument();
 	});
 
+	it("animates only a settled card that changes lanes", () => {
+		const animate = vi.fn(() => ({}));
+		Object.assign(HTMLElement.prototype, { animate });
+		vi.stubGlobal("CSS", { escape: (value: string) => value });
+		const grid = (session: BoardSessionPresentation) => (
+			<SessionsBoardGridView
+				columns={boardKanbanColumnOrder.map((column) => getKanbanColumnView(column))}
+				labels={columnLabels}
+				renderSessionCard={(item) => <div data-testid="board-session-card" data-session-id={item.id} />}
+				sessions={[session]}
+			/>
+		);
+		const view = render(grid(baseSession));
+		view.rerender(grid({ ...baseSession, updatedAt: "2026-08-09T11:00:00Z" }));
+		view.rerender(grid({ ...baseSession, statusReadiness: "checking" }));
+		view.rerender(grid({ ...baseSession, kanbanColumn: "ready" }));
+		expect(animate).not.toHaveBeenCalled();
+
+		view.rerender(grid({ ...baseSession, kanbanColumn: "validating" }));
+		expect(animate).toHaveBeenCalled();
+		view.unmount();
+		expect(document.querySelector("[data-lane-move-layer]")).toBeNull();
+		Reflect.deleteProperty(HTMLElement.prototype, "animate");
+		vi.unstubAllGlobals();
+	});
+
 	it("renders one lane per Kanban column, newest first, with one scroller each", () => {
 		const sessions: BoardSessionPresentation[] = [
 			baseSession,
