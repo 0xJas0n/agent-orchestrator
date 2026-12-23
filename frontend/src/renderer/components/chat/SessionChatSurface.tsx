@@ -72,6 +72,7 @@ import { activeTurn, can } from "../../types/conversation";
 import type { ChatSkill, ConversationItem, ConversationSnapshot, McpServer, TurnSettings } from "../../types/conversation";
 
 const NO_MCP_SERVERS: readonly McpServer[] = [];
+const NO_ITEMS: readonly ConversationItem[] = [];
 const BTW_SKILL: ChatSkill = { name: "btw", displayName: "btw", description: "Open a new side chat", source: "AO" };
 import type { TerminalTarget } from "../../types/terminal";
 import { isOrchestratorSession, STANDALONE_WORKSPACE_ID, sessionIsActive, workerSessions, type WorkspaceSession, type WorkspaceSummary } from "../../types/workspace";
@@ -79,6 +80,7 @@ import { ComposerErrorNotice, switchEffort, type PendingAgentSwitch } from "./Ag
 import { AGENT_SWITCH_FAILED } from "../../lib/composer-send-failure";
 import { uiUsage } from "../../lib/ui-usage-telemetry";
 import { SessionBackgroundTasks } from "../BackgroundTasks";
+import { SessionTestRuns } from "../TestRuns";
 import { useConnectorRestartStore, type ReadyConnector } from "../../stores/connector-restart-store";
 import { ChatConnectorsMenu } from "./ChatConnectorsMenu";
 import { ConnectorProposalDock, connectorAskIn } from "./ConnectorProposalDock";
@@ -1002,6 +1004,7 @@ export const SessionChatSurface = memo(function SessionChatSurface({
 	const composerNotice = useMemo(
 		() => (
 			<>
+				<SessionTestRuns key={`test-runs-${session.id}`} session={session} hostId={hostId} items={snapshot?.items ?? NO_ITEMS} />
 				<SessionBackgroundTasks session={session} hostId={hostId} onOpenTask={openBackgroundTask} />
 				<SessionRestoreComposerRow key={`restore-row-${session.id}`} session={session} hostId={hostId} readOnly={newWorkDisabled || savedCopy} />
 				{interfaceSwitch?.errorNotice ?? (switchError ? (
@@ -1022,6 +1025,7 @@ export const SessionChatSurface = memo(function SessionChatSurface({
 		[
 			session,
 			hostId,
+			snapshot?.items,
 			openBackgroundTask,
 			newWorkDisabled,
 			savedCopy,

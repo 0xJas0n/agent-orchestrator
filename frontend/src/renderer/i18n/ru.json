@@ -8158,5 +8158,14 @@
 	"cloudDesktop.annotate.errorBlocked": "Дождитесь окончания текущей загрузки в чате и повторите попытку.",
 	"cloudDesktop.annotate.errorUpload": "Не удалось загрузить фрагмент рабочего стола. Попробуйте прикрепить ещё раз.",
 	"cloudDesktop.annotate.errorBusy": "Чат сейчас занят. Попробуйте прикрепить чуть позже.",
-	"settings.orchestratorModeCloudFailed": "Здесь режим переключён, но некоторые ваши проекты Cloud — нет. Попробуйте ещё раз."
+	"settings.orchestratorModeCloudFailed": "Здесь режим переключён, но некоторые ваши проекты Cloud — нет. Попробуйте ещё раз.",
+	"testRuns.title": "Запуски тестов",
+	"testRuns.running": "Выполняется",
+	"testRuns.passed": "Пройдено",
+	"testRuns.failed": "Ошибка",
+	"testRuns.finished": "Завершено",
+	"testRuns.stopped": "Остановлено",
+	"testRuns.passedCount": "{{n}} пройдено",
+	"testRuns.failedCount": "{{n}} с ошибкой",
+	"testRuns.totalCount": "{{n}} всего"
 }
