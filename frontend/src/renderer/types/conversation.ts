@@ -433,6 +433,8 @@ export interface CommandDetail {
 	exitCode?: number;
 	durationMs?: number;
 	reason?: string;
+	/** The agent's own words for what a command awaiting approval is for. */
+	description?: string;
 	/**
 	 * What the agent typed into a running command's terminal — usually `^C` to abort
 	 * one that will not finish on its own.
