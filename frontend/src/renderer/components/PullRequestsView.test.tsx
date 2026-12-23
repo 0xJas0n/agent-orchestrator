@@ -10,7 +10,7 @@ const merged = { ...noPRDetails(), url: "https://github.com/o/r/pull/9", htmlUrl
 const session = { id: "s1", title: "Build it", workspaceId: "p1", workspaceName: "Project", prs: [] } as unknown as WorkspaceSession;
 
 describe("SessionPullRequestsList", () => {
-	it("lists only the session's PRs by their own titles, starting on a tab that has some, and opens one", async () => {
+	it("lists only the session's MRs by their own titles, starting on a tab that has some, and opens one", async () => {
 		const onOpen = vi.fn();
 		render(<SessionPullRequestsList onOpen={onOpen} prs={[merged]} session={session} />);
 		expect(screen.getAllByRole("tab")[0]).toHaveAccessibleName(/^All/);
@@ -20,7 +20,7 @@ describe("SessionPullRequestsList", () => {
 		expect(screen.queryByText("Build it")).not.toBeInTheDocument();
 	});
 
-	it("draws Ruto only when the session has no pull requests, not for an empty filter", async () => {
+	it("draws Ruto only when the session has no merge requests, not for an empty filter", async () => {
 		const { container, unmount } = render(<SessionPullRequestsList onOpen={vi.fn()} prs={[merged]} session={session} />);
 		await userEvent.click(screen.getByRole("tab", { name: /Open/ }));
 		expect(container.querySelector("[data-pull-requests-empty]")).toBeInTheDocument();
@@ -28,6 +28,6 @@ describe("SessionPullRequestsList", () => {
 		unmount();
 		const empty = render(<SessionPullRequestsList onOpen={vi.fn()} prs={[]} session={session} />);
 		expect(empty.container.querySelector('[data-ruto-scene="pullRequests"]')).not.toBeNull();
-		expect(screen.getByRole("heading", { name: "No pull requests yet" })).toBeInTheDocument();
+		expect(screen.getByRole("heading", { name: "No merge requests yet" })).toBeInTheDocument();
 	});
 });

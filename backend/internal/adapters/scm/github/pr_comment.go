@@ -23,7 +23,7 @@ func (p *Provider) PostComment(ctx context.Context, request ports.SCMCommentRequ
 		return ports.SCMCommentResult{}, errors.Errorf("github scm: comment provider is not configured")
 	}
 	if request.PR.Number <= 0 || strings.TrimSpace(request.PR.Repo.Owner) == "" || strings.TrimSpace(request.PR.Repo.Name) == "" {
-		return ports.SCMCommentResult{}, errors.Errorf("github scm: invalid pull request reference")
+		return ports.SCMCommentResult{}, errors.Errorf("github scm: invalid merge request reference")
 	}
 	if strings.TrimSpace(request.Body) == "" {
 		return ports.SCMCommentResult{}, errors.Errorf("github scm: comment body is required")

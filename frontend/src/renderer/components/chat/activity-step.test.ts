@@ -96,14 +96,14 @@ describe("describeCommandStep", () => {
 		expect(done("git switch main")).toBe("Switched to main");
 		expect(done("git commit -m 'fix: x'")).toBe("Committed changes");
 		expect(done("git rev-parse HEAD")).toBe("Checked repository");
-		expect(done("gh pr view 7804 --json title,number")).toBe("Read PR #7804");
-		expect(done("gh pr view https://github.com/o/r/pull/12")).toBe("Read PR #12");
-		expect(done("gh pr list --limit 1 --state open")).toBe("Listed pull requests");
+		expect(done("gh pr view 7804 --json title,number")).toBe("Read MR #7804");
+		expect(done("gh pr view https://github.com/o/r/pull/12")).toBe("Read MR #12");
+		expect(done("gh pr list --limit 1 --state open")).toBe("Listed merge requests");
 		expect(done("gh issue view 44")).toBe("Read issue #44");
-		expect(live("gh pr view 7804")).toBe("Reading PR #7804");
+		expect(live("gh pr view 7804")).toBe("Reading MR #7804");
 		expect(done("gh api -X POST repos/o/r/issues")).toBe("Called the GitHub API repos/o/r/issues");
-		expect(done("gh pr review 12 --approve")).toBe("Approved PR #12");
-		expect(done("gh pr review 12 --comment -b ok")).toBe("Commented on PR #12");
+		expect(done("gh pr review 12 --approve")).toBe("Approved MR #12");
+		expect(done("gh pr review 12 --comment -b ok")).toBe("Commented on MR #12");
 	});
 
 	it("says what a git subcommand's action did", () => {
@@ -197,7 +197,7 @@ describe("describeCommandStep", () => {
 	});
 
 	it("reads `&>` as a redirect and `$(...)` as part of its word", () => {
-		expect(done("command -v gh &>/dev/null && gh pr list")).toBe("Listed pull requests");
+		expect(done("command -v gh &>/dev/null && gh pr list")).toBe("Listed merge requests");
 		expect(done("npm test &> out.log")).toBe("Ran tests");
 		expect(done("cd $(git rev-parse --show-toplevel) && npm test")).toBe("Ran tests");
 		expect(done("FOO=$(date) npm test")).toBe("Ran tests");
@@ -338,7 +338,7 @@ describe("Orchestrator CLI", () => {
 		expect(done("ao artifact add /data/artifacts/s-1/hello.html")).toBe("Saved deliverable hello.html");
 		expect(done('ao report --checkpoint --note "tests pass"')).toBe("Shared progress");
 		expect(done('ao report --done --note "shipped"')).toBe("Marked the task done");
-		expect(done("ao session claim-pr https://github.com/o/r/pull/12")).toBe("Took over PR #12");
+		expect(done("ao session claim-pr https://github.com/o/r/pull/12")).toBe("Took over MR #12");
 		expect(done("ao session kill market-place-7 2>&1 | tail -2; sleep 5; ao session get standalone-2")).toBe("Terminated market-place-7");
 		expect(live("ao session kill market-place-7")).toBe("Terminating market-place-7");
 		expect(done("/Users/me/app/daemon/ao frobnicate")).toBe("Used Orchestrator");
@@ -468,7 +468,7 @@ describe("Orchestrator CLI", () => {
 
 describe("program checks", () => {
 	it("names the work after a `command -v` check, and a check on its own", () => {
-		expect(done("command -v gh && gh pr list --state open --limit 1 --json number,title")).toBe("Listed pull requests");
+		expect(done("command -v gh && gh pr list --state open --limit 1 --json number,title")).toBe("Listed merge requests");
 		expect(done("which node")).toBe("Checked for node");
 		expect(done("command -v gh")).toBe("Checked for gh");
 	});

@@ -255,7 +255,7 @@ function Shell() {
 				<Stack.Screen name="session/[id]" options={{ title: "Session" }} />
 				{/* The pages pushed over the board lay out under the clear glass bar on
 				    iOS 26 and later, each insetting its own content (see `useGlassBarInset`). */}
-				<Stack.Screen name="review/[sessionId]" options={{ title: "Pull request", ...GLASS_HEADER_OPTIONS }} />
+				<Stack.Screen name="review/[sessionId]" options={{ title: "Merge request", ...GLASS_HEADER_OPTIONS }} />
 				<Stack.Screen name="reviewer/[reviewId]" options={{ title: "Reviewer", ...GLASS_HEADER_OPTIONS }} />
 				<Stack.Screen name="shell/[handleId]" options={{ title: "Worktree shell", ...GLASS_HEADER_OPTIONS }} />
 				{/* An Orchestrator Cloud session's sandbox shell, the cloud's worktree shell. */}
@@ -323,7 +323,7 @@ function Shell() {
 				<Stack.Screen name="project/[id]" options={{ title: "Project", ...GLASS_HEADER_OPTIONS }} />
 				{/* Pull Requests opens from the board's header on iOS (a tab on
 				    Android), a page pushed over the board like Settings. */}
-				<Stack.Screen name="prs" options={{ headerShown: false, title: "Pull Requests", contentStyle: { backgroundColor: t.bgBase }, ...navigatorHostOptions() }} />
+				<Stack.Screen name="prs" options={{ headerShown: false, title: "Merge Requests", contentStyle: { backgroundColor: t.bgBase }, ...navigatorHostOptions() }} />
 				{/* Titled though its header is hidden: the pair page pushed over it
 				    takes this as its back button's name, which was the route's
 				    "onboarding" without one. */}

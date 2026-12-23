@@ -1596,7 +1596,7 @@ function LinkedPRCard({ external, pr }: { external: boolean; pr: SessionPRRefere
 			<div className="flex min-w-0 items-center justify-between gap-2">
 				<ProductExternalLink className="inline-flex min-w-0 items-center gap-1 font-mono text-xs font-medium text-settings-label underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60" href={pr.url}>
 					<GitPullRequest className="size-icon-sm shrink-0" aria-hidden="true" />
-					<span className="truncate">{pr.host}/{pr.repo} {pr.provider === "gitlab" ? "MR" : "PR"} #{pr.number}</span>
+					<span className="truncate">{pr.host}/{pr.repo} MR #{pr.number}</span>
 					<ArrowUpRight aria-hidden="true" className="size-icon-xs shrink-0" />
 				</ProductExternalLink>
 				<CopyButton compact label={t("link.copy")} text={pr.url} />
@@ -2170,7 +2170,7 @@ function PRViewSummaryCard({
 	const titleLabel = (
 		<>
 			{/* The chips above name the repository in full on hover; here its short name leaves room for the title. */}
-			<span className="font-medium">{viewModel.repositoryLabel ? `${prRepositoryShortName(viewModel.repositoryLabel)} ` : ""}PR #{pr.number}</span>
+			<span className="font-medium">{viewModel.repositoryLabel ? `${prRepositoryShortName(viewModel.repositoryLabel)} ` : ""}MR #{pr.number}</span>
 			{pr.title ? <span> {pr.title}</span> : null}
 			{/* The icon carries the state; keep it for screen readers. */}
 			<span className="sr-only"> {viewModel.stateLabel}</span>
@@ -2701,14 +2701,14 @@ export function ActivityTimeline({ hostId, prs, session }: { hostId?: string; pr
 function PRTimelineLink({ pr, verb }: { pr: SessionPRSummary; verb: string }) {
 	return (
 		<AppLink
-			aria-label={`${verb} PR #${pr.number}`}
+			aria-label={`${verb} MR #${pr.number}`}
 			className="inline-flex min-w-0 items-center gap-1 rounded-xs text-foreground underline-offset-2 transition-colors hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent/50"
 			href={prBrowserUrl(pr)}
 			rel="noopener noreferrer"
 			target="_blank"
 		>
 			<span>{verb} </span>
-			<b>PR #{pr.number}</b>
+			<b>MR #{pr.number}</b>
 			<ArrowUpRight aria-hidden="true" className="size-icon-xs shrink-0" strokeWidth={2} />
 		</AppLink>
 	);

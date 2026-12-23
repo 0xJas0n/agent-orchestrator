@@ -525,9 +525,9 @@ func newSessionDeleteCommand(ctx *commandContext) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete <id>",
 		Short: "Permanently delete a terminated session",
-		Long: "Permanently delete a terminated session's record and its Orchestrator history (conversation, PR facts and attachments). " +
+		Long: "Permanently delete a terminated session's record and its Orchestrator history (conversation, MR facts and attachments). " +
 			"Its artifact files are kept, view only, on the Artifacts page, the way the desktop app keeps them; pass --delete-artifacts to delete them too. " +
-			"The session must be terminated and its worktree cleaned up first (ao session cleanup, or --cleanup). Git branches, pull requests and agent account usage totals are kept.",
+			"The session must be terminated and its worktree cleaned up first (ao session cleanup, or --cleanup). Git branches, merge requests and agent account usage totals are kept.",
 		Args: oneSessionIDArg,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := normalizeSessionID(args[0])
@@ -553,24 +553,24 @@ func newSessionClaimPRCommand(ctx *commandContext) *cobra.Command {
 	var review bool
 	cmd := &cobra.Command{
 		Use:   "claim-pr [<session-id>] <pr-ref>",
-		Short: "Attach an existing PR to a session",
-		Long: "Attach an existing PR to a session. When session-id is omitted, the current session is read from AO_SESSION_ID.\n\n" +
-			"Claiming updates PR ownership metadata only; it does not check out the PR branch. Verify the workspace branch and HEAD before editing.\n\n" +
-			"With --review, the session claims someone else's PR to review it, not to work on it. It implies --no-takeover, so it never takes the PR from a session working on it. Before the claim, Orchestrator turns off the session's " +
-			"automatic fixing of CI failures, merge conflicts and review comments, and its native auto-review, so none of the PR's feedback reaches the agent. " +
-			"These are the session's \"Automatically fix\" switches, so they cover every PR it owns; use one session per review. " +
-			"To take the PR over later, claim it again with --review=false, which turns CI and review-comment fixing back on. " +
-			"Review comments posted while fixing was off are not sent, so read them on the PR.",
+		Short: "Attach an existing MR to a session",
+		Long: "Attach an existing MR to a session. When session-id is omitted, the current session is read from AO_SESSION_ID.\n\n" +
+			"Claiming updates MR ownership metadata only; it does not check out the MR branch. Verify the workspace branch and HEAD before editing.\n\n" +
+			"With --review, the session claims someone else's MR to review it, not to work on it. It implies --no-takeover, so it never takes the MR from a session working on it. Before the claim, Orchestrator turns off the session's " +
+			"automatic fixing of CI failures, merge conflicts and review comments, and its native auto-review, so none of the MR's feedback reaches the agent. " +
+			"These are the session's \"Automatically fix\" switches, so they cover every MR it owns; use one session per review. " +
+			"To take the MR over later, claim it again with --review=false, which turns CI and review-comment fixing back on. " +
+			"Review comments posted while fixing was off are not sent, so read them on the MR.",
 		Example: `  # From inside a worker session
   ao session claim-pr 88
 
   # Target a session explicitly
   ao session claim-pr mer-3 88
 
-  # Review someone else's PR without the agent acting on its feedback
+  # Review someone else's MR without the agent acting on its feedback
   ao session claim-pr 88 --no-takeover --review
 
-  # Take that PR over
+  # Take that MR over
   ao session claim-pr 88 --review=false`,
 		Args: func(cmd *cobra.Command, args []string) error {
 			if err := cobra.RangeArgs(1, 2)(cmd, args); err != nil {
@@ -591,8 +591,8 @@ func newSessionClaimPRCommand(ctx *commandContext) *cobra.Command {
 		},
 	}
 	addSessionProjectFlag(cmd.Flags(), &opts.project, "Project id to scope the lookup")
-	cmd.Flags().BoolVar(&opts.noTakeover, "no-takeover", false, "Refuse if another active session owns the PR")
-	cmd.Flags().BoolVar(&review, "review", false, "Claim to review someone else's PR: turn off automatic CI and review-comment fixing and native auto-review first, and refuse if another active session owns it (implies --no-takeover). --review=false turns fixing back on to take it over")
+	cmd.Flags().BoolVar(&opts.noTakeover, "no-takeover", false, "Refuse if another active session owns the MR")
+	cmd.Flags().BoolVar(&review, "review", false, "Claim to review someone else's MR: turn off automatic CI and review-comment fixing and native auto-review first, and refuse if another active session owns it (implies --no-takeover). --review=false turns fixing back on to take it over")
 	ctx.bindJSON(cmd, &opts.json)
 	return cmd
 }
@@ -786,12 +786,12 @@ func (c *commandContext) fetchProjectDetails(ctx context.Context, id string) (pr
 func writeClaimPRResult(cmd *cobra.Command, res claimPRResponse, review *bool) error {
 	out := cmd.OutOrStdout()
 	if len(res.PRs) == 0 {
-		if _, err := fmt.Fprintf(out, "session %s claimed PR\n", res.SessionID); err != nil {
+		if _, err := fmt.Fprintf(out, "session %s claimed MR\n", res.SessionID); err != nil {
 			return err
 		}
 	} else {
 		pr := res.PRs[0]
-		if _, err := fmt.Fprintf(out, "session %s claimed PR #%d\n", res.SessionID, pr.Number); err != nil {
+		if _, err := fmt.Fprintf(out, "session %s claimed MR #%d\n", res.SessionID, pr.Number); err != nil {
 			return err
 		}
 		if _, err := fmt.Fprintf(out, "  pr:       %s\n", pr.URL); err != nil {
@@ -812,9 +812,9 @@ func writeClaimPRResult(cmd *cobra.Command, res claimPRResponse, review *bool) e
 	switch {
 	case review == nil:
 	case *review:
-		_, err = fmt.Fprintln(out, "  reviewing: automatic fixing of CI failures, merge conflicts and review comments and native auto-review are off. It is not the user's PR; do not change it unless the user asks.")
+		_, err = fmt.Fprintln(out, "  reviewing: automatic fixing of CI failures, merge conflicts and review comments and native auto-review are off. It is not the user's MR; do not change it unless the user asks.")
 	default:
-		_, err = fmt.Fprintln(out, "  taken over: automatic fixing of CI failures, merge conflicts and review comments is on. Review comments posted while it was off were not sent; read them on the PR.")
+		_, err = fmt.Fprintln(out, "  taken over: automatic fixing of CI failures, merge conflicts and review comments is on. Review comments posted while it was off were not sent; read them on the MR.")
 	}
 	return err
 }

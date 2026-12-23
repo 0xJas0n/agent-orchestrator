@@ -37,8 +37,8 @@ const ready: SessionPRSummary = { ...summary, headSha: "head-1", repo: "upstream
 
 describe.each([
 	["classic card", { developerMode: false, prView: false }],
-	["PR view card", { developerMode: true, prView: true }],
-])("a Cloud pull request's merge control (%s)", (_name, uiState) => {
+	["MR view card", { developerMode: true, prView: true }],
+])("a Cloud merge request's merge control (%s)", (_name, uiState) => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		useUiStore.setState(uiState);
@@ -47,31 +47,31 @@ describe.each([
 
 	it("merges in AO when the person can write and AO can merge as them", () => {
 		renderCard({ ...ready, mergeAccess: { permission: "write", via: "ao" } });
-		expect(screen.getByRole("button", { name: "Merge PR #7" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Merge MR #7" })).toBeTruthy();
 		expect(screen.queryByText("Merge on GitHub")).toBeNull();
 	});
 
 	it("sends a person with write access to GitHub when AO can't merge there", () => {
 		renderCard({ ...ready, mergeAccess: { permission: "write", via: "github" } });
-		expect(screen.queryByRole("button", { name: "Merge PR #7" })).toBeNull();
-		const link = screen.getByRole("link", { name: "Merge PR #7 on GitHub" });
+		expect(screen.queryByRole("button", { name: "Merge MR #7" })).toBeNull();
+		const link = screen.getByRole("link", { name: "Merge MR #7 on GitHub" });
 		expect(link.getAttribute("href")).toBe(prUrl);
 		expect(link.textContent).toContain("Merge on GitHub");
 	});
 
-	it("offers Merge on GitHub only once the PR is ready", () => {
+	it("offers Merge on GitHub only once the MR is ready", () => {
 		renderCard({ ...ready, ci: { ...ready.ci, state: "failing" }, mergeAccess: { permission: "write", via: "github" } });
-		expect(screen.queryByRole("link", { name: "Merge PR #7 on GitHub" })).toBeNull();
-		expect(screen.queryByRole("button", { name: "Merge PR #7" })).toBeNull();
+		expect(screen.queryByRole("link", { name: "Merge MR #7 on GitHub" })).toBeNull();
+		expect(screen.queryByRole("button", { name: "Merge MR #7" })).toBeNull();
 	});
 
 	it("tells a person without write access a maintainer has to merge it, checks and reviews still shown", () => {
 		renderCard({ ...ready, ci: { ...ready.ci, state: "failing" }, mergeAccess: { permission: "read", via: "none" } });
-		expect(screen.queryByRole("button", { name: "Merge PR #7" })).toBeNull();
+		expect(screen.queryByRole("button", { name: "Merge MR #7" })).toBeNull();
 		// The note is its own line under the merge status; the action beside it is one button, as compact as Merge.
 		expect(screen.getByTestId("pr-merge-maintainer").textContent).toBe("Waiting for a maintainer to merge");
 		const open = screen.getByTestId("pr-merge-maintainer-open");
-		expect(open.getAttribute("aria-label")).toBe("Open PR #7");
+		expect(open.getAttribute("aria-label")).toBe("Open MR #7");
 		expect(open.textContent).toContain("Open on GitHub");
 		expect(open.getAttribute("href")).toBe(prUrl);
 		expect(screen.getAllByText(/check/i).length).toBeGreaterThan(0);
@@ -79,10 +79,10 @@ describe.each([
 
 	it("keeps today's Merge when the permission is unknown but AO can merge, or the control plane doesn't say", () => {
 		const { unmount } = renderCard({ ...ready, mergeAccess: { permission: "unknown", via: "ao" } });
-		expect(screen.getByRole("button", { name: "Merge PR #7" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Merge MR #7" })).toBeTruthy();
 		unmount();
 		renderCard(ready);
-		expect(screen.getByRole("button", { name: "Merge PR #7" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Merge MR #7" })).toBeTruthy();
 	});
 
 	// The control plane could not read the person's permission (no token of
@@ -91,12 +91,12 @@ describe.each([
 	// GitHub refused the merge (the person lost write access since the card
 	// was read): the control plane's reason shows, and the card reads the PR
 	// again, which now says a maintainer has to merge it.
-	it("shows the refusal and reads the PR again when the control plane refuses the merge", async () => {
+	it("shows the refusal and reads the MR again when the control plane refuses the merge", async () => {
 		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 		const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 		client.mergePullRequest.mockRejectedValue(new Error("You don't have write access to upstream/repo; a maintainer has to merge it."));
 		renderCard({ ...ready, mergeAccess: { permission: "write", via: "ao" } }, "org-1", queryClient);
-		fireEvent.click(screen.getByRole("button", { name: "Merge PR #7" }));
+		fireEvent.click(screen.getByRole("button", { name: "Merge MR #7" }));
 		// The classic card confirms first.
 		const confirm = screen.queryByRole("button", { name: "Merge" });
 		if (confirm) fireEvent.click(confirm);
@@ -104,7 +104,7 @@ describe.each([
 		expect(invalidate).toHaveBeenCalledWith({ queryKey: ["cloud-session-scm-summary", "https://cp.test", "org-1", "s1"] });
 	});
 
-	it("ignores mergeAccess on a local PR", () => {
+	it("ignores mergeAccess on a local MR", () => {
 		// No Cloud organization: a local session's card ("" since undefined
 		// takes renderCard's default).
 		renderCard({ ...ready, mergeAccess: { permission: "read", via: "none" } }, "");
@@ -112,7 +112,7 @@ describe.each([
 		expect(screen.queryByText("Merge on GitHub")).toBeNull();
 	});
 
-	it("shows no maintainer note on a merged PR", () => {
+	it("shows no maintainer note on a merged MR", () => {
 		renderCard({ ...ready, state: "merged", mergeAccess: { permission: "read", via: "none" } });
 		expect(screen.queryByTestId("pr-merge-maintainer")).toBeNull();
 		expect(screen.queryByTestId("pr-merge-maintainer-open")).toBeNull();
@@ -123,13 +123,13 @@ describe.each([
 	// doesn't say which, so the tooltip names both.
 	it("explains Merge on GitHub in words true whether the App is missing or the owner hasn't connected GitHub", () => {
 		renderCard({ ...ready, mergeAccess: { permission: "write", via: "github" } });
-		const title = screen.getByRole("link", { name: "Merge PR #7 on GitHub" }).getAttribute("title");
-		expect(title).toBe("AO can't merge on upstream/repo (its GitHub App isn't installed there, or the session's owner hasn't connected GitHub), so merge this PR on GitHub.");
+		const title = screen.getByRole("link", { name: "Merge MR #7 on GitHub" }).getAttribute("title");
+		expect(title).toBe("AO can't merge on upstream/repo (its GitHub App isn't installed there, or the session's owner hasn't connected GitHub), so merge this MR on GitHub.");
 	});
 
 	// The status wording itself is prCardPresentation's (pr-display tests);
 	// the card must not call this PR ready to merge anywhere.
-	it("never calls a ready PR only a maintainer can merge ready to merge", () => {
+	it("never calls a ready MR only a maintainer can merge ready to merge", () => {
 		renderCard({ ...ready, mergeAccess: { permission: "read", via: "none" } });
 		expect(document.body.textContent).not.toContain("Ready to merge");
 		expect(screen.getByTestId("pr-merge-maintainer").textContent).toBe("Waiting for a maintainer to merge");
@@ -137,7 +137,7 @@ describe.each([
 
 	it("sends an unknown permission to GitHub when AO can't merge there", () => {
 		renderCard({ ...ready, mergeAccess: { permission: "unknown", via: "github" } });
-		expect(screen.queryByRole("button", { name: "Merge PR #7" })).toBeNull();
+		expect(screen.queryByRole("button", { name: "Merge MR #7" })).toBeNull();
 		expect(screen.getByRole("link", { name: /merge.*on github/i }).getAttribute("href")).toBe(prUrl);
 		expect(client.mergePullRequest).not.toHaveBeenCalled();
 	});

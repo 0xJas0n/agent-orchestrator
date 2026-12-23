@@ -298,17 +298,17 @@ func (s *Service) RequestRereview(ctx context.Context, workerID domain.SessionID
 		return err
 	}
 	if len(prs) == 0 {
-		return errors.Errorf("%w: worker %q has no PR", ErrInvalid, workerID)
+		return errors.Errorf("%w: worker %q has no MR", ErrInvalid, workerID)
 	}
 	pr, ok := selectRereviewPR(prs, prURL)
 	if !ok {
-		return errors.Errorf("%w: pull request is not tracked for worker %q", ErrNotFound, workerID)
+		return errors.Errorf("%w: merge request is not tracked for worker %q", ErrNotFound, workerID)
 	}
 	if pr.Closed || pr.Merged {
-		return errors.Errorf("%w: pull request is not open", ErrInvalid)
+		return errors.Errorf("%w: merge request is not open", ErrInvalid)
 	}
 	if !reviewerReviewedPR(ctx, s.store, pr.URL, reviewer) {
-		return errors.Errorf("%w: reviewer %q has not reviewed this PR", ErrInvalid, reviewer)
+		return errors.Errorf("%w: reviewer %q has not reviewed this MR", ErrInvalid, reviewer)
 	}
 	ref, err := reviewRequestRef(pr)
 	if err != nil {
@@ -387,7 +387,7 @@ func reviewRequestRef(pr domain.PullRequest) (ports.SCMPRRef, error) {
 		}
 	}
 	if pr.Number <= 0 || repo.Provider == "" || repo.Owner == "" || repo.Name == "" {
-		return ports.SCMPRRef{}, errors.Errorf("invalid pull request reference")
+		return ports.SCMPRRef{}, errors.Errorf("invalid merge request reference")
 	}
 	return ports.SCMPRRef{Repo: repo, Number: pr.Number, URL: pr.URL}, nil
 }
@@ -441,7 +441,7 @@ func (s *Service) ResolveReviewComment(ctx context.Context, workerID domain.Sess
 	}
 	pr, ok := selectRereviewPR(prs, prURL)
 	if !ok {
-		return errors.Errorf("%w: pull request is not tracked for worker %q", ErrNotFound, workerID)
+		return errors.Errorf("%w: merge request is not tracked for worker %q", ErrNotFound, workerID)
 	}
 	comments, err := s.store.ListPRComments(ctx, pr.URL)
 	if err != nil {
@@ -455,7 +455,7 @@ func (s *Service) ResolveReviewComment(ctx context.Context, workerID domain.Sess
 		}
 	}
 	if target.ThreadID == "" {
-		return errors.Errorf("%w: review comment is not tracked for this PR", ErrNotFound)
+		return errors.Errorf("%w: review comment is not tracked for this MR", ErrNotFound)
 	}
 	if target.Resolved {
 		// Already resolved on the provider; make sure the thread row agrees.
@@ -644,12 +644,12 @@ func (s *Service) attachBranchPR(ctx context.Context, workerID domain.SessionID)
 		// Nothing is tracked, so the review cannot go ahead; say the lookup
 		// failed rather than that the branch has no PR.
 		slog.Default().WarnContext(ctx, "review trigger: find PR on worker branch failed", "session", workerID, "err", err)
-		return false, errors.Errorf("%w: Orchestrator is not tracking an open PR for worker %q yet and could not look up open PRs from its branch (%w); if you just opened one, run `ao review trigger %s --pr <url>` with that PR's URL", ErrInvalid, workerID, err, workerID)
+		return false, errors.Errorf("%w: Orchestrator is not tracking an open MR for worker %q yet and could not look up open MRs from its branch (%w); if you just opened one, run `ao review trigger %s --pr <url>` with that MR's URL", ErrInvalid, workerID, err, workerID)
 	}
 	switch len(found.Own) {
 	case 0:
 		if len(found.OtherAuthor) > 0 {
-			return false, errors.Errorf("%w: Orchestrator is not tracking an open PR for worker %q yet; found a PR from another author on its branch, which Orchestrator does not attach automatically; to review it anyway, run %s", ErrInvalid, workerID, retryCommands(workerID, found.OtherAuthor))
+			return false, errors.Errorf("%w: Orchestrator is not tracking an open MR for worker %q yet; found an MR from another author on its branch, which Orchestrator does not attach automatically; to review it anyway, run %s", ErrInvalid, workerID, retryCommands(workerID, found.OtherAuthor))
 		}
 		return true, nil
 	case 1:
@@ -657,11 +657,11 @@ func (s *Service) attachBranchPR(ctx context.Context, workerID domain.SessionID)
 		// found, so a not-found or not-open error does not read as a miss.
 		prURL := found.Own[0]
 		if err := s.prRefresher.RefreshPR(ctx, workerID, prURL); err != nil {
-			return false, errors.Errorf("found PR %s on worker %q's branch but could not attach it: %w; run `ao review trigger %s --pr %s` to try again", prURL, workerID, err, workerID, prURL)
+			return false, errors.Errorf("found MR %s on worker %q's branch but could not attach it: %w; run `ao review trigger %s --pr %s` to try again", prURL, workerID, err, workerID, prURL)
 		}
 		return false, nil
 	}
-	return false, errors.Errorf("%w: worker %q has %d open PRs from its branch that Orchestrator does not track yet; name one: %s", ErrInvalid, workerID, len(found.Own), retryCommands(workerID, found.Own))
+	return false, errors.Errorf("%w: worker %q has %d open MRs from its branch that Orchestrator does not track yet; name one: %s", ErrInvalid, workerID, len(found.Own), retryCommands(workerID, found.Own))
 }
 
 // retryCommands lists the `ao review trigger --pr` command for each URL.

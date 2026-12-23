@@ -7,8 +7,8 @@ const ACTION_LABELS: Record<string, string> = {
 	"session.renamed": "Renamed a session",
 	"session.restored": "Restored a session",
 	"session.agent_switched": "Switched the agent",
-	"pull_request.claimed": "Claimed a pull request",
-	"pull_request.created": "Created a pull request",
+	"pull_request.claimed": "Claimed a merge request",
+	"pull_request.created": "Created a merge request",
 };
 
 const ACTION_COUNTS: Record<string, (count: number) => string> = {
@@ -17,8 +17,8 @@ const ACTION_COUNTS: Record<string, (count: number) => string> = {
 	"session.renamed": (n) => `Renamed ${n} ${n === 1 ? "session" : "sessions"}`,
 	"session.restored": (n) => `Restored ${n} ${n === 1 ? "session" : "sessions"}`,
 	"session.agent_switched": (n) => `Switched the agent ${n} ${n === 1 ? "time" : "times"}`,
-	"pull_request.claimed": (n) => `Claimed ${n} ${n === 1 ? "pull request" : "pull requests"}`,
-	"pull_request.created": (n) => `Created ${n} ${n === 1 ? "pull request" : "pull requests"}`,
+	"pull_request.claimed": (n) => `Claimed ${n} ${n === 1 ? "merge request" : "merge requests"}`,
+	"pull_request.created": (n) => `Created ${n} ${n === 1 ? "merge request" : "merge requests"}`,
 };
 
 function actionName(activity: StepActivity): string {

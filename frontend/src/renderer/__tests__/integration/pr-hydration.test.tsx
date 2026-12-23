@@ -213,41 +213,41 @@ beforeEach(() => {
 	respondWithProjectAndPRs();
 });
 
-describe("PR hydration for a normal project (#251)", () => {
-	it("renders Board card PR numbers with lifecycle statuses only instead of 'no PR yet'", async () => {
+describe("MR hydration for a normal project (#251)", () => {
+	it("renders Board card MR numbers with lifecycle statuses only instead of 'no MR yet'", async () => {
 		renderWithProviders(<SessionsBoard />);
 
-		expect(await screen.findByRole("link", { name: "PR #278 open" })).toHaveAttribute(
+		expect(await screen.findByRole("link", { name: "MR #278 open" })).toHaveAttribute(
 			"href",
 			"https://github.com/aoagents/ReverbCode/pull/278",
 		);
-		expect(screen.getByRole("link", { name: "PR #279 draft" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "MR #279 draft" })).toHaveAttribute(
 			"href",
 			"https://github.com/aoagents/ReverbCode/pull/279",
 		);
-		expect(screen.getByRole("link", { name: "PR #280 open" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "MR #280 open" })).toHaveAttribute(
 			"href",
 			"https://github.com/aoagents/ReverbCode/pull/280",
 		);
-		expect(screen.getByRole("link", { name: "PR #281 merged" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "MR #281 merged" })).toHaveAttribute(
 			"href",
 			"https://github.com/aoagents/ReverbCode/pull/281",
 		);
-		expect(screen.getByRole("link", { name: "PR #282 closed" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "MR #282 closed" })).toHaveAttribute(
 			"href",
 			"https://github.com/aoagents/ReverbCode/pull/282",
 		);
 		expect(screen.queryByText("review pending")).not.toBeInTheDocument();
 		expect(screen.queryByText("CI")).not.toBeInTheDocument();
 		expect(screen.queryByText("Needs attention")).not.toBeInTheDocument();
-		expect(screen.queryByText("no PR yet")).not.toBeInTheDocument();
+		expect(screen.queryByText("no MR yet")).not.toBeInTheDocument();
 	});
 
-	it("links Board attention states to PR fallback and merge conflict targets", async () => {
+	it("links Board attention states to MR fallback and merge conflict targets", async () => {
 		respondWithAttentionPR();
 		renderWithProviders(<SessionsBoard />);
 
-		expect(await screen.findByRole("link", { name: "PR #278 open" })).toHaveAttribute(
+		expect(await screen.findByRole("link", { name: "MR #278 open" })).toHaveAttribute(
 			"href",
 			"https://github.com/aoagents/ReverbCode/pull/278",
 		);

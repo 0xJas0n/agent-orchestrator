@@ -269,10 +269,10 @@ describe("Workers header", () => {
 
 	// The header is the native bar's: its title comes from the tab's stack, and
 	// its actions are bar items the page declares, not a row drawn in the page.
-	it("declares Settings, Pull Requests and Notifications as trailing header items", () => {
+	it("declares Settings, Merge Requests and Notifications as trailing header items", () => {
 		act(() => { renderer = create(<FleetScreen />); });
 		const [settings, prs, notifications] = headerButtons();
-		expect([settings, prs, notifications].map((button) => button.props.accessibilityLabel)).toEqual(["Settings", "Pull Requests", "Notifications"]);
+		expect([settings, prs, notifications].map((button) => button.props.accessibilityLabel)).toEqual(["Settings", "Merge Requests", "Notifications"]);
 		act(() => prs.props.onPress());
 		expect(fixtures.navigate).toHaveBeenCalledWith("/prs");
 		expect(notifications.findAllByType("StackToolbarBadge" as never)).toHaveLength(0);
@@ -569,17 +569,17 @@ describe("Workers spawn action", () => {
 	// settings and alerts in its header, and hands the button its own filters.
 	it("starts a task from the tab bar's button on the board's own filters", () => {
 		act(() => { renderer = create(<FleetScreen />); });
-		expect(toolbar("right")!.findAllByType("StackToolbarButton" as never).map((node) => node.props.accessibilityLabel)).toEqual(["Settings", "Pull Requests", "Notifications"]);
+		expect(toolbar("right")!.findAllByType("StackToolbarButton" as never).map((node) => node.props.accessibilityLabel)).toEqual(["Settings", "Merge Requests", "Notifications"]);
 		act(() => startNewTask(() => fixtures.push("/spawn")));
 		expect(fixtures.push).toHaveBeenCalledWith({ pathname: "/spawn", params: { hostId: "mac" } });
 	});
 
 	// Android lays its header out as iOS does: New task is the board bar's
 	// round button, and Settings and Pull Requests open from the header.
-	it("keeps Settings and Pull Requests in the Android header, and floats no button", () => {
+	it("keeps Settings and Merge Requests in the Android header, and floats no button", () => {
 		fixtures.platform = "android";
 		act(() => { renderer = create(<FleetScreen />); });
-		expect(toolbar("right")!.findAllByType("StackToolbarButton" as never).map((node) => node.props.accessibilityLabel)).toEqual(["Settings", "Pull Requests", "Notifications"]);
+		expect(toolbar("right")!.findAllByType("StackToolbarButton" as never).map((node) => node.props.accessibilityLabel)).toEqual(["Settings", "Merge Requests", "Notifications"]);
 		act(() => startNewTask(() => fixtures.push("/spawn")));
 		expect(fixtures.push).toHaveBeenCalledWith({ pathname: "/spawn", params: { hostId: "mac" } });
 	});

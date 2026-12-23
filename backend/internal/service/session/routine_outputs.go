@@ -71,7 +71,7 @@ func (s *Service) adoptRoutineArtifacts(ctx context.Context, worker domain.Sessi
 func (s *Service) withRoutinePRs(ctx context.Context, id domain.SessionID, outputs []domain.ReportOutput) []domain.ReportOutput {
 	prs, err := s.listPRFacts(ctx, id)
 	if err != nil {
-		s.warnRoutineOutputs("routine outputs: list PRs", "worker", id, "err", err)
+		s.warnRoutineOutputs("routine outputs: list MRs", "worker", id, "err", err)
 		return outputs
 	}
 	for _, pr := range prs {

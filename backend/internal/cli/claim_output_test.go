@@ -20,8 +20,8 @@ func TestClaimCommandsCheckoutOutput(t *testing.T) {
 		wantCheckout  string
 	}{
 		{"metadata only", false, false, "not performed; workspace unchanged"},
-		{"checkout reported by daemon", true, false, "switched to PR branch"},
-		{"metadata only without PR facts", false, true, "not performed; workspace unchanged"},
+		{"checkout reported by daemon", true, false, "switched to MR branch"},
+		{"metadata only without MR facts", false, true, "not performed; workspace unchanged"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := setConfigEnv(t)
@@ -63,7 +63,7 @@ func TestClaimCommandsCheckoutOutput(t *testing.T) {
 						}
 					}
 				}
-				if strings.Contains(out, "already on PR branch") || strings.Contains(out, "switched to PR branch") != tc.branchChanged {
+				if strings.Contains(out, "already on MR branch") || strings.Contains(out, "switched to MR branch") != tc.branchChanged {
 					t.Errorf("%v output contradicts branchChanged=%t: %s", args, tc.branchChanged, out)
 				}
 			}
@@ -89,7 +89,7 @@ func TestClaimCommandsHelpDocumentsMetadataOnly(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(out, "metadata only") || !strings.Contains(out, "does not check out the PR branch") {
+		if !strings.Contains(out, "metadata only") || !strings.Contains(out, "does not check out the MR branch") {
 			t.Errorf("%v help must explain metadata-only claiming: %s", args, out)
 		}
 	}

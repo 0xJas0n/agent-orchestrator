@@ -3158,7 +3158,7 @@ describe("Sidebar", () => {
 		await user.keyboard("{Escape}");
 	});
 
-	it("warns when removing a project would hide open pull requests", async () => {
+	it("warns when removing a project would hide open merge requests", async () => {
 		const user = userEvent.setup();
 		const workspaceWithPullRequests = {
 			...workspace,
@@ -3181,11 +3181,11 @@ describe("Sidebar", () => {
 		await user.click(await screen.findByRole("menuitem", { name: "Remove project" }));
 
 		expect(await screen.findByRole("dialog", { name: "Remove project" })).toHaveTextContent(
-			"2 open pull requests belong to this project. Removing it will hide those pull requests from Orchestrator, but will not close them.",
+			"2 open merge requests belong to this project. Removing it will hide those merge requests from Orchestrator, but will not close them.",
 		);
 	});
 
-	it("nests a stacked session under the session whose PR it is based on", () => {
+	it("nests a stacked session under the session whose MR it is based on", () => {
 		renderSidebar({
 			workspaces: [{
 				...workspace,
@@ -3196,7 +3196,7 @@ describe("Sidebar", () => {
 			}],
 		});
 		const rows = within(screen.getByTestId("session-list-proj-1")).getAllByRole("button", { name: /^Open / });
-		expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual(["Open fix login · Bottom of a PR stack", "Open settings page · Stacked on #7"]);
+		expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual(["Open fix login · Bottom of an MR stack", "Open settings page · Stacked on #7"]);
 		expect(screen.getByRole("button", { name: "Open settings page · Stacked on #7" })).toBeInTheDocument();
 		expect(screen.getAllByTestId("sidebar-stack-elbow")).toHaveLength(1);
 	});
@@ -4102,7 +4102,7 @@ describe("Sidebar", () => {
 		await waitFor(() => expect(screen.queryByTestId("board-session-card")).not.toBeInTheDocument());
 	});
 
-	it("opens a PR from the preview card in its tab beside the chat with Developer Mode off", async () => {
+	it("opens an MR from the preview card in its tab beside the chat with Developer Mode off", async () => {
 		const user = userEvent.setup();
 		const openExternal = vi.spyOn(aoBridge.app, "openExternal").mockResolvedValue(undefined);
 		renderSidebar({
@@ -4115,7 +4115,7 @@ describe("Sidebar", () => {
 		await user.hover(screen.getByLabelText("Open pr task"));
 		const card = await screen.findByTestId("board-session-card");
 		const tabs = renderHook(() => usePRTabs("proj-1-pr"));
-		await user.click(within(card).getByRole("link", { name: /PR #7/ }));
+		await user.click(within(card).getByRole("link", { name: /MR #7/ }));
 
 		expect(tabs.result.current).toMatchObject({ sidebar: { url: sidebarPR().url }, open: [] });
 		expect(navigateMock).toHaveBeenCalledWith(expect.objectContaining({ params: expect.objectContaining({ sessionId: "proj-1-pr" }) }));
@@ -4123,7 +4123,7 @@ describe("Sidebar", () => {
 		await waitFor(() => expect(screen.queryByTestId("board-session-card")).not.toBeInTheDocument());
 	});
 
-	it("still opens a PR from the preview card in the browser on a modified click", async () => {
+	it("still opens an MR from the preview card in the browser on a modified click", async () => {
 		const user = userEvent.setup();
 		const openExternal = vi.spyOn(aoBridge.app, "openExternal").mockResolvedValue(undefined);
 		renderSidebar({
@@ -4136,7 +4136,7 @@ describe("Sidebar", () => {
 		await user.hover(screen.getByLabelText("Open pr task"));
 		const card = await screen.findByTestId("board-session-card");
 		const tabs = renderHook(() => usePRTabs("proj-1-pr"));
-		fireEvent.click(within(card).getByRole("link", { name: /PR #7/ }), { metaKey: true });
+		fireEvent.click(within(card).getByRole("link", { name: /MR #7/ }), { metaKey: true });
 
 		await waitFor(() => expect(openExternal).toHaveBeenCalledWith(sidebarPR().url));
 		expect(tabs.result.current.sidebar).toBeUndefined();

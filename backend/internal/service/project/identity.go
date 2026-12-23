@@ -84,16 +84,16 @@ func (m *Service) SetIdentity(ctx context.Context, id domain.ProjectID, in SetId
 	}
 	if in.PRWatch != nil {
 		if *in.PRWatch && identity.Objective == "" {
-			return Project{}, apierr.Invalid("OBJECTIVE_REQUIRED", "PR watch needs an objective first", nil)
+			return Project{}, apierr.Invalid("OBJECTIVE_REQUIRED", "MR watch needs an objective first", nil)
 		}
 		identity.PRWatch = *in.PRWatch
 	}
 	if in.PRWatchLimit != nil {
 		if *in.PRWatchLimit < 1 || *in.PRWatchLimit > domain.MaxWatchedPRs {
-			return Project{}, apierr.Invalid("INVALID_PR_WATCH_LIMIT", fmt.Sprintf("The PR watch limit must be between 1 and %d", domain.MaxWatchedPRs), nil)
+			return Project{}, apierr.Invalid("INVALID_PR_WATCH_LIMIT", fmt.Sprintf("The MR watch limit must be between 1 and %d", domain.MaxWatchedPRs), nil)
 		}
 		if identity.Objective == "" {
-			return Project{}, apierr.Invalid("OBJECTIVE_REQUIRED", "A PR watch limit needs an objective first", nil)
+			return Project{}, apierr.Invalid("OBJECTIVE_REQUIRED", "An MR watch limit needs an objective first", nil)
 		}
 		identity.PRWatchLimit = *in.PRWatchLimit
 	}

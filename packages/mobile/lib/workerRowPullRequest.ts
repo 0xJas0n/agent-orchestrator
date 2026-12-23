@@ -141,9 +141,9 @@ export function workerRowAccessibilityLabel({ title, project, indicator, display
 			? "Merging"
 			: indicator
 				? INDICATOR_WORDS[indicator]
-				: displayStatus || statusLabel;
+				: displayStatus?.replace("base PR", "base MR") || statusLabel;
 	const parts = unread ? [title, "Unread", state] : [title, state];
-	if (pr) parts.push(`Pull request ${pr.number}, ${pr.merging ? "merging" : pr.lifecycle}${pullRequestMoreWords(pr)}`);
+	if (pr) parts.push(`Merge request ${pr.number}, ${pr.merging ? "merging" : pr.lifecycle}${pullRequestMoreWords(pr)}`);
 	// One sentence for where it runs: "web on Studio", not "web. on Studio".
 	parts.push(machine ? `${project} on ${machine}` : project);
 	if (updated) parts.push(`Updated ${spokenAge(updated)}`);

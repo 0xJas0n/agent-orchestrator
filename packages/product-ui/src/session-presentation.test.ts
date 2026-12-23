@@ -92,7 +92,7 @@ describe("session presentation", () => {
 
 	it("has exactly one translation key for every daemon display status", () => {
 		for (const status of DISPLAY_STATUSES) {
-			expect(getDisplayStatusLabel(status)).toBe(status);
+			expect(getDisplayStatusLabel(status)).toBe(status.replace("base PR", "base MR"));
 			expect(getDisplayStatusLabel(status, (key) => `translated:${key}`)).toMatch(/^translated:displayStatus\./);
 		}
 	});

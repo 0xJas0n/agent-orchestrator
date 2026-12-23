@@ -906,7 +906,7 @@ func TestReviewTriggerRefusesInsideReviewer(t *testing.T) {
 
 func TestReviewTriggerSurfacesAlreadyReviewedConflict(t *testing.T) {
 	cfg := setReviewEnv(t)
-	srv, _ := reviewServer(t, http.StatusConflict, `{"message":"review: conflict: head already reviewed: PR #4 head 0123456789ab was already reviewed (approved); push new commits, or pass --rerun to review this commit again","code":"REVIEW_HEAD_ALREADY_REVIEWED","requestId":"req-9"}`)
+	srv, _ := reviewServer(t, http.StatusConflict, `{"message":"review: conflict: head already reviewed: MR #4 head 0123456789ab was already reviewed (approved); push new commits, or pass --rerun to review this commit again","code":"REVIEW_HEAD_ALREADY_REVIEWED","requestId":"req-9"}`)
 	writeRunFileFor(t, cfg, srv)
 
 	_, _, err := executeCLI(t, aliveDeps(), "review", "trigger", "mer-1")
@@ -938,7 +938,7 @@ func TestReviewPostGitHubEndpoint(t *testing.T) {
 	for _, endpoint := range []string{"repos/o/r/pulls/1?extra/reviews", "repos/o/r/pulls/1/more/reviews", "repos/o/../pulls/1/reviews", "repos/o/r/pulls/1 --extra/reviews"} {
 		input := `{"endpoint":"` + endpoint + `","review":{"event":"COMMENT"}}`
 		_, _, err := executeCLI(t, Deps{In: strings.NewReader(input)}, "review", "post-github")
-		if err == nil || !strings.Contains(err.Error(), "expected a GitHub pull request reviews endpoint") {
+		if err == nil || !strings.Contains(err.Error(), "expected a GitHub merge request reviews endpoint") {
 			t.Fatalf("endpoint %q: %v", endpoint, err)
 		}
 	}
@@ -992,15 +992,15 @@ func TestCodexReviewPostGitHubChecksRunBeforeProviderCall(t *testing.T) {
 		{"unknown run", "missing", "repos/o/r/pulls/1/reviews", "sha1", runs, "is not active", 200, nil, false},
 		{"missing run id", "", "repos/o/r/pulls/1/reviews", "sha1", runs, "runId and commit_id are required", 200, nil, false},
 		{"missing worker", "retry", "repos/o/r/pulls/1/reviews", "sha1", runs, "review worker, runId and commit_id are required", 200, nil, false},
-		{"wrong commit", "retry", "repos/o/r/pulls/1/reviews", "sha2", runs, "does not match the PR and commit", 200, nil, false},
-		{"wrong PR", "retry", "repos/o/r/pulls/2/reviews", "sha1", runs, "does not match the PR and commit", 200, nil, false},
+		{"wrong commit", "retry", "repos/o/r/pulls/1/reviews", "sha2", runs, "does not match the MR and commit", 200, nil, false},
+		{"wrong MR", "retry", "repos/o/r/pulls/2/reviews", "sha1", runs, "does not match the MR and commit", 200, nil, false},
 		{"run lookup fails", "retry", "repos/o/r/pulls/1/reviews", "sha1", `{"message":"unavailable"}`, "check review run before posting", 503, nil, false},
 		{"active retry", "retry", "repos/o/r/pulls/1/reviews", "sha1", runs, "", 200, nil, false},
 		{"fast reviewer still launching", "retry", "repos/o/r/pulls/1/reviews", "sha1", strings.Replace(runs, "running", "launching", 1), "", 200, nil, false},
 		{"explicit worker with restricted env", "retry", "repos/o/r/pulls/1/reviews", "sha1", runs, "", 200, []string{"--session", "mer-1"}, true},
 		{"explicit worker rejects stale run", "original", "repos/o/r/pulls/1/reviews", "sha1", runs, "is not active; skip this task", 200, []string{"--session", "mer-1"}, true},
 		{"explicit worker rejects wrong worker", "retry", "repos/o/r/pulls/1/reviews", "sha1", runs, "is not active; skip this task", 200, []string{"--session", "other-worker"}, true},
-		{"explicit worker rejects wrong repository", "retry", "repos/o/other/pulls/1/reviews", "sha1", runs, "does not match the PR and commit", 200, []string{"--session", "mer-1"}, true},
+		{"explicit worker rejects wrong repository", "retry", "repos/o/other/pulls/1/reviews", "sha1", runs, "does not match the MR and commit", 200, []string{"--session", "mer-1"}, true},
 		{"explicit worker still requires run id", "", "repos/o/r/pulls/1/reviews", "sha1", runs, "runId and commit_id are required", 200, []string{"--session", "mer-1"}, true},
 		{"explicit empty worker triggers guard", "", "repos/o/r/pulls/1/reviews", "sha1", runs, "review worker, runId and commit_id are required", 200, []string{"--session="}, true},
 		{"explicit worker conflicts with ambient", "retry", "repos/o/r/pulls/1/reviews", "sha1", runs, "does not match the reviewer worker", 200, []string{"--session", "other-worker"}, false},

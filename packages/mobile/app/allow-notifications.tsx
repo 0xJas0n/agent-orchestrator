@@ -53,7 +53,7 @@ export default function AllowNotificationsScreen() {
 			<LockScreenPicture />
 			<View style={styles.copy}>
 				<Text accessibilityRole="header" style={styles.title}>Know when your agents need you</Text>
-				<Text style={styles.lede}>Get notified when an agent finishes, needs your approval, or a PR is ready.</Text>
+				<Text style={styles.lede}>Get notified when an agent finishes, needs your approval, or an MR is ready.</Text>
 			</View>
 			<Button title="Continue" loading={asking} onPress={allow} style={styles.cta} />
 			<Button

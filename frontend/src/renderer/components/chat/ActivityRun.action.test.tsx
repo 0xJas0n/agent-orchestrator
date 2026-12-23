@@ -59,8 +59,8 @@ describe("AO action batching", () => {
 		expect(screen.getByText("codex")).toBeInTheDocument();
 		expect(screen.queryByText("unused prose")).not.toBeInTheDocument();
 		expect(screen.getByText("Terminated an agent")).toBeInTheDocument();
-		expect(screen.getByText("Claimed a pull request")).toBeInTheDocument();
-		expect(screen.getByText("Created a pull request")).toBeInTheDocument();
+		expect(screen.getByText("Claimed a merge request")).toBeInTheDocument();
+		expect(screen.getByText("Created a merge request")).toBeInTheDocument();
 	});
 
 	it("updates one row when a replay changes revision and status", async () => {

@@ -33,7 +33,7 @@ function pr(overrides: Partial<SessionPRSummary> = {}): SessionPRSummary {
 
 const check = (name: string, status: PRCheck["status"]): PRCheck => ({ name, status, url: `https://ci/${name}` });
 
-describe("PR state actions", () => {
+describe("MR state actions", () => {
 	it("offers desktop's state changes per state", () => {
 		expect(prStateActions("open")).toEqual(["draft", "close"]);
 		expect(prStateActions("draft")).toEqual(["ready", "close"]);
@@ -42,7 +42,7 @@ describe("PR state actions", () => {
 	});
 });
 
-describe("PR header meta", () => {
+describe("MR header meta", () => {
 	it("joins author, age, branches and commits", () => {
 		expect(prHeaderMeta(pr(), NOW)).toEqual(["ana", "3d", "4 commits"]);
 		expect(prHeaderMeta(pr({ commitCount: 1 }), NOW)).toEqual(["ana", "3d", "1 commit"]);
@@ -53,7 +53,7 @@ describe("PR header meta", () => {
 	});
 });
 
-describe("PR checks view", () => {
+describe("MR checks view", () => {
 	it("draws a bar and names only the failures when the list is complete", () => {
 		const checks = [
 			check("a", "failed"), check("b", "failed"), check("c", "cancelled"),
@@ -100,10 +100,10 @@ describe("PR checks view", () => {
 	});
 });
 
-describe("PR merge line", () => {
+describe("MR merge line", () => {
 	const line = (p: SessionPRSummary) => prMergeLine(p, mergeReadiness(p, NOW));
 
-	it("hides for merged and closed PRs, and while an open PR's mergeability is unknown", () => {
+	it("hides for merged and closed MRs, and while an open MR's mergeability is unknown", () => {
 		expect(line(pr({ state: "merged" }))).toBeUndefined();
 		expect(line(pr({ state: "closed" }))).toBeUndefined();
 		expect(line(pr({ mergeability: { state: "unknown", reasons: [] } }))).toBeUndefined();
@@ -121,7 +121,7 @@ describe("PR merge line", () => {
 	});
 });
 
-describe("PR details state", () => {
+describe("MR details state", () => {
 	it("follows desktop's details status", () => {
 		expect(prDetailsState(pr(), { cloud: false })).toBe("loaded");
 		expect(prDetailsState(pr({ detailsObservedAt: undefined }), { cloud: false })).toBe("pending");
@@ -131,7 +131,7 @@ describe("PR details state", () => {
 	});
 });
 
-describe("PR sections", () => {
+describe("MR sections", () => {
 	it("counts comments in the segment", () => {
 		expect(prSectionLabel("overview", 3)).toBe("Overview");
 		expect(prSectionLabel("comments", 3)).toBe("Comments 3");
@@ -139,15 +139,15 @@ describe("PR sections", () => {
 	});
 });
 
-describe("PR file routes", () => {
-	it("opens the Files screen pinned to the PR", () => {
+describe("MR file routes", () => {
+	it("opens the Files screen pinned to the MR", () => {
 		expect(prFilesRoute("s1", pr(), "dev")).toEqual({
 			pathname: "/files/[sessionId]",
-			params: { sessionId: "s1", hostId: "dev", title: "PR #7", pr: "7", prUrl: "https://github.com/o/r/pull/7", prBranch: "feat/x", changes: "commits" },
+			params: { sessionId: "s1", hostId: "dev", title: "MR #7", pr: "7", prUrl: "https://github.com/o/r/pull/7", prBranch: "feat/x", changes: "commits" },
 		});
 	});
 
-	it("opens a file's diff against the PR's base", () => {
+	it("opens a file's diff against the MR's base", () => {
 		expect(prFileRoute("s1", pr(), "src/a.ts", "dev")).toMatchObject({ pathname: "/files/[sessionId]/file", params: { path: "src/a.ts", mode: "diff", pr: "7", prUrl: "https://github.com/o/r/pull/7", prBranch: "feat/x" } });
 		expect(prFileRoute("s1", pr(), "src/a.ts", "dev", 12)).toMatchObject({ params: { mode: "file", line: "12", pr: "7" } });
 	});

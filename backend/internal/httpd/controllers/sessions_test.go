@@ -1329,7 +1329,7 @@ func TestSessionsAPI_ListFiltersByPRState(t *testing.T) {
 	svc.listPage = nil
 	body, _, _ = doRequest(t, srv, "GET", "/api/v1/sessions", "")
 	if strings.Contains(string(body), "prState") || strings.Contains(string(body), "\"total\"") || strings.Contains(string(body), "\"version\"") {
-		t.Fatalf("unfiltered list carries PR-state fields: %s", body)
+		t.Fatalf("unfiltered list carries MR-state fields: %s", body)
 	}
 }
 
@@ -4539,10 +4539,10 @@ func TestSessionsAPI_GetWorkspaceHistoryForBranchView(t *testing.T) {
 
 	_, status, _ = doRequest(t, srv, http.MethodGet, "/api/v1/sessions/ao-1/workspace/history?prNumber=42&sourceUrl=https%3A%2F%2Fgithub.com%2Facme%2Frepo%2Fpull%2F42", "")
 	if status != http.StatusOK {
-		t.Fatalf("GET PR history = %d, want 200", status)
+		t.Fatalf("GET MR history = %d, want 200", status)
 	}
 	if svc.workspaceHistoryView != (sessionsvc.WorkspaceView{PRNumber: 42, SourceURL: "https://github.com/acme/repo/pull/42"}) {
-		t.Fatalf("view = %+v, want PR 42 with its source URL", svc.workspaceHistoryView)
+		t.Fatalf("view = %+v, want MR 42 with its source URL", svc.workspaceHistoryView)
 	}
 	_, status, _ = doRequest(t, srv, http.MethodGet, "/api/v1/sessions/ao-1/workspace/history", "")
 	if status != http.StatusOK || svc.workspaceHistoryView != (sessionsvc.WorkspaceView{}) {
@@ -4590,7 +4590,7 @@ func TestSessionsAPI_ListWorkspaceBranches(t *testing.T) {
 		t.Fatalf("main row = %+v, want the default branch with no time", main)
 	}
 	if pr := got.Branches[2]; pr.Kind != "pull_request" || pr.Name != "fork-fix" || pr.PRNumber != 9 || pr.TipSHA != "pr-sha" {
-		t.Fatalf("pull request row = %+v", pr)
+		t.Fatalf("merge request row = %+v", pr)
 	}
 
 	svc.workspaceBranches = sessionsvc.WorkspaceBranches{}
@@ -4619,7 +4619,7 @@ func TestSessionsAPI_ListPRFiles(t *testing.T) {
 	srv := newSessionTestServer(t, svc)
 	body, status, _ := doRequest(t, srv, "GET", "/api/v1/sessions/ao-1/pr/42/files", "")
 	if status != http.StatusOK {
-		t.Fatalf("GET PR files = %d, want 200; body=%s", status, body)
+		t.Fatalf("GET MR files = %d, want 200; body=%s", status, body)
 	}
 	var got controllers.ListPRFilesResponse
 	if err := json.Unmarshal(body, &got); err != nil {
@@ -4641,18 +4641,18 @@ func TestSessionsAPI_GetPRFileAtCommit(t *testing.T) {
 	srv := newSessionTestServer(t, svc)
 	body, status, _ := doRequest(t, srv, "GET", "/api/v1/sessions/ao-1/pr/42/file?path=README.md", "")
 	if status != http.StatusOK || svc.prFileCommitSHA != "" {
-		t.Fatalf("GET PR file = %d, commitSha %q; want 200 and the whole-PR read; body=%s", status, svc.prFileCommitSHA, body)
+		t.Fatalf("GET MR file = %d, commitSha %q; want 200 and the whole-MR read; body=%s", status, svc.prFileCommitSHA, body)
 	}
 	body, status, _ = doRequest(t, srv, "GET", "/api/v1/sessions/ao-1/pr/42/file?path=README.md&commitSha=abc123", "")
 	if status != http.StatusOK {
-		t.Fatalf("GET PR commit file = %d, want 200; body=%s", status, body)
+		t.Fatalf("GET MR commit file = %d, want 200; body=%s", status, body)
 	}
 	if svc.prFileCommitSHA != "abc123" {
 		t.Fatalf("commitSha = %q, want abc123", svc.prFileCommitSHA)
 	}
 	body, status, _ = doRequest(t, srv, "GET", "/api/v1/sessions/ao-1/pr/42/file/revision?path=README.md&side=before&commitSha=abc123", "")
 	if status != http.StatusOK {
-		t.Fatalf("GET PR commit revision = %d, want 200; body=%s", status, body)
+		t.Fatalf("GET MR commit revision = %d, want 200; body=%s", status, body)
 	}
 	if svc.prRevisionCommitSHA != "abc123" || svc.workspaceRevisionSide != sessionsvc.WorkspaceBlobBefore {
 		t.Fatalf("commit revision args = sha:%q side:%q", svc.prRevisionCommitSHA, svc.workspaceRevisionSide)
@@ -4664,7 +4664,7 @@ func TestSessionsAPI_ListPRFilesRejectsInvalidNumber(t *testing.T) {
 	srv := newSessionTestServer(t, svc)
 	_, status, _ := doRequest(t, srv, "GET", "/api/v1/sessions/ao-1/pr/nope/files", "")
 	if status != http.StatusBadRequest {
-		t.Fatalf("GET PR files = %d, want 400", status)
+		t.Fatalf("GET MR files = %d, want 400", status)
 	}
 }
 
@@ -4869,7 +4869,7 @@ func TestSessionsAPI_RevisionParsesCommaSeparatedCommitShas(t *testing.T) {
 
 	// A PR view alone, without commits, still reads the selection.
 	if _, status, _ := doRequest(t, srv, http.MethodGet, "/api/v1/sessions/ao-1/workspace/file/revision?path=README.md&scope=committed&prNumber=42", ""); status != http.StatusOK || svc.workspaceSelectionRevision.View.PRNumber != 42 {
-		t.Fatalf("GET PR view revision = %d, input %+v", status, svc.workspaceSelectionRevision)
+		t.Fatalf("GET MR view revision = %d, input %+v", status, svc.workspaceSelectionRevision)
 	}
 	body, status, _ = doRequest(t, srv, http.MethodGet, "/api/v1/sessions/ao-1/workspace/file/revision?path=README.md&prNumber=abc", "")
 	assertErrorCode(t, body, status, http.StatusBadRequest, "INVALID_WORKSPACE_VIEW")
@@ -5700,7 +5700,7 @@ func TestSessionsAPI_PRRoutes(t *testing.T) {
 
 	body, status, _ := doRequest(t, srv, "GET", "/api/v1/sessions/ao-1/pr", "")
 	if status != http.StatusOK {
-		t.Fatalf("GET PRs = %d body=%s", status, body)
+		t.Fatalf("GET MRs = %d body=%s", status, body)
 	}
 	var listed struct {
 		SessionID string `json:"sessionId"`
@@ -5754,13 +5754,13 @@ func TestSessionsAPI_PRRoutes(t *testing.T) {
 		t.Fatalf("GET shape = %#v", listed)
 	}
 	if len(listed.LinkedPRs) != 1 || listed.LinkedPRs[0].Repo != "release/notes" || listed.LinkedPRs[0].URL != svc.linkedPRs[0].URL {
-		t.Fatalf("linked PRs = %#v", listed.LinkedPRs)
+		t.Fatalf("linked MRs = %#v", listed.LinkedPRs)
 	}
 	if listed.PRs[0].StateChangedAt != "2026-06-04T11:30:00Z" {
-		t.Fatalf("stateChangedAt = %q, want backend-selected PR state time", listed.PRs[0].StateChangedAt)
+		t.Fatalf("stateChangedAt = %q, want backend-selected MR state time", listed.PRs[0].StateChangedAt)
 	}
 	if listed.PRs[0].CreatedAt != "2026-06-04T09:00:00Z" {
-		t.Fatalf("createdAt = %q, want provider PR creation time", listed.PRs[0].CreatedAt)
+		t.Fatalf("createdAt = %q, want provider MR creation time", listed.PRs[0].CreatedAt)
 	}
 	if checks := listed.PRs[0].CI.FailingChecks; len(checks) != 1 || checks[0].Name != "unit" || checks[0].LogTail != "" {
 		t.Fatalf("failing checks = %#v", checks)
@@ -5852,13 +5852,13 @@ func TestSessionsAPI_ClaimPRErrors(t *testing.T) {
 			body, status, _ := doRequest(t, srv, "POST", "/api/v1/sessions/ao-1/pr/claim", tc.body)
 			assertErrorCode(t, body, status, tc.code, tc.want)
 			if tc.want == "PR_PROJECT_MISMATCH" {
-				for _, hint := range []string{"registered workspace child origin", "ao project get", "full PR/MR URL", "valid root origin", "For single-repo forks", "canonicalRepoURL", "--canonical-repo-url", "--config-json", "Git remotes"} {
+				for _, hint := range []string{"registered workspace child origin", "ao project get", "full MR URL", "valid root origin", "For single-repo forks", "canonicalRepoURL", "--canonical-repo-url", "--config-json", "Git remotes"} {
 					if !strings.Contains(string(body), hint) {
 						t.Fatalf("mismatch missing %q guidance: %s", hint, body)
 					}
 				}
 			}
-			if tc.want == "INVALID_PR_REF" && !strings.Contains(string(body), "For a workspace child repository, pass its full PR/MR URL") {
+			if tc.want == "INVALID_PR_REF" && !strings.Contains(string(body), "For a workspace child repository, pass its full MR URL") {
 				t.Fatalf("invalid ref missing workspace guidance: %s", body)
 			}
 		})

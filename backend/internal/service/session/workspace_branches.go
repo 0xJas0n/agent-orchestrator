@@ -214,7 +214,7 @@ func gitRemoteURLs(ctx context.Context, root string) map[string]string {
 func (s *Service) readableWorkspacePRs(ctx context.Context, id domain.SessionID) ([]domain.PullRequest, error) {
 	prs, err := s.store.ListPRsBySession(ctx, id)
 	if err != nil {
-		return nil, errors.Errorf("list PRs for branches: %w", err)
+		return nil, errors.Errorf("list MRs for branches: %w", err)
 	}
 	var readable []domain.PullRequest
 	for _, group := range groupPullRequestAliases(prs) {

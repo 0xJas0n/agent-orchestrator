@@ -34,7 +34,7 @@ describe("SessionForksSection", () => {
 		useUiStore.setState({ developerMode: false });
 	});
 
-	it("links a fork to its original and shows the original's PRs read-only", async () => {
+	it("links a fork to its original and shows the original's MRs read-only", async () => {
 		getMock.mockResolvedValue({ data: {
 			allowed: true,
 			forkedFrom: { sessionId: "p-1", title: "Fix login", sourceExists: true },
@@ -44,7 +44,7 @@ describe("SessionForksSection", () => {
 		expect(await screen.findByText(/This session was forked from/)).toHaveTextContent("This session was forked from Fix login.");
 		fireEvent.click(screen.getByRole("button", { name: "Fix login" }));
 		expect(JSON.stringify(navigateMock.mock.calls[0][0])).toContain("p-1");
-		expect(screen.getByRole("link", { name: "Original's PR #7" })).toHaveAttribute("href", "https://github.com/a/b/pull/7");
+		expect(screen.getByRole("link", { name: "Original's MR #7" })).toHaveAttribute("href", "https://github.com/a/b/pull/7");
 	});
 
 	it("marks a fork whose agent was given its conversation as text", async () => {

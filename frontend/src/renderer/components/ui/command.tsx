@@ -29,7 +29,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 
 function CommandDialog({
 	title = "Command palette",
-	description = "Search projects, sessions, PRs, and commands",
+	description = "Search projects, sessions, MRs, and commands",
 	children,
 	className,
 	commandProps,

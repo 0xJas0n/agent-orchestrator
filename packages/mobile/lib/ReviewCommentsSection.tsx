@@ -265,7 +265,7 @@ export const ReviewCommentsSection = memo(function ReviewCommentsSection({
 
 	const detailsRow = details === "failed" ? (
 		<View accessibilityRole="alert" style={styles.inlineNote}>
-			<Text style={[styles.noteText, styles.flex]}>Could not load this pull request's threads.</Text>
+			<Text style={[styles.noteText, styles.flex]}>Could not load this merge request's threads.</Text>
 			<ReviewActionButton label="Retry" icon={symbols.refresh} tone="outlined" onPress={onRetryDetails} />
 		</View>
 	) : null;

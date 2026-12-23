@@ -174,7 +174,7 @@ func (f *Filter) DueEvents(ctx context.Context, projectID domain.ProjectID, at t
 		status := domain.FollowUpFired
 		why := "Timer '" + fu.Instruction + "' fired."
 		if fu.ForPR() {
-			why = "PR watch on " + fu.RelatedRef + " fired."
+			why = "MR watch on " + fu.RelatedRef + " fired."
 		} else if fu.Kind == domain.FollowUpEventWatch {
 			status = domain.FollowUpTimedOut
 			why = "Watch " + fu.ID + " on " + f.plainName(ctx, fu.TargetSessionID) + " timed out."
@@ -695,7 +695,7 @@ func (f *Filter) unpausedText(ctx context.Context, projectID domain.ProjectID, p
 	}
 	for _, fu := range p.FollowUps {
 		if fu.PR != "" {
-			summary = append(summary, fmt.Sprintf("PR watch %s fired", fu.FollowUpID))
+			summary = append(summary, fmt.Sprintf("MR watch %s fired", fu.FollowUpID))
 			details = append(details, prWatchText(fu))
 		} else if fu.WatchState != "" {
 			summary = append(summary, fmt.Sprintf("watch %s timed out", fu.FollowUpID))

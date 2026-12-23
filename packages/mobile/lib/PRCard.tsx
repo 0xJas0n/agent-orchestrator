@@ -114,7 +114,7 @@ export const PRCard = memo(function PRCard({
 			accessibilityLabel={[
 				title,
 				context,
-				`Pull request ${pr.number}`,
+				`Merge request ${pr.number}`,
 				status?.text ?? state.label,
 				age ? (age === "now" ? "Updated just now" : `Updated ${age} ago`) : "",
 			].filter(Boolean).join(". ") + "."}

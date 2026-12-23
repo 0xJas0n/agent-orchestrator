@@ -51,7 +51,7 @@ export function pullRequestRows(prs: readonly DashboardPR[], summaryFor: Summary
 		const lifecycle = prResolvedLifecycle(pr, summary);
 		const loaded = summary?.title?.trim();
 		// The row draws `#N` beside the title, so until the title loads it reads `#N Pull request`.
-		const title = loaded || "Pull request";
+		const title = loaded || "Merge request";
 		const status = prReviewPromptHeadline(pr, summary);
 		return {
 			pr,
@@ -61,7 +61,7 @@ export function pullRequestRows(prs: readonly DashboardPR[], summaryFor: Summary
 			glyph: PR_GLYPHS[lifecycle],
 			glyphTone: PR_TONES[lifecycle],
 			status,
-			accessibilityLabel: loaded ? `Pull request ${pr.number}, ${loaded}, ${status.text}` : `Pull request ${pr.number}, ${status.text}`,
+			accessibilityLabel: loaded ? `Merge request ${pr.number}, ${loaded}, ${status.text}` : `Merge request ${pr.number}, ${status.text}`,
 		};
 	});
 }
@@ -91,8 +91,8 @@ export function sessionPullRequestModel(session: Pick<DashboardSession, "pr" | "
 }
 
 function withStatus(row: PullRequestRow, status: PullRequestRow["status"]): PullRequestRow {
-	const loaded = row.title !== "Pull request";
-	return { ...row, status, accessibilityLabel: loaded ? `Pull request ${row.number}, ${row.title}, ${status.text}` : `Pull request ${row.number}, ${status.text}` };
+	const loaded = row.title !== "Merge request";
+	return { ...row, status, accessibilityLabel: loaded ? `Merge request ${row.number}, ${row.title}, ${status.text}` : `Merge request ${row.number}, ${status.text}` };
 }
 
 /** What the session's ⋯ menu "Pull requests" does: one PR's review, or the list. */

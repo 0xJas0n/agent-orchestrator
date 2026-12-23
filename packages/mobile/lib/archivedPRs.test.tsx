@@ -69,7 +69,7 @@ describe("archived rows", () => {
 		expect(withArchivedPRSessions(live, [])).toBe(live);
 	});
 
-	it("keeps only the PRs in the state the row was read for, tagged with its machine", () => {
+	it("keeps only the MRs in the state the row was read for, tagged with its machine", () => {
 		const ended = session("s1", [pr(4, "open"), pr(5, "merged"), pr(6, "closed")]);
 		const merged = archivedPRRow({ hostId: "mac", hostName: "Mac" }, ended, "merged");
 		expect(merged.prs?.map((p) => p.number)).toEqual([5]);
@@ -78,7 +78,7 @@ describe("archived rows", () => {
 		expect(archivedPRRow({ hostId: "mac", hostName: "Mac" }, ended, "closed").prs?.map((p) => p.number)).toEqual([6]);
 	});
 
-	it("joins a session read for both its merged and its closed PRs into one row", () => {
+	it("joins a session read for both its merged and its closed MRs into one row", () => {
 		const ended = session("s1", [pr(5, "merged"), pr(6, "closed")]);
 		const source = { hostId: "mac", hostName: "Mac" };
 		const rows = mergeArchivedRows([[archivedPRRow(source, ended, "merged"), hosted("s2")], [archivedPRRow(source, ended, "closed")]]);
@@ -185,7 +185,7 @@ describe("useArchivedPRs", () => {
 		fixtures.getArchivedPRSessions.mockRejectedValueOnce(new Error("down"));
 		await render({ sources: [mac], states: ["merged"], refreshToken: 2 });
 		expect(latest.sessions.map((s) => s.id)).toEqual(["s1"]);
-		expect(latest.error).toBe("Couldn't load past pull requests.");
+		expect(latest.error).toBe("Couldn't load past merge requests.");
 	});
 
 	it("skips an offline machine and drops a machine that leaves the list", async () => {
@@ -365,7 +365,7 @@ describe("useArchivedPRs as the archive moves", () => {
 			.mockResolvedValueOnce(page(["s3", "s2"], "c1", 3, "v2"))
 			.mockRejectedValueOnce(new Error("dropped"));
 		await render(11);
-		expect(latest.error).toBe("Couldn't load past pull requests.");
+		expect(latest.error).toBe("Couldn't load past merge requests.");
 
 		fixtures.getArchivedPRSessions.mockImplementation(async (_config: unknown, options?: { cursor: string | null }) =>
 			options?.cursor ? page(["s1"], null, 3) : page(["s3", "s2"], "c1", 3));
@@ -402,7 +402,7 @@ describe("useArchivedPRs as the archive moves", () => {
 		await render(10);
 		expect(latest.sessions.map((s) => s.id)).toEqual(["s5", "s4"]);
 		expect(latest.unloaded.merged).toBe(0);
-		expect(latest.error).toBe("Couldn't load past pull requests.");
+		expect(latest.error).toBe("Couldn't load past merge requests.");
 	});
 });
 
@@ -439,7 +439,7 @@ describe("useArchivedPRs after a failed read", () => {
 	it("reads a failed source again when its machine comes back, and only then", async () => {
 		fixtures.getArchivedPRSessions.mockRejectedValueOnce(new Error("offline"));
 		await render();
-		expect(latest.error).toBe("Couldn't load past pull requests.");
+		expect(latest.error).toBe("Couldn't load past merge requests.");
 		expect(fixtures.getArchivedPRSessions).toHaveBeenCalledTimes(1);
 
 		// Settling or re-rendering while still reachable does not retry.
@@ -503,7 +503,7 @@ describe("useArchivedPRs reconnect edge cases", () => {
 			return page(["s1"], null, 1);
 		});
 		await render(["merged", "closed"]);
-		expect(latest.error).toBe("Couldn't load past pull requests.");
+		expect(latest.error).toBe("Couldn't load past merge requests.");
 
 		await render(["merged"]);
 		fixtures.offline = new Set(["laptop"]);

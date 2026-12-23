@@ -123,11 +123,11 @@ describe("SessionLinkPreviewCard", () => {
 
 		const { container } = render(<SessionLinkPreviewCard href="ao://sessions/project-a/worker-367" />);
 
-		expect(screen.getByText("4 PRs")).toBeInTheDocument();
-		expect(screen.getByText("PR #1").parentElement).toHaveTextContent(/open/i);
-		expect(screen.getByText("PR #2").parentElement).toHaveTextContent("Blocked");
-		expect(screen.getByText("PR #3").parentElement).toHaveTextContent("Ready to merge");
-		expect(screen.getByText("PR #4").parentElement).toHaveTextContent(/merged/i);
+		expect(screen.getByText("4 MRs")).toBeInTheDocument();
+		expect(screen.getByText("MR #1").parentElement).toHaveTextContent(/open/i);
+		expect(screen.getByText("MR #2").parentElement).toHaveTextContent("Blocked");
+		expect(screen.getByText("MR #3").parentElement).toHaveTextContent("Ready to merge");
+		expect(screen.getByText("MR #4").parentElement).toHaveTextContent(/merged/i);
 		expect(container.innerHTML).not.toContain("text-[");
 	});
 
@@ -138,7 +138,7 @@ describe("SessionLinkPreviewCard", () => {
 		const { container } = render(<SessionLinkPreviewCard href="ao://sessions/project-a/worker-367" onOpen={onOpen} />);
 
 		expect(screen.getByText("Implement worker link previews")).toBeInTheDocument();
-		expect(screen.getByText("PR #1")).toBeInTheDocument();
+		expect(screen.getByText("MR #1")).toBeInTheDocument();
 		expect(screen.queryByRole("button")).not.toBeInTheDocument();
 		await userEvent.click(container.firstElementChild as HTMLElement);
 		expect(onOpen).toHaveBeenCalledTimes(1);
@@ -166,9 +166,9 @@ describe("SessionLinkPreviewCard", () => {
 		expect(container.firstElementChild).not.toHaveClass("hover:bg-accent");
 	});
 
-	it("localizes the PR count instead of adding an English suffix", () => {
-		expect(appI18n.t("pr.count", { count: 1, lng: "es" })).toBe("1 PR");
-		expect(appI18n.t("pr.count", { count: 2, lng: "es" })).toBe("2 PR");
+	it("localizes the MR count instead of adding an English suffix", () => {
+		expect(appI18n.t("pr.count", { count: 1, lng: "es" })).toBe("1 MR");
+		expect(appI18n.t("pr.count", { count: 2, lng: "es" })).toBe("2 MR");
 	});
 
 	it("formats the updated-at time in the app language, not the OS locale", async () => {

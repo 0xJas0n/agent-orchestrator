@@ -121,9 +121,9 @@ An agent that sets AO_TOKEN to a token is held to the token's grant: a level,
 limited to projects when you name them. read looks. operate also runs work:
 it starts, messages, forks, restores and stops sessions, answers their
 questions, adds projects, runs reviews, creates and edits automations, and
-claims and merges PRs. manage also changes setup and deletes. A token limited
+claims and merges MRs. manage also changes setup and deletes. A token limited
 to projects is refused every action that reaches all projects at once, such
-as listing or adding projects, search, automations and PR merges.
+as listing or adding projects, search, automations and MR merges.
 ao actions ls lists every action and the level it needs. With remote access
 on, the same token works from another machine as a bearer token.
 
@@ -435,7 +435,7 @@ grant check as for a typed command.
 Exit codes: 0 done, 2 wrong usage or unknown action, 5 refused by the grant or
 the token, 1 any other failure.`,
 		Example: `  ao call session.list --input '{"project":"api"}'
-  ao call session.spawn --input '{"projectId":"api","prompt":"Review PR 512"}'
+  ao call session.spawn --input '{"projectId":"api","prompt":"Review MR 512"}'
   echo '{"sessionId":"api-3","message":"Run the tests"}' | ao call session.send --input -`,
 		Args: usageArgs(cobra.ExactArgs(1)),
 		RunE: func(cmd *cobra.Command, args []string) error {

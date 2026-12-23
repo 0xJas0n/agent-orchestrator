@@ -74,7 +74,7 @@ async function installLimitedChat(page: Page, resetsAt?: string) {
 				messages: [
 					{
 						kind: "message", id: "message-limited", turnId: "turn-limited", sequence: 1, revision: 0, role: "user",
-						origin: "human", text: "Merge the open pull requests", streaming: false, createdAt: now,
+						origin: "human", text: "Merge the open merge requests", streaming: false, createdAt: now,
 					},
 					{
 						kind: "message", id: "message-queued", turnId: "turn-queued", sequence: 3, revision: 0, role: "user",

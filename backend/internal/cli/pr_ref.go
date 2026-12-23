@@ -30,7 +30,7 @@ func (c *commandContext) resolveSessionPRRef(ctx context.Context, ref, projectID
 func (c *commandContext) resolvePRRef(ctx context.Context, ref string, project projectDetails) (string, error) {
 	ref = strings.TrimSpace(ref)
 	if ref == "" {
-		return "", usageError{errors.New("PR reference must be a PR/MR URL or a number")}
+		return "", usageError{errors.New("MR reference must be an MR URL or a number")}
 	}
 	if isNumericPRRef(ref) {
 		repo := strings.TrimSpace(project.Repo)
@@ -38,7 +38,7 @@ func (c *commandContext) resolvePRRef(ctx context.Context, ref string, project p
 			repo = project.Config.CanonicalRepoURL
 		}
 		if repo == "" && c.host != "" {
-			return "", usageError{errors.New("the project on that machine has no saved repository; pass the full PR URL")}
+			return "", usageError{errors.New("the project on that machine has no saved repository; pass the full MR URL")}
 		}
 		if repo == "" {
 			// The daemon must not shell out to external CLIs from its loopback API;
@@ -47,20 +47,20 @@ func (c *commandContext) resolvePRRef(ctx context.Context, ref string, project p
 			// sends the daemon a normalized URL.
 			out, err := c.deps.CommandOutputInDir(ctx, project.Path, "gh", "repo", "view", "--json", "url", "-q", ".url")
 			if err != nil || strings.TrimSpace(string(out)) == "" {
-				return "", usageError{errors.New("gh not available; pass the full PR URL")}
+				return "", usageError{errors.New("gh not available; pass the full MR URL")}
 			}
 			repo = strings.TrimSpace(string(out))
 		}
 		host, owner, name, err := cliRepoFromURL(repo)
 		if err != nil {
-			return "", usageError{errors.New("PR reference must be a PR/MR URL or a number")}
+			return "", usageError{errors.New("MR reference must be an MR URL or a number")}
 		}
 		n, _ := strconv.Atoi(strings.TrimPrefix(ref, "#"))
 		return cliPRURLFromParts(host, owner, name, n), nil
 	}
 	host, owner, name, n, err := cliParsePRURL(ref)
 	if err != nil || host == "" || owner == "" || name == "" || n <= 0 {
-		return "", usageError{errors.New("PR reference must be a PR/MR URL or a number")}
+		return "", usageError{errors.New("MR reference must be an MR URL or a number")}
 	}
 	return cliPRURLFromParts(host, owner, name, n), nil
 }
@@ -116,7 +116,7 @@ func cliParsePRURL(raw string) (host, owner, name string, number int, err error)
 		return host, owner, name, n, nil
 	}
 
-	return "", "", "", 0, errors.New("not a PR/MR URL")
+	return "", "", "", 0, errors.New("not an MR URL")
 }
 
 func cliRepoFromURL(raw string) (host, owner, name string, err error) {

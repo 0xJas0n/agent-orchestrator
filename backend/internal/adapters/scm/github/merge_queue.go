@@ -83,7 +83,7 @@ func (p *Provider) DequeuePullRequest(ctx context.Context, request ports.SCMDequ
 
 func (p *Provider) mergeQueueNodeID(ctx context.Context, ref ports.SCMPRRef, nodeID string) (string, error) {
 	if ref.Number <= 0 || strings.TrimSpace(ref.Repo.Owner) == "" || strings.TrimSpace(ref.Repo.Name) == "" {
-		return "", errors.Errorf("github scm: invalid pull request reference")
+		return "", errors.Errorf("github scm: invalid merge request reference")
 	}
 	if id := strings.TrimSpace(nodeID); id != "" {
 		return id, nil

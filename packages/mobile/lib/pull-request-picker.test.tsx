@@ -54,7 +54,7 @@ const row = (number: number, title: string, status: string, tone: PullRequestRow
 	glyph: "git-pull-request",
 	glyphTone,
 	status: { text: status, tone },
-	accessibilityLabel: `Pull request ${number}, ${title}, ${status}`,
+	accessibilityLabel: `Merge request ${number}, ${title}, ${status}`,
 });
 const FIVE = [
 	row(9137, "Create brand doc", "Mergeable", "success"),
@@ -124,7 +124,7 @@ describe("PullRequestPicker", () => {
 		const { root } = render(FIVE);
 		expect(root.findAll((n) => n.props.accessibilityRole === "radio" || n.props.accessibilityRole === "radiogroup")).toHaveLength(0);
 		const first = root.findByProps({ testID: "pull-request-9137" });
-		expect(first.props).toMatchObject({ accessibilityRole: "button", accessibilityLabel: FIVE[0].accessibilityLabel, accessibilityHint: "Opens the pull request review" });
+		expect(first.props).toMatchObject({ accessibilityRole: "button", accessibilityLabel: FIVE[0].accessibilityLabel, accessibilityHint: "Opens the merge request review" });
 	});
 
 	it("rows are 58 points tall", () => {

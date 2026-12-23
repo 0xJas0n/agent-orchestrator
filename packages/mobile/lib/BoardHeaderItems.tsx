@@ -68,7 +68,7 @@ export function BoardHeaderItems({ unread, notifications = true, filter = null, 
 		<Stack.Toolbar placement="right">
 			<Stack.Toolbar.Button icon={SETTINGS_ICON} tintColor={ink} hidesSharedBackground accessibilityLabel="Settings" onPress={() => router.navigate("/settings")} />
 			{notifications ? (
-				<Stack.Toolbar.Button icon={PULL_REQUESTS_ICON} iconRenderingMode="template" tintColor={ink} hidesSharedBackground accessibilityLabel="Pull Requests" onPress={() => router.navigate("/prs")} />
+				<Stack.Toolbar.Button icon={PULL_REQUESTS_ICON} iconRenderingMode="template" tintColor={ink} hidesSharedBackground accessibilityLabel="Merge Requests" onPress={() => router.navigate("/prs")} />
 			) : null}
 			{notifications ? (
 				<Stack.Toolbar.Button

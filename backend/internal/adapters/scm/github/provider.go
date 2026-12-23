@@ -324,7 +324,7 @@ func (p *Provider) fetchGraphQL(ctx context.Context, owner, repo string, number 
 	repoData, _ := data["repository"].(map[string]any)
 	pr, _ := repoData["pullRequest"].(map[string]any)
 	if pr == nil {
-		return nil, errors.Errorf("%w: pull request not found in graphql response", ErrNotFound)
+		return nil, errors.Errorf("%w: merge request not found in graphql response", ErrNotFound)
 	}
 	return pr, nil
 }
@@ -811,7 +811,7 @@ func isFailingCheckStatus(s domain.PRCheckStatus) bool {
 // other "PR isn't on GitHub" outcome).
 func parsePRURL(prURL string) (string, string, int, error) {
 	if prURL == "" {
-		return "", "", 0, errors.Errorf("%w: empty PR url", ErrNotFound)
+		return "", "", 0, errors.Errorf("%w: empty MR url", ErrNotFound)
 	}
 	u, err := url.Parse(prURL)
 	if err != nil {
@@ -839,7 +839,7 @@ func parsePRURL(prURL string) (string, string, int, error) {
 		owner, repo := parts[0], parts[1]
 		n, err := strconv.Atoi(parts[3])
 		if err != nil || n <= 0 {
-			return "", "", 0, errors.Errorf("%w: bad PR number %q", ErrNotFound, parts[3])
+			return "", "", 0, errors.Errorf("%w: bad MR number %q", ErrNotFound, parts[3])
 		}
 		return owner, repo, n, nil
 	}
@@ -848,11 +848,11 @@ func parsePRURL(prURL string) (string, string, int, error) {
 		owner, repo := parts[1], parts[2]
 		n, err := strconv.Atoi(parts[4])
 		if err != nil || n <= 0 {
-			return "", "", 0, errors.Errorf("%w: bad PR number %q", ErrNotFound, parts[4])
+			return "", "", 0, errors.Errorf("%w: bad MR number %q", ErrNotFound, parts[4])
 		}
 		return owner, repo, n, nil
 	}
-	return "", "", 0, errors.Errorf("%w: not a github PR url: %s", ErrNotFound, prURL)
+	return "", "", 0, errors.Errorf("%w: not a github MR url: %s", ErrNotFound, prURL)
 }
 
 func repoPath(owner, repo string, elems ...string) string {

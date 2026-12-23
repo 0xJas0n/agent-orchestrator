@@ -68,7 +68,7 @@ function render(ui: ReactElement, options?: Parameters<typeof rtlRender>[1]) {
 const SKILLS: ChatSkill[] = [
 	{ name: "code-review", displayName: "code-review", description: "Review the diff", source: "user" },
 	{ name: "review", displayName: "review", description: "Look it over", source: "repo" },
-	{ name: "ship", displayName: "ship", description: "Open a PR", source: "user" },
+	{ name: "ship", displayName: "ship", description: "Open an MR", source: "user" },
 ];
 
 const EXCERPTS: ChatDraftExcerptReference[] = [
@@ -2517,7 +2517,7 @@ describe("slash commands", () => {
 		await typeInComposer(field, "/rev");
 		const options = screen.getAllByRole("option");
 		expect(options).toHaveLength(3);
-		expect(options[0]?.textContent).toMatch(/^Review.*pull request/);
+		expect(options[0]?.textContent).toMatch(/^Review.*merge request/);
 		expect(options[1]?.textContent).toMatch(/^ReviewLook it over/);
 		expect(options[2]?.textContent).toMatch(/^Code Review/);
 	});
@@ -2769,7 +2769,7 @@ describe("slash commands", () => {
 		expect(screen.getAllByRole("option")[0]).toHaveAttribute("aria-selected", "true");
 		await userEvent.keyboard("{Enter}{Enter}");
 
-		expect(onSend).toHaveBeenCalledWith("Start Orchestrator's built-in review of this session's pull request.");
+		expect(onSend).toHaveBeenCalledWith("Start Orchestrator's built-in review of this session's merge request.");
 	});
 
 	it("sends a skill chip as its plain slash command", async () => {
@@ -4718,8 +4718,8 @@ describe("queue hint while a send waits for its turn", () => {
 		expect(stop()).toEqual([null, QUEUED]);
 
 		// The turn finished: idle again, with the suggestion for the new turn.
-		view.rerender(<ChatComposer {...props} promptSuggestion={{ id: "after", text: "Open a PR" }} />);
-		await waitFor(() => expect(drawnPlaceholder(field)).toBe("suggestion: Open a PR"));
+		view.rerender(<ChatComposer {...props} promptSuggestion={{ id: "after", text: "Open an MR" }} />);
+		await waitFor(() => expect(drawnPlaceholder(field)).toBe("suggestion: Open an MR"));
 		view.rerender(<ChatComposer {...props} />);
 		await waitFor(() => expect(drawnPlaceholder(field)).toBe("Ask anything, / for skills, @ for context"));
 		expect(field).toHaveAccessibleDescription("Ask anything, / for skills, @ for context");

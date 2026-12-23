@@ -300,8 +300,8 @@ describe("buildCommands sessions", () => {
 	});
 });
 
-describe("buildCommands pull requests", () => {
-	it("creates a per-PR item searchable by number, #number, url, branch and project", () => {
+describe("buildCommands merge requests", () => {
+	it("creates a per-MR item searchable by number, #number, url, branch and project", () => {
 		const items = buildCommands({ workspaces: workspaces() });
 		const prItem = byId(items).get("pr:w-pr:42");
 		expect(prItem?.group).toBe("prs");
@@ -314,7 +314,7 @@ describe("buildCommands pull requests", () => {
 		expect(keywords).toContain("app");
 	});
 
-	it("excludes merged and closed PRs (open/draft only)", () => {
+	it("excludes merged and closed MRs (open/draft only)", () => {
 		const merged: PullRequestFacts = { ...pr(7), state: "merged" };
 		const closed: PullRequestFacts = { ...pr(8), state: "closed" };
 		const ws: WorkspaceSummary[] = [
@@ -361,26 +361,26 @@ const reviewState = (
 	prUrl: `https://github.com/o/r/pull/${prNumber}`,
 	status,
 	targetSha: "sha",
-	title: `PR ${prNumber}`,
+	title: `MR ${prNumber}`,
 	...overrides,
 });
 
-describe("buildCommands PR actions", () => {
-	it("creates Open PR and Copy PR URL items per open PR", () => {
+describe("buildCommands MR actions", () => {
+	it("creates Open MR and Copy MR URL items per open MR", () => {
 		const items = buildCommands({ workspaces: workspaces() });
 		const map = byId(items);
 		const open = map.get("pr-open:w-pr:42");
 		expect(open?.group).toBe("prs");
-		expect(open?.title).toBe("Open PR #42");
+		expect(open?.title).toBe("Open MR #42");
 		expect(open?.action).toEqual({ kind: "open-pr", url: "https://github.com/o/r/pull/42" });
 		expect(open?.searchOnly).toBe(true);
 		const copy = map.get("pr-copy:w-pr:42");
-		expect(copy?.title).toBe("Copy PR URL #42");
+		expect(copy?.title).toBe("Copy MR URL #42");
 		expect(copy?.action).toEqual({ kind: "copy-pr-url", url: "https://github.com/o/r/pull/42" });
 		expect(copy?.searchOnly).toBe(true);
 	});
 
-	it("creates an enabled Run review item per open PR when review data has not loaded", () => {
+	it("creates an enabled Run review item per open MR when review data has not loaded", () => {
 		const review = byId(buildCommands({ workspaces: workspaces() })).get("pr-review:w-pr:42");
 		expect(review?.group).toBe("prs");
 		expect(review?.title).toBe("Run review #42");
@@ -390,7 +390,7 @@ describe("buildCommands PR actions", () => {
 		expect(review?.searchOnly).toBe(true);
 	});
 
-	it("omits the review item while a session's review data has not yet loaded, but keeps Open PR / Copy PR URL", () => {
+	it("omits the review item while a session's review data has not yet loaded, but keeps Open MR / Copy MR URL", () => {
 		const map = byId(
 			buildCommands({
 				workspaces: workspaces(),
@@ -428,7 +428,7 @@ describe("buildCommands PR actions", () => {
 		expect(review?.disabledReason).toBe("Review already running");
 	});
 
-	it("disables the review item with Not eligible for review for ineligible or draft PRs", () => {
+	it("disables the review item with Not eligible for review for ineligible or draft MRs", () => {
 		const ineligible = buildCommands({
 			workspaces: workspaces(),
 			reviewStatesBySessionId: { "w-pr": [reviewState(42, "ineligible")] },
@@ -455,7 +455,7 @@ describe("buildCommands PR actions", () => {
 		expect(draftItem?.disabledReason).toBe("Not eligible for review");
 	});
 
-	it("emits per-PR action items for every open PR of a multi-PR session, all triggering the session", () => {
+	it("emits per-MR action items for every open MR of a multi-MR session, all triggering the session", () => {
 		const multiWorkspaces: WorkspaceSummary[] = [
 			{
 				id: "proj-1",
@@ -472,7 +472,7 @@ describe("buildCommands PR actions", () => {
 		expect(map.get("pr-review:w-multi:2")?.action).toEqual({ kind: "trigger-review", sessionId: "w-multi" });
 	});
 
-	it("does not create action items for merged or closed PRs", () => {
+	it("does not create action items for merged or closed MRs", () => {
 		const merged: PullRequestFacts = { ...pr(7), state: "merged" };
 		const closed: PullRequestFacts = { ...pr(8), state: "closed" };
 		const ws: WorkspaceSummary[] = [
@@ -723,7 +723,7 @@ describe("filterCommands / matchScore", () => {
 		expect(results[0]?.id).toBe("project:proj-1");
 	});
 
-	it("matches a PR by its #number", () => {
+	it("matches an MR by its #number", () => {
 		const items = buildCommands({ workspaces: workspaces() });
 		const results = filterCommands(items, "#42");
 		expect(results.some((item) => item.id === "pr:w-pr:42")).toBe(true);
@@ -984,7 +984,7 @@ describe("the blank palette", () => {
 		expect(filterCommands(items, "s0").some((item) => item.id === "session:s0")).toBe(true);
 	});
 
-	it("shows a PR only once someone searches for it", () => {
+	it("shows an MR only once someone searches for it", () => {
 		const items = buildCommands({ workspaces: workspaces() });
 		expect(filterCommands(items, "").some((item) => item.id === "pr:w-pr:42")).toBe(false);
 		expect(filterCommands(items, "42").some((item) => item.id === "pr:w-pr:42")).toBe(true);

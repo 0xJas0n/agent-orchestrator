@@ -369,7 +369,7 @@ function FeatureBuildsSelect({
 				aria-label={t("settings.updates.featureBuild")}
 				value={currentPr === null ? "__none__" : currentPr.toString()}
 				placeholder={t("settings.updates.selectFeature")}
-				options={builds.map((build) => ({ value: build.pr.toString(), label: `PR #${build.pr}: ${build.title}` }))}
+				options={builds.map((build) => ({ value: build.pr.toString(), label: `MR #${build.pr}: ${build.title}` }))}
 				disabled={buildsQuery.isLoading}
 				onChange={(value) => {
 					const build = builds.find((item) => item.pr === Number(value));

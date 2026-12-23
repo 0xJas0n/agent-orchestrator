@@ -42,7 +42,7 @@ function renderTab(cloud: WorkspaceSession["cloud"], onViewInDiff?: (target: { l
 	return within(screen.getByTestId("pr-tab-pane"));
 }
 
-describe("PRTabPane for an AO Cloud PR", () => {
+describe("PRTabPane for an AO Cloud MR", () => {
 	beforeEach(() => {
 		offering.features = ["pull-request-actions"];
 		summary.prs = [cloudPR()];
@@ -52,7 +52,7 @@ describe("PRTabPane for an AO Cloud PR", () => {
 		});
 	});
 
-	it("reads the PR's details from the control plane and offers local's writes", async () => {
+	it("reads the MR's details from the control plane and offers local's writes", async () => {
 		const pane = renderTab({ orgId: "org-1" } as WorkspaceSession["cloud"]);
 		expect(await pane.findByText("Clamps the menu.")).toBeInTheDocument();
 		expect(cloudCp.getPullRequestDetails).toHaveBeenCalledWith("org-1", "s-1", 7, url);
@@ -65,7 +65,7 @@ describe("PRTabPane for an AO Cloud PR", () => {
 	it("reads no details and offers no writes where the control plane does not serve them", async () => {
 		offering.features = [];
 		const pane = renderTab({ orgId: "org-1" } as WorkspaceSession["cloud"]);
-		expect((await pane.findAllByText("Not available for this pull request yet.")).length).toBeGreaterThan(0);
+		expect((await pane.findAllByText("Not available for this merge request yet.")).length).toBeGreaterThan(0);
 		expect(cloudCp.getPullRequestDetails).not.toHaveBeenCalled();
 		expect(pane.queryByRole("button", { name: /merge/i })).not.toBeInTheDocument();
 		expect(pane.getByTestId("pr-state").tagName).toBe("SPAN");
@@ -84,11 +84,11 @@ describe("PRTabPane for an AO Cloud PR", () => {
 		summary.prs = [cloudPR({ mergeAccess: { permission: "write", via: "github" } } as Partial<SessionPRSummary>)];
 		const pane = renderTab({ orgId: "org-1" } as WorkspaceSession["cloud"]);
 		await waitFor(() => expect(pane.queryByRole("button", { name: /Squash and merge/ })).not.toBeInTheDocument());
-		expect(pane.getByRole("link", { name: "Merge PR #7 on GitHub" })).toBeInTheDocument();
+		expect(pane.getByRole("link", { name: "Merge MR #7 on GitHub" })).toBeInTheDocument();
 	});
 
 	// A clean Cloud worktree has no diff of its own: a thread opens on the PR's.
-	it("opens a thread's file on the PR's diff", async () => {
+	it("opens a thread's file on the MR's diff", async () => {
 		cloudCp.getPullRequestDetails.mockResolvedValue({
 			description: "Clamps the menu.", descriptionTruncated: false, labels: [], requestedReviewers: [], commits: [], commitCount: 1, conversation: [], checks: [],
 			threads: [{ id: "t-1", path: "src/menu.tsx", line: 12, resolved: false, outdated: false, comments: [{ id: "c-1", author: "grace", body: "Clamp on resize?", createdAt: "2026-12-01T00:00:00Z", url: `${url}#discussion_r1` }] }],

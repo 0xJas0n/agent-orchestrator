@@ -124,7 +124,7 @@ func TestStoreAttachments_CommitsTheCommentsFilesUnderTheirOwnHiddenRef(t *testi
 		t.Fatalf("tree paths = %q", gotPaths)
 	}
 	// An orphan commit that CI systems skip.
-	if len(commit.Parents) != 0 || commit.Tree != "tree-sha" || !strings.Contains(commit.Message, "[skip ci]") || !strings.Contains(commit.Message, "PR #42") {
+	if len(commit.Parents) != 0 || commit.Tree != "tree-sha" || !strings.Contains(commit.Message, "[skip ci]") || !strings.Contains(commit.Message, "MR #42") {
 		t.Fatalf("commit = %#v", *commit)
 	}
 	// Under the hidden namespace, never refs/heads.
@@ -290,7 +290,7 @@ func TestAttachmentURL(t *testing.T) {
 			want: "https://github.com/o/r/blob/c1/f.zip?raw=true",
 		},
 		{
-			name: "host from PR URL",
+			name: "host from MR URL",
 			ref:  ports.SCMPRRef{Repo: ports.SCMRepo{Owner: "o", Name: "r"}, URL: "https://www.github.com/o/r/pull/1"},
 			path: "f.zip",
 			want: "https://github.com/o/r/blob/c1/f.zip?raw=true",

@@ -976,7 +976,7 @@ describe("an unread worker row", () => {
 });
 
 describe("pullRequestLabel", () => {
-	it("names the worker's pull request by number, counts the rest, and is null with none", () => {
+	it("names the worker's merge request by number, counts the rest, and is null with none", () => {
 		expect(pullRequestLabel({ pr: { number: 1253 } } as never)).toBe("#1253");
 		// The newest of two open pull requests leads.
 		expect(pullRequestLabel({ prs: [{ number: 12 }, { number: 13 }] } as never)).toBe("#13 +1");
@@ -985,7 +985,7 @@ describe("pullRequestLabel", () => {
 	});
 });
 
-describe("the pull request pill on a row", () => {
+describe("the merge request pill on a row", () => {
 	afterEach(() => resetPRMerges());
 	const handlers = {
 		onSwipeOpen: vi.fn(), onSwipeClose: vi.fn(), onRenameStart: vi.fn(), onRenameCancel: vi.fn(),
@@ -998,7 +998,7 @@ describe("the pull request pill on a row", () => {
 	};
 
 	// A worker that closed #12 and opened #15 is on #15, and the pill says so.
-	it("names the live pull request in its own lifecycle's tone, whatever the session's status", () => {
+	it("names the live merge request in its own lifecycle's tone, whatever the session's status", () => {
 		const renderer = render({ status: "needs_input", prs: [{ number: 12, state: "closed" }, { number: 15, state: "open" }] as never });
 		const pill = renderer.root.findByProps({ testID: "worker-pr-pill" });
 		expect(pill.findByType("Feather" as never).props).toMatchObject({ name: "git-pull-request", color: "tone:success" });
@@ -1009,7 +1009,7 @@ describe("the pull request pill on a row", () => {
 	});
 
 	// One open pull request and three merged ones: the +3 is purple, not the lead's green.
-	it("colours the +N by the pull requests it counts", () => {
+	it("colours the +N by the merge requests it counts", () => {
 		const renderer = render({ prs: [{ number: 15, state: "open" }, { number: 12, state: "merged" }, { number: 11, state: "merged" }, { number: 10, state: "merged" }] as never });
 		const pill = renderer.root.findByProps({ testID: "worker-pr-pill" });
 		const [label, more] = pill.findAllByType("Text" as never);
@@ -1018,13 +1018,13 @@ describe("the pull request pill on a row", () => {
 		act(() => renderer.unmount());
 	});
 
-	it("draws no +N for a single pull request", () => {
+	it("draws no +N for a single merge request", () => {
 		const renderer = render({ prs: [{ number: 15, state: "open" }] as never });
 		expect(renderer.root.findByProps({ testID: "worker-pr-pill" }).findAllByType("Text" as never)).toHaveLength(1);
 		act(() => renderer.unmount());
 	});
 
-	it("reads a closed pull request as closed, in red, rather than as an open one", () => {
+	it("reads a closed merge request as closed, in red, rather than as an open one", () => {
 		const renderer = render({ prs: [{ number: 12, state: "closed" }] as never });
 		const pill = renderer.root.findByProps({ testID: "worker-pr-pill" });
 		expect(pill.findByType("Feather" as never).props).toMatchObject({ name: "git-pull-request-closed", color: "tone:error" });
@@ -1032,21 +1032,21 @@ describe("the pull request pill on a row", () => {
 	});
 
 	// A merged pull request whose agent went back to work stays merged on its pill.
-	it("keeps a merged pull request purple while its agent works again", () => {
+	it("keeps a merged merge request purple while its agent works again", () => {
 		const renderer = render({ status: "working", prs: [{ number: 9, state: "merged" }] as never });
 		expect(renderer.root.findByProps({ testID: "worker-pr-pill" }).findByType("Feather" as never).props).toMatchObject({ name: "git-merge", color: "tone:merged" });
 		act(() => renderer.unmount());
 	});
 
-	it("tells a screen reader the mark's state, the pull request and when it changed", () => {
+	it("tells a screen reader the mark's state, the merge request and when it changed", () => {
 		const renderer = render({ status: "pr_open", displayStatus: "Merge conflicts", activity: "idle", prs: [{ number: 15, state: "open" }] as never });
 		const label = renderer.root.findAll((node) => typeof node.props.accessibilityLabel === "string" && node.props.accessibilityLabel.startsWith("Polish workers."))[0].props.accessibilityLabel as string;
-		expect(label).toMatch(/^Polish workers\. Merge conflicts\. Pull request 15, open\. Agent Orchestrator\. Updated .+\.$/);
+		expect(label).toMatch(/^Polish workers\. Merge conflicts\. Merge request 15, open\. Agent Orchestrator\. Updated .+\.$/);
 		act(() => renderer.unmount());
 	});
 
 	// The pill names #15; "Open PR" from the row's menu must open #15 too.
-	it("opens the pull request the pill names from the row's Open PR", () => {
+	it("opens the merge request the pill names from the row's Open MR", () => {
 		counters.openPage.mockClear();
 		const renderer = render({ prs: [{ number: 12, state: "closed" }, { number: 15, state: "open" }] as never });
 		act(() => renderer.root.findByType("RowInteraction" as never).props.onAction("openPr"));
@@ -1065,16 +1065,16 @@ describe("the pull request pill on a row", () => {
 		const label = () => renderer.root.findAll((node) => typeof node.props.accessibilityLabel === "string" && node.props.accessibilityLabel.startsWith("Polish workers."))[0].props.accessibilityLabel as string;
 		expect(pill().findByType("Feather" as never).props).toMatchObject({ name: "git-merge", color: "tone:merged" });
 		expect(pill().findByType("Text" as never).props.children[0]).toBe("#15 · Merging…");
-		expect(label()).toContain("Pull request 15, merging.");
+		expect(label()).toContain("Merge request 15, merging.");
 		await act(async () => { finish(); await merge; });
 		expect(pill().findByType("Feather" as never).props).toMatchObject({ name: "git-merge", color: "tone:merged" });
 		expect(pill().findByType("Text" as never).props.children[0]).toBe("#15");
-		expect(label()).toContain("Pull request 15, merged.");
+		expect(label()).toContain("Merge request 15, merged.");
 		act(() => renderer.unmount());
 	});
 
 	// Two open PRs: #15 leads, but the merge started from the PR list is #12's.
-	it("names a non-lead pull request on the pill while its merge runs", () => {
+	it("names a non-lead merge request on the pill while its merge runs", () => {
 		const url15 = "https://github.test/acme/tracker/pull/15";
 		const url12 = "https://github.test/acme/tracker/pull/12";
 		void trackPRMerge(prMergeKey(undefined, url12), () => new Promise<void>(() => {}));

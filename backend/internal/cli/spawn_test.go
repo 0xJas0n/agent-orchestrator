@@ -429,7 +429,7 @@ func TestSpawnClaimPRFailureRollsBackSession(t *testing.T) {
 				t.Fatal("claim called before session existed")
 			}
 			w.WriteHeader(http.StatusNotFound)
-			_, _ = io.WriteString(w, `{"error":"not_found","code":"PR_NOT_FOUND","message":"PR not found"}`)
+			_, _ = io.WriteString(w, `{"error":"not_found","code":"PR_NOT_FOUND","message":"MR not found"}`)
 		case r.Method == http.MethodPost && r.URL.Path == "/api/v1/sessions/demo-10/rollback":
 			delete(sessions, "demo-10")
 			_, _ = io.WriteString(w, `{"ok":true,"sessionId":"demo-10","deleted":true}`)
@@ -445,7 +445,7 @@ func TestSpawnClaimPRFailureRollsBackSession(t *testing.T) {
 		t.Fatal("expected spawn claim failure")
 	}
 	msg := err.Error()
-	if !strings.Contains(msg, "failed to claim PR 142") || !strings.Contains(msg, "rolled back session demo-10") {
+	if !strings.Contains(msg, "failed to claim MR 142") || !strings.Contains(msg, "rolled back session demo-10") {
 		t.Fatalf("error = %v", err)
 	}
 	if sessions["demo-10"] {

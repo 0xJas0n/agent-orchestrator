@@ -819,7 +819,7 @@ func TestReviewErrorKindClassifiesEngineSentinels(t *testing.T) {
 		err  error
 		want string
 	}{
-		{"invalid", fmt.Errorf("%w: no PR", reviewcore.ErrInvalid), "invalid"},
+		{"invalid", fmt.Errorf("%w: no MR", reviewcore.ErrInvalid), "invalid"},
 		{"not_found", fmt.Errorf("%w: worker gone", reviewcore.ErrNotFound), "not_found"},
 		{"agent_unavailable", fmt.Errorf("%w", ports.ErrAgentBinaryNotFound), "agent_unavailable"},
 		{"fallback_internal", errors.New("something unexpected"), "internal"},
@@ -884,7 +884,7 @@ func TestTriggerFailureReportsWhichPassFailed(t *testing.T) {
 	svc.engineTrigger = func(
 		_ context.Context, _ domain.SessionID, _ reviewcore.TriggerOptions,
 	) (reviewcore.TriggerResult, error) {
-		return reviewcore.TriggerResult{}, fmt.Errorf("%w: no PR", reviewcore.ErrInvalid)
+		return reviewcore.TriggerResult{}, fmt.Errorf("%w: no MR", reviewcore.ErrInvalid)
 	}
 
 	if _, err := svc.TriggerAuto(context.Background(), "worker-1", "codex"); err == nil {
@@ -1084,7 +1084,7 @@ func TestTriggerRequestedLeavesAutoInjectWhenTheTriggerIsRejected(t *testing.T) 
 	st := &fakeStore{sessionAutoInjectReview: &off}
 	svc := New(nil, st)
 	svc.engineTrigger = func(_ context.Context, _ domain.SessionID, _ reviewcore.TriggerOptions) (reviewcore.TriggerResult, error) {
-		return reviewcore.TriggerResult{}, fmt.Errorf("%w: PR #1 head abc was already reviewed", reviewcore.ErrHeadAlreadyReviewed)
+		return reviewcore.TriggerResult{}, fmt.Errorf("%w: MR #1 head abc was already reviewed", reviewcore.ErrHeadAlreadyReviewed)
 	}
 
 	_, err := svc.TriggerRequested(context.Background(), "worker-1", TriggerRequest{Source: domain.ReviewTriggerAgent, RejectReviewedHead: true, EnableAutoInject: true})
@@ -1161,7 +1161,7 @@ func TestTriggerRequestedRefreshesOpenPRsBeforePlanning(t *testing.T) {
 		t.Fatalf("a failed best-effort refresh must fall back to stored facts: %v", err)
 	}
 	if strings.Join(order, ",") != "refresh https://github.com/o/r/pull/1,trigger" {
-		t.Fatalf("order = %v, want the open PR refreshed (merged one skipped) before planning", order)
+		t.Fatalf("order = %v, want the open MR refreshed (merged one skipped) before planning", order)
 	}
 
 	order = nil
@@ -1189,12 +1189,12 @@ func TestTriggerRequestedNamedPRAttachesItAndTargetsIt(t *testing.T) {
 		t.Fatalf("TriggerRequested: %v", err)
 	}
 	if len(refresher.calls) != 1 || refresher.calls[0] != url || got.PRURL != url {
-		t.Fatalf("refresh=%v target=%q, want the named PR attached then targeted", refresher.calls, got.PRURL)
+		t.Fatalf("refresh=%v target=%q, want the named MR attached then targeted", refresher.calls, got.PRURL)
 	}
 
 	refresher.err = map[string]error{url: fmt.Errorf("%w: owned", reviewcore.ErrPROwnedElsewhere)}
 	if _, err := svc.TriggerRequested(context.Background(), "mer-1", TriggerRequest{PRURL: url}); !errors.Is(err, ErrPROwnedElsewhere) {
-		t.Fatalf("err = %v, want the attach failure for an untracked PR", err)
+		t.Fatalf("err = %v, want the attach failure for an untracked MR", err)
 	}
 }
 
@@ -1248,7 +1248,7 @@ func TestTriggerRequestedAttachesTheBranchPRWhenNoneIsTracked(t *testing.T) {
 		t.Fatalf("TriggerRequested: %v", err)
 	}
 	if strings.Join(order, ",") != "refresh "+url+",trigger" {
-		t.Fatalf("order = %v, want the branch PR attached before planning", order)
+		t.Fatalf("order = %v, want the branch MR attached before planning", order)
 	}
 
 	// A failed lookup says so, with the exact retry, instead of claiming the
@@ -1256,7 +1256,7 @@ func TestTriggerRequestedAttachesTheBranchPRWhenNoneIsTracked(t *testing.T) {
 	order = nil
 	refresher.branchPRs, refresher.findErr = nil, errors.New("provider down")
 	_, err := svc.TriggerRequested(context.Background(), "mer-1", TriggerRequest{Source: domain.ReviewTriggerAgent})
-	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "could not look up open PRs") || !strings.Contains(err.Error(), "`ao review trigger mer-1 --pr <url>`") {
+	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "could not look up open MRs") || !strings.Contains(err.Error(), "`ao review trigger mer-1 --pr <url>`") {
 		t.Fatalf("err = %v, want a lookup failure with the exact retry", err)
 	}
 	if len(order) != 0 {
@@ -1269,18 +1269,18 @@ func TestTriggerRequestedAttachesTheBranchPRWhenNoneIsTracked(t *testing.T) {
 // error class, and no review starts.
 func TestTriggerRequestedReportsABranchPRThatCouldNotBeAttached(t *testing.T) {
 	url := "https://github.com/o/r/pull/9"
-	claimErr := fmt.Errorf("%w: pull request %s was not found on the provider", ErrNotFound, url)
+	claimErr := fmt.Errorf("%w: merge request %s was not found on the provider", ErrNotFound, url)
 	refresher := &fakePRRefresher{branchPRs: []string{url}, err: map[string]error{url: claimErr}}
 	svc := New(nil, &fakeStore{}, WithPRRefresher(refresher))
 	svc.engineTrigger = func(context.Context, domain.SessionID, reviewcore.TriggerOptions) (reviewcore.TriggerResult, error) {
-		t.Fatal("a PR that could not be attached must not start a review")
+		t.Fatal("an MR that could not be attached must not start a review")
 		return reviewcore.TriggerResult{}, nil
 	}
 	_, err := svc.TriggerRequested(context.Background(), "mer-1", TriggerRequest{Source: domain.ReviewTriggerAgent})
 	if !errors.Is(err, ErrNotFound) {
 		t.Fatalf("err = %v, want the claim's ErrNotFound kept", err)
 	}
-	for _, want := range []string{"found PR " + url + " on worker \"mer-1\"'s branch but could not attach it", "`ao review trigger mer-1 --pr " + url + "`"} {
+	for _, want := range []string{"found MR " + url + " on worker \"mer-1\"'s branch but could not attach it", "`ao review trigger mer-1 --pr " + url + "`"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Fatalf("err = %v, want it to contain %s", err, want)
 		}
@@ -1334,7 +1334,7 @@ func TestTriggerRequestedAttachesTheBranchPRWhenOnlyAClosedPRIsTracked(t *testin
 		t.Fatalf("TriggerRequested: %v", err)
 	}
 	if strings.Join(order, ",") != "refresh "+url+",trigger" {
-		t.Fatalf("order = %v, want the open branch PR attached before planning", order)
+		t.Fatalf("order = %v, want the open branch MR attached before planning", order)
 	}
 }
 
@@ -1342,7 +1342,7 @@ func TestTriggerRequestedNamesEachBranchPRWhenSeveralAreOpen(t *testing.T) {
 	refresher := &fakePRRefresher{branchPRs: []string{"https://github.com/o/r/pull/9", "https://github.com/o/r/pull/10"}}
 	svc := New(nil, &fakeStore{}, WithPRRefresher(refresher))
 	svc.engineTrigger = func(context.Context, domain.SessionID, reviewcore.TriggerOptions) (reviewcore.TriggerResult, error) {
-		t.Fatal("ambiguous branch PRs must not start a review")
+		t.Fatal("ambiguous branch MRs must not start a review")
 		return reviewcore.TriggerResult{}, nil
 	}
 	_, err := svc.TriggerRequested(context.Background(), "mer-1", TriggerRequest{Source: domain.ReviewTriggerAgent})
@@ -1367,14 +1367,14 @@ func TestTriggerRequestedDoesNotAttachAnotherAuthorsBranchPR(t *testing.T) {
 	refresher := &fakePRRefresher{otherAuthorPRs: []string{url}}
 	svc := New(nil, &fakeStore{}, WithPRRefresher(refresher))
 	svc.engineTrigger = func(context.Context, domain.SessionID, reviewcore.TriggerOptions) (reviewcore.TriggerResult, error) {
-		t.Fatal("another author's PR must not start a review")
+		t.Fatal("another author's MR must not start a review")
 		return reviewcore.TriggerResult{}, nil
 	}
 	_, err := svc.TriggerRequested(context.Background(), "mer-1", TriggerRequest{Source: domain.ReviewTriggerAgent})
 	if !errors.Is(err, ErrInvalid) {
 		t.Fatalf("err = %v, want ErrInvalid", err)
 	}
-	for _, want := range []string{"found a PR from another author on its branch", "`ao review trigger mer-1 --pr " + url + "`"} {
+	for _, want := range []string{"found an MR from another author on its branch", "`ao review trigger mer-1 --pr " + url + "`"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Fatalf("err = %v, want it to contain %s", err, want)
 		}
@@ -1399,7 +1399,7 @@ func TestTriggerRequestedAttachesTheOwnBranchPRBesideAnotherAuthors(t *testing.T
 		t.Fatalf("TriggerRequested: %v", err)
 	}
 	if strings.Join(order, ",") != "refresh "+own+",trigger" {
-		t.Fatalf("order = %v, want only the worker's own PR attached", order)
+		t.Fatalf("order = %v, want only the worker's own MR attached", order)
 	}
 }
 
@@ -1418,6 +1418,6 @@ func TestTriggerRequestedNamedPRSkipsTheBranchLookup(t *testing.T) {
 		t.Fatalf("TriggerRequested: %v", err)
 	}
 	if strings.Join(order, ",") != "refresh "+url+",trigger "+url || refresher.finds != 0 {
-		t.Fatalf("order = %v finds = %d, want the named PR attached and reviewed without a branch lookup", order, refresher.finds)
+		t.Fatalf("order = %v finds = %d, want the named MR attached and reviewed without a branch lookup", order, refresher.finds)
 	}
 }

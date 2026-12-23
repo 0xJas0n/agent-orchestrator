@@ -287,13 +287,13 @@ function PRList() {
 				renderItem={renderPRCard}
 				ListFooterComponent={archivedLoading && filtered.length > 0 ? (
 					<View style={styles.footer}>
-						<Spinner color={t.accent} accessibilityLabel="Loading past pull requests" />
+						<Spinner color={t.accent} accessibilityLabel="Loading past merge requests" />
 					</View>
 				) :undefined}
 				ListEmptyComponent={
 					(loading && prs.length === 0) || (archivedLoading && filtered.length === 0) ? (
 						<View style={styles.center}>
-							<Spinner color={t.accent} accessibilityLabel="Loading pull requests" />
+							<Spinner color={t.accent} accessibilityLabel="Loading merge requests" />
 						</View>
 					) : filtered.length === 0 ? (
 						error ? (
@@ -306,8 +306,8 @@ function PRList() {
 						) : (
 							<EmptyState
 								icon="git-pull-request"
-								title="No pull requests"
-								message={filter === "open" ? "No open PRs right now." : "Nothing here yet."}
+								title="No merge requests"
+								message={filter === "open" ? "No open MRs right now." : "Nothing here yet."}
 							/>
 						)
 					) : undefined

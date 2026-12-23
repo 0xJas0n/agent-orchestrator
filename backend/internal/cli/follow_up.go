@@ -66,7 +66,7 @@ func newFollowUpCommand(ctx *commandContext) *cobra.Command {
 		Long: "With --worker and --state done (or blocked, silent), the timer closes early and wakes you as soon as that worker reports it.\n" +
 			"With --user the follow-up is with the user. Add --unless <event> to make it a nudge that fires only if the user has not\n" +
 			"replied (user_replied), answered (question_answered) or come back (user_returned) by then; --max-attempts nudges at most that often.",
-		Example: `  ao follow-up in 45m --worker ao-12 --state done "Review the PR and merge if green"
+		Example: `  ao follow-up in 45m --worker ao-12 --state done "Review the MR and merge if green"
   ao follow-up in 2h --user --unless question_answered --about ntf_123 "Nudge the user about B's schema question"`,
 		Args: usageArgs(cobra.MinimumNArgs(2)),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -100,18 +100,18 @@ func newFollowUpCommand(ctx *commandContext) *cobra.Command {
 	var watchTimeout time.Duration
 	watch := &cobra.Command{
 		Use:   "watch <worker> <instruction or condition>  |  watch --user --state <event> <instruction>  |  watch --pr <owner/repo#N> --state <event> <instruction>",
-		Short: "Wake when a worker reports, the user does something, or a pull request changes",
+		Short: "Wake when a worker reports, the user does something, or a merge request changes",
 		Long: "With --state done or blocked the text is your instruction, and any such report from the worker fires the watch.\n" +
 			"With --state checkpoint or any the text is a condition. The worker is asked to confirm it with ao report --follow-up,\n" +
 			"and only that report fires the watch. If it has not fired by --timeout (default 2h), you are woken anyway.\n\n" +
-			"With --pr, Orchestrator looks at a GitHub pull request about every 5 minutes, and --state is one of:\n" +
+			"With --pr, Orchestrator looks at a GitHub merge request about every 5 minutes, and --state is one of:\n" +
 			"  addressed         every review comment of the user is replied to, resolved or outdated, or their review is requested again\n" +
 			"  review_requested  the user's review is requested\n" +
 			"  new_commits       new commits were pushed\n" +
 			"  ci_finished       the checks of the latest commit finished\n" +
 			"  closed            it was merged or closed; this ends every other watch on it without a wake",
-		Example: `  ao follow-up watch ao-12 --state done "Review the PR and merge if green"
-  ao follow-up watch ao-12 --state checkpoint --timeout 3h "CI passes on your PR"
+		Example: `  ao follow-up watch ao-12 --state done "Review the MR and merge if green"
+  ao follow-up watch ao-12 --state checkpoint --timeout 3h "CI passes on your MR"
   ao follow-up watch --user --state user_returned "Give the user the release summary"
   ao follow-up watch --pr acme/web#42 --state addressed "Review it again: check that each comment was fixed"`,
 		Args: usageArgs(cobra.MinimumNArgs(1)),
@@ -148,7 +148,7 @@ func newFollowUpCommand(ctx *commandContext) *cobra.Command {
 	}
 	watch.Flags().StringVar(&watchState, "state", "", "Report state to wait for: checkpoint, blocked, needs_input, stuck, done, silent (stopped mid-task without reporting) or any")
 	watch.Flags().BoolVar(&watchUser, "user", false, "Watch for the user instead of a worker; --state is then user_replied, question_answered or user_returned")
-	watch.Flags().StringVar(&watchPR, "pr", "", "Watch a GitHub pull request, as owner/repo#12 or its link; --state is then addressed, review_requested, new_commits, ci_finished or closed")
+	watch.Flags().StringVar(&watchPR, "pr", "", "Watch a GitHub merge request, as owner/repo#12 or its link; --state is then addressed, review_requested, new_commits, ci_finished or closed")
 	watch.Flags().StringVar(&watchAbout, "about", "", "With --user: the notification, question or digest item this follows up on")
 	watch.Flags().DurationVar(&watchTimeout, "timeout", 0, "Wake anyway if the watch has not fired by then, such as 90m or 3h (default 2h for checkpoint and any)")
 	ctx.bindJSON(watch, &watchJSON)

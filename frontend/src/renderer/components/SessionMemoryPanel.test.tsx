@@ -648,7 +648,7 @@ describe("AppMemoryIndicator", () => {
 		expect(report).toContain("radic · worker · claude-code");
 		expect(report).toContain("Status   Working · Bash · 38s");
 		expect(report).toContain("Branch   ao/big-worker");
-		expect(report).toContain("PR       #5137 · open · CI passing");
+		expect(report).toContain("MR       #5137 · open · CI passing");
 		expect(report).toContain("https://github.com/org/repo/pull/5137");
 		expect(report).toContain("Usage    $5.46 · 412K tok");
 		expect(report).toContain("Memory   2.1 GB · CPU 82%");

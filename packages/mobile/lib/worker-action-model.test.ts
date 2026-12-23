@@ -41,9 +41,9 @@ describe("workerContextActions", () => {
 		expect(ids({ pinned: true })).not.toContain("pin");
 	});
 
-	it("offers the pull request only when there is one", () => {
+	it("offers the merge request only when there is one", () => {
 		const action = workerContextActions(state({ hasPr: true })).find((item) => item.id === "openPr");
-		expect(action).toEqual({ id: "openPr", title: "Review pull request" });
+		expect(action).toEqual({ id: "openPr", title: "Review merge request" });
 		expect(ids()).not.toContain("openPr");
 	});
 
@@ -109,7 +109,7 @@ describe("workerContextActions", () => {
 
 	// A session someone shared is its owner's: as on the desktop, a guest
 	// doesn't pin, rename, resume, restore or archive it.
-	it("offers only Open and the pull request on a shared session", () => {
+	it("offers only Open and the merge request on a shared session", () => {
 		expect(ids({ shared: true })).toEqual(["open"]);
 		expect(ids({ shared: true, hasPr: true, pinned: true, stopped: true })).toEqual(["open", "openPr"]);
 		expect(ids({ shared: true, terminated: true })).toEqual(["open"]);
@@ -125,7 +125,7 @@ describe("workerAccessibilityActions", () => {
 			{ name: "resume", label: "Resume agent" },
 			{ name: "pin", label: "Pin" },
 			{ name: "rename", label: "Rename" },
-			{ name: "openPr", label: "Review pull request" },
+			{ name: "openPr", label: "Review merge request" },
 			{ name: "delete", label: "Archive session" },
 		]);
 	});

@@ -81,7 +81,7 @@ function row(): ReactTestInstance {
 
 describe("PRCard", () => {
 	// A tap goes to the review; going somewhere is not a moment worth a buzz.
-	it("opens the pull request's review on a tap, without a haptic", () => {
+	it("opens the merge request's review on a tap, without a haptic", () => {
 		render();
 		act(() => row().props.onPress());
 		expect(fixture.openPage).toHaveBeenCalledWith({
@@ -147,7 +147,7 @@ describe("PRCard", () => {
 		expect(text).toContain("Build the menu only when it opens");
 		expect(text).toContain("android-build failed");
 		expect(text).not.toMatch(/review required/i);
-		expect(row().props.accessibilityLabel).toBe("Build the menu only when it opens. Pull request 42. android-build failed.");
+		expect(row().props.accessibilityLabel).toBe("Build the menu only when it opens. Merge request 42. android-build failed.");
 	});
 
 	// A screen reader hears what the row shows: the scope that fills the line
@@ -162,7 +162,7 @@ describe("PRCard", () => {
 		act(() => {
 			renderer = create(<PRCard pr={pr} session={session} hostId="mac" summary={summary} now={Date.parse("2026-11-12T15:00:00Z")} />);
 		});
-		expect(row().props.accessibilityLabel).toBe("Build the menu only when it opens. mobile. Pull request 42. open. Updated 5h ago.");
+		expect(row().props.accessibilityLabel).toBe("Build the menu only when it opens. mobile. Merge request 42. open. Updated 5h ago.");
 	});
 
 	// iOS's context menu takes the long press natively. On Android the row's own

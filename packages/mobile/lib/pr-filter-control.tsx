@@ -24,7 +24,7 @@ export function PRFilterControl({ filter, counts, onChange }: PRFilterControlPro
 		<View style={styles.slot}>
 			<InlineHost matchContents={{ vertical: true }} colorScheme={scheme}>
 				<Picker<PRListFilter>
-					label="Pull requests"
+					label="Merge requests"
 					selection={filter}
 					onSelectionChange={(next) => {
 						if (next === filter) return;

@@ -15,7 +15,7 @@ export default function PRsLayout() {
 	const t = useTheme();
 	return (
 		<Stack screenOptions={{ ...stackScreenOptions(t), ...GLASS_HEADER_OPTIONS, ...pillHeaderOptions() }} screenLayout={pillScreenLayout}>
-			<Stack.Screen name="index" options={{ title: "Pull Requests" }} />
+			<Stack.Screen name="index" options={{ title: "Merge Requests" }} />
 		</Stack>
 	);
 }

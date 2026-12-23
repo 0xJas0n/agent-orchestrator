@@ -74,7 +74,7 @@ export function prTitle(pr: DashboardPR, fallback?: string | null): string {
 	if (own) return own;
 	const backfill = fallback?.trim();
 	if (backfill) return backfill;
-	return `Pull request #${pr.number}`;
+	return `Merge request #${pr.number}`;
 }
 
 export type PRLifecycle = "draft" | "open" | "merged" | "closed";

@@ -78,8 +78,8 @@ if (import.meta.env.DEV) {
 	const testNotifTitles: Record<string, string> = {
 		needs_input: "Agent needs your input",
 		ready_to_merge: "Ready to merge",
-		pr_merged: "PR merged",
-		pr_closed_unmerged: "PR closed",
+		pr_merged: "MR merged",
+		pr_closed_unmerged: "MR closed",
 	};
 	w.__testNotif = async (
 		type: "needs_input" | "ready_to_merge" | "pr_merged" | "pr_closed_unmerged" = "needs_input",

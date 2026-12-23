@@ -25,7 +25,7 @@ func (p *Provider) MergePullRequest(ctx context.Context, request ports.SCMMergeR
 		return ports.SCMMergeResult{}, errors.Errorf("github scm: merge provider is not configured")
 	}
 	if request.PR.Number <= 0 || strings.TrimSpace(request.PR.Repo.Owner) == "" || strings.TrimSpace(request.PR.Repo.Name) == "" {
-		return ports.SCMMergeResult{}, errors.Errorf("github scm: invalid pull request reference")
+		return ports.SCMMergeResult{}, errors.Errorf("github scm: invalid merge request reference")
 	}
 	if !request.Method.Valid() {
 		return ports.SCMMergeResult{}, errors.Errorf("github scm: unsupported merge method %q", request.Method)

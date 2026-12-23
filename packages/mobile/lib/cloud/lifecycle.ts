@@ -87,8 +87,8 @@ export function cloudSessionStatus(session: CloudSession): { label: string; tone
 		case "approved": return { label: "Approved", tone: "done" };
 		case "mergeable": return { label: "Ready to merge", tone: "done" };
 		case "merged": return { label: "Merged", tone: "done" };
-		case "pr_open": return { label: "PR open", tone: "idle" };
-		case "draft": return { label: "Draft PR", tone: "idle" };
+		case "pr_open": return { label: "MR open", tone: "idle" };
+		case "draft": return { label: "Draft MR", tone: "idle" };
 		case "exited": return { label: "Agent exited", tone: "idle" };
 		case "idle":
 		case "no_signal":

@@ -105,7 +105,7 @@ describe("Settings › Notifications on this computer", () => {
 		expect(back).toHaveFocus();
 		expect(screen.getByRole("heading", { name: "Manage notifications" })).toBeInTheDocument();
 		expect(screen.queryByRole("switch", { name: "Sound notifications" })).not.toBeInTheDocument();
-		for (const kind of ["Agent needs you", "Pull request opened", "Review complete", "Pull request merged", "Automations", "Everything else"]) {
+		for (const kind of ["Agent needs you", "Merge request opened", "Review complete", "Merge request merged", "Automations", "Everything else"]) {
 			expect(screen.getByRole("switch", { name: kind })).toBeChecked();
 		}
 		// Nothing sends a CI failed notification, so there is no switch for one.
@@ -124,16 +124,16 @@ describe("Settings › Notifications on this computer", () => {
 		renderPage();
 		await userEvent.click(screen.getByRole("button", { name: /Manage notifications/ }));
 
-		await userEvent.click(screen.getByRole("switch", { name: "Pull request merged" }));
+		await userEvent.click(screen.getByRole("switch", { name: "Merge request merged" }));
 		await userEvent.click(screen.getByRole("switch", { name: "Studio Mac" }));
 		expect(setUiSettings).toHaveBeenLastCalledWith({
 			notificationsEnabled: true,
 			notificationFilters: { mutedKinds: ["pr_merged"], mutedSources: ["remote:host-a"] },
 		});
-		expect(screen.getByRole("switch", { name: "Pull request merged" })).not.toBeChecked();
+		expect(screen.getByRole("switch", { name: "Merge request merged" })).not.toBeChecked();
 
-		const row = screen.getByRole("switch", { name: "Pull request merged" }).closest<HTMLElement>("[data-notification-kind]")!;
-		expect(within(row).getByText("A pull request was merged.")).toBeInTheDocument();
+		const row = screen.getByRole("switch", { name: "Merge request merged" }).closest<HTMLElement>("[data-notification-kind]")!;
+		expect(within(row).getByText("A merge request was merged.")).toBeInTheDocument();
 	});
 
 	it("in Orchestrator V2 offers when orchestrators notify, kept by the daemon", async () => {
@@ -213,13 +213,13 @@ describe("Settings › Notifications on this computer", () => {
 		let reject!: (error: Error) => void;
 		setUiSettings.mockReturnValueOnce(new Promise((_resolve, fail) => { reject = fail; }));
 
-		await userEvent.click(screen.getByRole("switch", { name: "Pull request merged" }));
-		expect(screen.getByRole("switch", { name: "Pull request merged" })).not.toBeChecked();
+		await userEvent.click(screen.getByRole("switch", { name: "Merge request merged" }));
+		expect(screen.getByRole("switch", { name: "Merge request merged" })).not.toBeChecked();
 		expect(screen.getByRole("switch", { name: "Studio Mac" })).toBeDisabled();
 		expect(screen.getByRole("switch", { name: "Ready to merge" })).toBeDisabled();
 
 		await act(async () => reject(new Error("disk full")));
-		expect(screen.getByRole("switch", { name: "Pull request merged" })).toBeChecked();
+		expect(screen.getByRole("switch", { name: "Merge request merged" })).toBeChecked();
 		expect(screen.getByRole("switch", { name: "Studio Mac" })).toBeEnabled();
 		expect(screen.getByRole("alert")).toBeInTheDocument();
 	});

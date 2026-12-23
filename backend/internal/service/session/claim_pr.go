@@ -745,7 +745,7 @@ func (s *Service) FindBranchPRs(ctx context.Context, id domain.SessionID) (Branc
 			continue
 		}
 		if err != nil {
-			return BranchPRs{}, errors.Errorf("list open PRs for %s/%s: %w", repo.Owner, repo.Name, err)
+			return BranchPRs{}, errors.Errorf("list open MRs for %s/%s: %w", repo.Owner, repo.Name, err)
 		}
 		for _, pr := range pulls {
 			if pr.SourceBranch != branch || pr.Merged || pr.Closed {

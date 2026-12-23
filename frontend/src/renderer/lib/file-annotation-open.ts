@@ -38,7 +38,7 @@ export function cloudFileAnnotationOpen(reference: ChatFileReference, resolution
 			kind: "snapshot",
 			view: { prNumber: number, sourceUrl: reference.source.url || undefined },
 			commitShas: reference.commitSha ? [reference.commitSha] : [],
-			label: reference.commitSha ? `PR #${number} · ${reference.commitSha.slice(0, 7)}` : `PR #${number}`,
+			label: reference.commitSha ? `MR #${number} · ${reference.commitSha.slice(0, 7)}` : `MR #${number}`,
 		}
 		: undefined;
 	return {

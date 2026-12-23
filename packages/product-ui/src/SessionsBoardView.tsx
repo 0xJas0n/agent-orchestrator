@@ -606,7 +606,7 @@ function BoardPullRequestGroup({
 				return (
 					<Fragment key={pr.url || pr.number}>
 						<ExternalLink
-							ariaLabel={`PR #${pr.number} ${statusLabel}`}
+							ariaLabel={`MR #${pr.number} ${statusLabel}`}
 							// `shrink-0` keeps wrapping the only way a crowded row can resolve:
 							// without it the row squeezes entries into each other, and the
 							// number below — which has no box of its own to be clipped by —
@@ -642,7 +642,7 @@ function BoardPullRequestGroup({
 						</ExternalLink>
 						{hasComments ? (
 							<ExternalLink
-								ariaLabel={`${pr.commentCount} comments on PR #${pr.number}`}
+								ariaLabel={`${pr.commentCount} comments on MR #${pr.number}`}
 								className={cn("ml-auto inline-flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground", linkClassName)}
 								href={pr.url}
 								section="comments"

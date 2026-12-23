@@ -40,7 +40,7 @@ const pending: CloudCpMergeRequest = {
 	requestedBy: { userId: "u1", name: "Vaanya" }, status: "pending", createdAt: "2026-10-26T00:00:00Z",
 };
 
-describe("a shared project's pull request card", () => {
+describe("a shared project's merge request card", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		client.listProjectMergeRequests.mockResolvedValue({ mergeRequests: [] });
@@ -65,7 +65,7 @@ describe("a shared project's pull request card", () => {
 	it("still merges directly for the project's own people", async () => {
 		renderCard(false);
 		// The readiness line is a button too ("Mergeable"), so name the Merge action exactly.
-		fireEvent.click(await screen.findByRole("button", { name: "Merge PR #7" }));
+		fireEvent.click(await screen.findByRole("button", { name: "Merge MR #7" }));
 		await waitFor(() => expect(client.mergePullRequest).toHaveBeenCalledWith("org-1", "s1", 7, prUrl, "head-1"));
 		expect(client.listProjectMergeRequests).not.toHaveBeenCalled();
 	});

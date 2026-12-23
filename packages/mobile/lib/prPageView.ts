@@ -22,8 +22,8 @@ export function prStateActions(state: SessionPRSummary["state"]): PRStateAction[
 export const prStateActionLabel: Record<PRStateAction, string> = {
 	draft: "Convert to draft",
 	ready: "Ready for review",
-	close: "Close pull request",
-	reopen: "Reopen pull request",
+	close: "Close merge request",
+	reopen: "Reopen merge request",
 };
 
 export const prStateLabel: Record<SessionPRSummary["state"], string> = {
@@ -103,8 +103,8 @@ export function prDetailsState(pr: Pick<SessionPRSummary, "detailsObservedAt" | 
 
 export const prDetailsMessage: Record<Exclude<PRDetailsState, "loaded">, string> = {
 	pending: "Details load on the next sync.",
-	unavailable: "Couldn't load this PR's details.",
-	unsupported: "Not available for this pull request yet.",
+	unavailable: "Couldn't load this MR's details.",
+	unsupported: "Not available for this merge request yet.",
 };
 
 export type PRSection = "overview" | "comments";
@@ -120,7 +120,7 @@ export function prFilesSelection(pr: Pick<SessionPRSummary, "number" | "url" | "
 
 /** The Files screen pinned to the PR: its changed files against its base, as desktop's Files tab. */
 export function prFilesRoute(sessionId: string, pr: Pick<SessionPRSummary, "number" | "url" | "sourceBranch">, hostId?: string) {
-	const route = filesRoute(sessionId, hostId, `PR #${pr.number}`);
+	const route = filesRoute(sessionId, hostId, `MR #${pr.number}`);
 	return { ...route, params: { ...route.params, ...selectionParams(prFilesSelection(pr)) } };
 }
 

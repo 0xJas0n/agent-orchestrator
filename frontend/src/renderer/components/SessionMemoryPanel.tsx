@@ -788,7 +788,7 @@ export function sessionReport(
 	lines.push(`Status   ${doing.toLowerCase().startsWith(lane.toLowerCase()) ? doing : `${lane} · ${doing}`}`);
 	if (session.branch) lines.push(`Branch   ${session.branch}`);
 	for (const pr of session.prs ?? []) {
-		lines.push(`PR       #${pr.number} · ${pr.state}${pr.ci ? ` · CI ${pr.ci}` : ""}${pr.review ? ` · ${pr.review}` : ""}`);
+		lines.push(`MR       #${pr.number} · ${pr.state}${pr.ci ? ` · CI ${pr.ci}` : ""}${pr.review ? ` · ${pr.review}` : ""}`);
 		lines.push(`         ${pr.url}`);
 	}
 	const cost = formatEstimatedCost(usage?.estimatedCost);

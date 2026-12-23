@@ -128,7 +128,7 @@ import ReviewDetailScreen from "../app/review/[sessionId]";
 import { resetPRMerges } from "./prMergeTracker";
 
 const worker = (over: Partial<DashboardSession> = {}) => ({
-	id: "worker-1", projectId: "repo", status: "idle", harness: "claude-code", displayName: "Fix the PR page", ...over,
+	id: "worker-1", projectId: "repo", status: "idle", harness: "claude-code", displayName: "Fix the MR page", ...over,
 }) as DashboardSession;
 
 let renderer: ReactTestRenderer | undefined;
@@ -309,7 +309,7 @@ it("finishes the details read even when the page reloads while it is out", async
 
 	expect(fixtures.loadPRDetails).toHaveBeenCalledTimes(1);
 	expect(spinner()).toHaveLength(0);
-	expect(text("Could not load this pull request's threads.")).toHaveLength(1);
+	expect(text("Could not load this merge request's threads.")).toHaveLength(1);
 
 	// Retry, reload mid-read again, and this time the read lands: the page reloads for the threads.
 	const retry = renderer!.root.find((node) => (node.type as unknown) === "ReviewActionButton" && node.props.label === "Retry");
@@ -495,7 +495,7 @@ it("marks only the comments that fit in the message as sent", async () => {
 	expect(sendAll().props.label).toBe(`Send ${60 - listed.length} open to agent`);
 });
 
-describe("a Cloud worker's pull request", () => {
+describe("a Cloud worker's merge request", () => {
 	const PR_URL = "https://github.com/acme/repo/pull/12";
 	function signedIn(state: { reviewerSurface?: object; runs?: object[]; reviews?: object[] } = {}) {
 		fixtures.hostId = "orchestrator-cloud";
@@ -524,7 +524,7 @@ describe("a Cloud worker's pull request", () => {
 	const mergeBar = () => renderer!.root.findAll((node) => (node.type as unknown) === "SwipeToMerge");
 
 	// The PR tab's card used to open this page on a Cloud worker and spin for good.
-	it("loads its reviews and pull request from Orchestrator Cloud", async () => {
+	it("loads its reviews and merge request from Orchestrator Cloud", async () => {
 		const client = signedIn();
 		await render();
 		expect(client.getSessionReviewState).toHaveBeenCalledWith("org-1", "worker-1");
@@ -625,7 +625,7 @@ describe("a Cloud worker's pull request", () => {
 	});
 });
 
-describe("the PR page", () => {
+describe("the MR page", () => {
 	const PR_URL = "https://github.com/acme/repo/pull/12";
 	const daemonPR = (over: Record<string, unknown> = {}) => ({
 		url: PR_URL, htmlUrl: PR_URL, number: 12, title: "Improve mobile review", state: "open", provider: "github",
@@ -645,7 +645,7 @@ describe("the PR page", () => {
 	}
 	beforeEach(() => { fixtures.getSession.mockRejectedValue(new Error("not found")); });
 
-	it("heads the page with the PR's state, repository, title and facts", async () => {
+	it("heads the page with the MR's state, repository, title and facts", async () => {
 		fixtures.getSessionPR.mockResolvedValue([daemonPR()]);
 		await render();
 		const all = texts();
@@ -665,7 +665,7 @@ describe("the PR page", () => {
 		await act(async () => { menu().props.onPressAction({ nativeEvent: { event: "close" } }); });
 		expect(fixtures.changePRState).not.toHaveBeenCalled();
 		const [title, , buttons] = vi.mocked(Alert.alert).mock.calls.at(-1)!;
-		expect(title).toBe("Close PR #12?");
+		expect(title).toBe("Close MR #12?");
 		await act(async () => { (buttons as { style?: string; onPress: () => void }[]).find((button) => button.style === "destructive")!.onPress(); });
 		expect(fixtures.changePRState).toHaveBeenCalledWith(fixtures.config, { number: 12, url: PR_URL }, "close");
 		await act(async () => { menu().props.onPressAction({ nativeEvent: { event: "draft" } }); });
@@ -679,7 +679,7 @@ describe("the PR page", () => {
 		expect(texts()).toContain("Merged");
 	});
 
-	it("puts the worker that raised the PR above its Status", async () => {
+	it("puts the worker that raised the MR above its Status", async () => {
 		fixtures.sessions = [worker({ status: "working" })];
 		fixtures.getSessionPR.mockResolvedValue([daemonPR()]);
 		await render();
@@ -698,14 +698,14 @@ describe("the PR page", () => {
 		expect(pill("Review now").length + renderer!.root.findAll((node) => (node.type as unknown) === "ReviewActionButton" && node.props.label === "Review now").length).toBeGreaterThan(0);
 	});
 
-	it("leaves the Description out when the PR has none, and links a shortened one", async () => {
+	it("leaves the Description out when the MR has none, and links a shortened one", async () => {
 		fixtures.getSessionPR.mockResolvedValue([daemonPR()]);
 		await render();
 		expect(byType("GitHubComment")).toHaveLength(0);
 		expect(texts()).not.toContain("Open on GitHub");
 	});
 
-	it("opens the PR's changed files pinned to the PR", async () => {
+	it("opens the MR's changed files pinned to the MR", async () => {
 		fixtures.getSessionPR.mockResolvedValue([daemonPR()]);
 		await render();
 		const files = renderer!.root.find((node) => (node.type as unknown) === "Pressable" && String(node.props.accessibilityLabel).startsWith("Files changed"));
@@ -713,7 +713,7 @@ describe("the PR page", () => {
 		expect(fixtures.openPage).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/files/[sessionId]", params: expect.objectContaining({ sessionId: "worker-1", pr: "12", prUrl: PR_URL, prBranch: "ao/fix" }) }));
 	});
 
-	it("opens a comment's file on the PR's diff", async () => {
+	it("opens a comment's file on the MR's diff", async () => {
 		fixtures.getSessionPR.mockResolvedValue([daemonPR()]);
 		await render();
 		await show("comments");
@@ -722,10 +722,10 @@ describe("the PR page", () => {
 		expect(fixtures.openPage).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/files/[sessionId]/file", params: expect.objectContaining({ path: "src/a.ts", line: "7", pr: "12" }) }));
 	});
 
-	it("says the PR couldn't be read rather than showing an empty Overview", async () => {
+	it("says the MR couldn't be read rather than showing an empty Overview", async () => {
 		fixtures.getSessionPR.mockRejectedValue(new Error("offline"));
 		await render();
-		expect(texts()).toContain("Couldn't load this PR's details.");
+		expect(texts()).toContain("Couldn't load this MR's details.");
 	});
 
 	it("says details are still coming rather than showing nothing", async () => {
@@ -756,7 +756,7 @@ describe("the PR page", () => {
 		}
 	});
 
-	it("reads the PR's details from the Overview, without opening Comments", async () => {
+	it("reads the MR's details from the Overview, without opening Comments", async () => {
 		fixtures.getSessionPR.mockResolvedValue([daemonPR({ detailsObservedAt: undefined })]);
 		await render();
 		expect(segments().props.value).toBe("overview");
@@ -768,17 +768,17 @@ describe("the PR page", () => {
 		expect(fixtures.loadPRDetails).toHaveBeenCalledTimes(1);
 	});
 
-	it("says on the Overview when the PR's details can't be read, and tries again from there", async () => {
+	it("says on the Overview when the MR's details can't be read, and tries again from there", async () => {
 		fixtures.getSessionPR.mockResolvedValue([daemonPR({ detailsObservedAt: undefined })]);
 		fixtures.loadPRDetails.mockRejectedValueOnce(new Error("forge down"));
 		await render();
-		expect(texts()).toContain("Couldn't load this PR's details.");
+		expect(texts()).toContain("Couldn't load this MR's details.");
 		fixtures.getSessionPR.mockResolvedValue([daemonPR()]);
 		const retry = byType("ReviewActionButton").find((node) => node.props.accessibilityLabel === "Retry loading details")!;
 		await act(async () => { retry.props.onPress(); });
 		await act(async () => { await Promise.resolve(); });
 		expect(fixtures.loadPRDetails).toHaveBeenCalledTimes(2);
-		expect(texts()).not.toContain("Couldn't load this PR's details.");
+		expect(texts()).not.toContain("Couldn't load this MR's details.");
 		expect(byType("ReviewActionButton").filter((node) => node.props.accessibilityLabel === "Retry loading details")).toHaveLength(0);
 	});
 
@@ -813,7 +813,7 @@ describe("the PR page", () => {
 		expect(byType("Button").filter((node) => node.props.title === "Ready for review")).toHaveLength(1);
 	});
 
-	it("doesn't guess a reopened PR's state when the daemon doesn't say it", async () => {
+	it("doesn't guess a reopened MR's state when the daemon doesn't say it", async () => {
 		fixtures.getSessionPR.mockResolvedValue([daemonPR({ state: "closed" })]);
 		await render();
 		const menu = () => renderer!.root.find((node) => (node.type as unknown) === "MenuView" && node.props.testID === "pr-state-menu");
@@ -833,7 +833,7 @@ describe("the PR page", () => {
 			expect(fixtures.changePRState).toHaveBeenCalledWith(fixtures.config, { number: 12, url: PR_URL }, "ready");
 		});
 
-		it("shows a queued PR's place and takes it out of the queue", async () => {
+		it("shows a queued MR's place and takes it out of the queue", async () => {
 			fixtures.getSessionPR.mockResolvedValue([daemonPR({ mergeQueue: { state: "queued", position: 2 } })]);
 			await render();
 			expect(dockText()).toContain("Queued · #2");
@@ -841,7 +841,7 @@ describe("the PR page", () => {
 			expect(fixtures.dequeuePR).toHaveBeenCalledWith(fixtures.config, { number: 12, url: PR_URL });
 		});
 
-		it("says why a blocked PR can't merge, in the swipe's place", async () => {
+		it("says why a blocked MR can't merge, in the swipe's place", async () => {
 			fixtures.getSessionPR.mockResolvedValue([daemonPR({ ci: { state: "failing", failingChecks: [], checks: [{ name: "build", status: "failed" }] } })]);
 			await render();
 			expect(byType("SwipeToMerge")).toHaveLength(0);
@@ -873,7 +873,7 @@ describe("the PR page", () => {
 			expect(renderer!.root.findAll((node) => node.props.accessibilityLabel === "Merge method: Squash and merge").length).toBeGreaterThan(0);
 			expect(byType("MenuView").filter((node) => node.props.testID === "pr-merge-method")).toHaveLength(0);
 			await act(async () => { finish({ queued: false }); await Promise.resolve(); });
-			expect(byType("SwipeToMerge")[0].props).toMatchObject({ busy: false, merged: true, mergedLabel: "Merged PR #12" });
+			expect(byType("SwipeToMerge")[0].props).toMatchObject({ busy: false, merged: true, mergedLabel: "Merged MR #12" });
 			expect(swipeMounts.count).toBe(mounts);
 		});
 
@@ -887,7 +887,7 @@ describe("the PR page", () => {
 			await act(async () => { finish({ queued: true }); await Promise.resolve(); });
 		});
 
-		it("adds the PR to the merge queue a repository requires", async () => {
+		it("adds the MR to the merge queue a repository requires", async () => {
 			fixtures.mergeSessionPR.mockResolvedValue({ queued: true });
 			fixtures.getSessionPR.mockResolvedValue([daemonPR({ mergeQueueRequired: true })]);
 			await render();
@@ -898,7 +898,7 @@ describe("the PR page", () => {
 			expect(byType("SwipeToMerge")[0]?.props.merged).not.toBe(true);
 		});
 
-		it("shows a queue join and reads the PR again until it lists the queue, even when the first read fails", async () => {
+		it("shows a queue join and reads the MR again until it lists the queue, even when the first read fails", async () => {
 			vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
 			try {
 				fixtures.mergeSessionPR.mockResolvedValue({ queued: true });
@@ -925,7 +925,7 @@ describe("the PR page", () => {
 			}
 		});
 
-		it("offers the swipe again once a PR is taken out of the queue it joined from here", async () => {
+		it("offers the swipe again once an MR is taken out of the queue it joined from here", async () => {
 			fixtures.mergeSessionPR.mockResolvedValue({ queued: true });
 			fixtures.getSessionPR.mockResolvedValue([daemonPR({ mergeQueueRequired: true })]);
 			await render();
@@ -937,7 +937,7 @@ describe("the PR page", () => {
 			expect(byType("SwipeToMerge")).toHaveLength(1);
 		});
 
-		it("shows the PR out of the queue and reads again until it is, even when the first read fails", async () => {
+		it("shows the MR out of the queue and reads again until it is, even when the first read fails", async () => {
 			vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
 			try {
 				fixtures.getSessionPR.mockResolvedValue([daemonPR({ mergeQueueRequired: true, mergeQueue: { state: "queued", position: 2 } })]);
@@ -970,10 +970,10 @@ describe("the PR page", () => {
 			await act(async () => { merged = await byType("SwipeToMerge")[0].props.onMerge(); });
 			expect(merged).toBe(false);
 			expect(byType("SwipeToMerge")[0].props.merged).toBe(false);
-			expect(alerts().join(" ")).toMatch(/head commit changed|Could not merge PR #12/i);
+			expect(alerts().join(" ")).toMatch(/head commit changed|Could not merge MR #12/i);
 		});
 
-		it("reads the PR again when the head moved, so the next swipe merges the new head", async () => {
+		it("reads the MR again when the head moved, so the next swipe merges the new head", async () => {
 			fixtures.mergeSessionPR.mockRejectedValueOnce(Object.assign(new Error("head commit changed"), { status: 409 }));
 			fixtures.getSessionPR.mockResolvedValue([daemonPR()]);
 			await render();

@@ -37,7 +37,7 @@ var (
 	ErrHeadAlreadyReviewed  = errors.Errorf("%w: head already reviewed", ErrConflict)
 	// ErrPROwnedElsewhere means a named PR belongs to another active session,
 	// which a review trigger never takes over.
-	ErrPROwnedElsewhere = errors.Errorf("%w: pull request owned by another session", ErrConflict)
+	ErrPROwnedElsewhere = errors.Errorf("%w: merge request owned by another session", ErrConflict)
 	// ErrHarnessInstallActive means the reviewer's harness is being installed,
 	// updated or removed, so a reviewer cannot start on it now.
 	ErrHarnessInstallActive = errors.Errorf("%w: reviewer harness is being updated", ErrConflict)
@@ -423,7 +423,7 @@ func (e *Engine) TriggerWithOptions(ctx stdctx.Context, workerID domain.SessionI
 			}
 		}
 		if len(only) == 0 {
-			return TriggerResult{}, errors.Errorf("%w: pull request %s is not tracked for worker %q", ErrNotFound, want, workerID)
+			return TriggerResult{}, errors.Errorf("%w: merge request %s is not tracked for worker %q", ErrNotFound, want, workerID)
 		}
 		prs = only
 	}
@@ -999,9 +999,9 @@ func autoReviewSessionReason(worker domain.SessionRecord, now time.Time) string 
 func noTrackedPRMessage(worker domain.SessionRecord, branchLookupFoundNone bool) string {
 	retry := fmt.Sprintf("`ao review trigger %s --pr <url>`", worker.ID)
 	if branch := strings.TrimSpace(worker.Metadata.Branch); branch != "" && branchLookupFoundNone {
-		return fmt.Sprintf("Orchestrator is not tracking an open PR for worker %q yet and found no open PR from its branch %q; if you just opened one, run %s with that PR's URL", worker.ID, branch, retry)
+		return fmt.Sprintf("Orchestrator is not tracking an open MR for worker %q yet and found no open MR from its branch %q; if you just opened one, run %s with that MR's URL", worker.ID, branch, retry)
 	}
-	return fmt.Sprintf("Orchestrator is not tracking an open PR for worker %q yet; if you just opened one, run %s with that PR's URL", worker.ID, retry)
+	return fmt.Sprintf("Orchestrator is not tracking an open MR for worker %q yet; if you just opened one, run %s with that MR's URL", worker.ID, retry)
 }
 
 // headHasReview reports whether any reviewer has a running or completed pass
@@ -1038,23 +1038,23 @@ func nothingToReviewError(reviews []PRReviewState, runs []domain.ReviewRun, harn
 		}
 		sha := shortSHA(review.TargetSHA)
 		if rerun {
-			return errors.Errorf("%w: %s is already reviewing PR #%d head %s; wait for it, cancel it with `ao review cancel`, or choose another reviewer with --agent", ErrReviewAlreadyRunning, harness, review.PRNumber, sha)
+			return errors.Errorf("%w: %s is already reviewing MR #%d head %s; wait for it, cancel it with `ao review cancel`, or choose another reviewer with --agent", ErrReviewAlreadyRunning, harness, review.PRNumber, sha)
 		}
 		for _, run := range runs {
 			if run.PRURL == review.PRURL && run.TargetSHA == review.TargetSHA && run.Status.IsActive() {
-				return errors.Errorf("%w: %s is already reviewing PR #%d head %s; wait for its result, or pass --rerun to add another reviewer", ErrReviewAlreadyRunning, run.Harness, review.PRNumber, sha)
+				return errors.Errorf("%w: %s is already reviewing MR #%d head %s; wait for its result, or pass --rerun to add another reviewer", ErrReviewAlreadyRunning, run.Harness, review.PRNumber, sha)
 			}
 		}
 		verdict := "reviewed"
 		if review.LatestRun != nil && review.LatestRun.Verdict != domain.VerdictNone {
 			verdict = string(review.LatestRun.Verdict)
 		}
-		return errors.Errorf("%w: PR #%d head %s was already reviewed (%s); push new commits, or pass --rerun to review this commit again. If you just pushed, wait a few seconds and run it again", ErrHeadAlreadyReviewed, review.PRNumber, sha, verdict)
+		return errors.Errorf("%w: MR #%d head %s was already reviewed (%s); push new commits, or pass --rerun to review this commit again. If you just pushed, wait a few seconds and run it again", ErrHeadAlreadyReviewed, review.PRNumber, sha, verdict)
 	}
 	if noOpenPR != "" {
 		return errors.Errorf("%w: %s", ErrInvalid, noOpenPR)
 	}
-	return errors.Errorf("%w: no open PR head to review", ErrInvalid)
+	return errors.Errorf("%w: no open MR head to review", ErrInvalid)
 }
 
 // hasOpenPR reports whether any of prs is neither closed nor merged.

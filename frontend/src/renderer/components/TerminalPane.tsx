@@ -1032,19 +1032,19 @@ function workerPreviewLines(session: WorkspaceSession | undefined, provider: str
 			"",
 			"Here's the backlog triage. Half of it is already in flight — don't spawn those.",
 			"",
-			"Already covered — don't spawn (session → PR):",
-			"— terminal polish → PR #318, changes requested",
-			"— browser preview stack → PRs #319/#320, in review",
-			"— README screenshot assets → PR #323, approved and mergeable",
+			"Already covered — don't spawn (session → MR):",
+			"— terminal polish → MR #318, changes requested",
+			"— browser preview stack → MRs #319/#320, in review",
+			"— README screenshot assets → MR #323, approved and mergeable",
 			"",
 			"Plan: 3 sessions worth spawning",
 			"",
 			"┌───┬────────────────────┬──────────────────────────────────────────┬──────────────────────────────────┐",
 			"│ # │ Session            │ Scope                                    │ Why now                          │",
 			"├───┼────────────────────┼──────────────────────────────────────────┼──────────────────────────────────┤",
-			"│ 1 │ new-task-flake     │ NewTaskDialog smoke test flakes on Enter │ Failing PR #324's e2e; small fix │",
+			"│ 1 │ new-task-flake     │ NewTaskDialog smoke test flakes on Enter │ Failing MR #324's e2e; small fix │",
 			"│ 2 │ checkout-retries   │ e2e retries leak state between runs      │ Flakes 1-in-5 on CI; well scoped │",
-			"│ 3 │ session-pr-surface │ PR checks missing on board cards         │ Additive; touches board only     │",
+			"│ 3 │ session-pr-surface │ MR checks missing on board cards         │ Additive; touches board only     │",
 			"└───┴────────────────────┴──────────────────────────────────────────┴──────────────────────────────────┘",
 			"",
 			"Want me to spawn all three? I'd put #1–2 on codex and #3 on claude-code.",
@@ -1054,7 +1054,7 @@ function workerPreviewLines(session: WorkspaceSession | undefined, provider: str
 			"Running 3 shell commands…",
 			'└ $ ao spawn --project ao-demo --name "new-task-flake" --agent codex --prompt',
 			'  "Fix the flaky NewTaskDialog smoke test: submit is debounced 300ms while the',
-			'  e2e check asserts synchronously. Reproduce, fix, and push to update PR #324."',
+			'  e2e check asserts synchronously. Reproduce, fix, and push to update MR #324."',
 			"PASS 3 sessions spawned — board updated",
 		];
 	}
@@ -1067,7 +1067,7 @@ function workerPreviewLines(session: WorkspaceSession | undefined, provider: str
 			"DONE preview target set for demo-review-stack",
 			"$ npm --prefix frontend run typecheck",
 			"PASS TypeScript project references are clean",
-			"TODO wait for reviewer on PR #320 before merging the stack",
+			"TODO wait for reviewer on MR #320 before merging the stack",
 		];
 	}
 	if (session?.id === "demo-working") {
@@ -1104,7 +1104,7 @@ function workerPreviewLines(session: WorkspaceSession | undefined, provider: str
 			"• Ran npm test -- NewTaskDialog",
 			"└ PASS 12 tests passed",
 			"",
-			"▲ ao send · CI failed on PR #324. The failing checks are e2e (NewTaskDialog",
+			"▲ ao send · CI failed on MR #324. The failing checks are e2e (NewTaskDialog",
 			"  submits with Enter). Investigate and push a fix.",
 			"",
 			'• Ran rg -n "onKeyDown|Enter" src/components/NewTaskDialog.tsx',
@@ -1127,9 +1127,9 @@ function workerPreviewLines(session: WorkspaceSession | undefined, provider: str
 function reviewerPreviewLines(session: WorkspaceSession | undefined): string[] {
 	return [
 		"$ ao review submit --session " + (session?.id ?? "demo-session"),
-		"Reviewing PR #319: browser preview rail renders inside AO",
+		"Reviewing MR #319: browser preview rail renders inside AO",
 		"PASS implementation matches the requested README screenshot flow",
-		"Reviewing PR #320: stacked PR review rows",
+		"Reviewing MR #320: stacked MR review rows",
 		"WARN keep multiple review rows visible before taking the screenshot",
 		"DONE submitted batched review results",
 	];

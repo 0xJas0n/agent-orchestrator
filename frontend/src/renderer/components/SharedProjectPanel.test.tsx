@@ -83,9 +83,9 @@ describe("SharedProjectPanel", () => {
 	it("is a header button naming the shared project that opens its list as a popover, never over the page", () => {
 		mocks.requests = [request];
 		render(<SharedProjectPanel orchestrator={orchestrator} sessions={[orchestrator, guestWork]} />);
-		const button = screen.getByRole("button", { name: "Shared project: 1 pull request · 1 to approve" });
+		const button = screen.getByRole("button", { name: "Shared project: 1 merge request · 1 to approve" });
 		expect(button).toHaveAttribute("data-priority", "secondary");
-		expect(button.querySelector("[data-compact-label]")?.textContent).toBe("1 pull request · 1 to approve");
+		expect(button.querySelector("[data-compact-label]")?.textContent).toBe("1 merge request · 1 to approve");
 		// Closed, nothing of the list is on the page to cover the conversation.
 		expect(document.querySelector("[data-shared-project-list]")).toBeNull();
 		fireEvent.click(button);
@@ -112,7 +112,7 @@ describe("SharedProjectPanel", () => {
 	it.each([
 		{ who: "the owner", shared: false },
 		{ who: "a guest", shared: true },
-	])("shows $who nothing until the project has a pull request, then the control", ({ shared }) => {
+	])("shows $who nothing until the project has a merge request, then the control", ({ shared }) => {
 		const viewer = shared ? { ...orchestrator, cloud: { orgId: "org-1", shared: true } } : orchestrator;
 		const quietWork = { ...guestWork, prs: [] as WorkspaceSession["prs"] };
 		const { container, rerender } = render(<SharedProjectPanel orchestrator={viewer} sessions={[viewer, quietWork]} />);
@@ -120,28 +120,28 @@ describe("SharedProjectPanel", () => {
 		expect(screen.queryByRole("button")).toBeNull();
 		mocks.projectPRs = [{ number: 500, url: "https://github.com/owner/repo/pull/500", headSha: "head-5" }];
 		rerender(<SharedProjectPanel orchestrator={viewer} sessions={[viewer, quietWork]} />);
-		expect(screen.getByRole("button", { name: "Shared project: 1 pull request" })).toHaveAttribute("aria-expanded", "false");
+		expect(screen.getByRole("button", { name: "Shared project: 1 merge request" })).toHaveAttribute("aria-expanded", "false");
 	});
 
-	it("closes its list when the last pull request goes, so it does not reopen on its own", () => {
+	it("closes its list when the last merge request goes, so it does not reopen on its own", () => {
 		mocks.projectPRs = [{ number: 500, url: "https://github.com/owner/repo/pull/500", headSha: "head-5" }];
 		const quietWork = { ...guestWork, prs: [] as WorkspaceSession["prs"] };
 		const { rerender } = render(<SharedProjectPanel orchestrator={orchestrator} sessions={[orchestrator, quietWork]} />);
-		fireEvent.click(screen.getByRole("button", { name: "Shared project: 1 pull request" }));
+		fireEvent.click(screen.getByRole("button", { name: "Shared project: 1 merge request" }));
 		expect(document.querySelector("[data-shared-project-list]")).not.toBeNull();
 		mocks.projectPRs = [];
 		rerender(<SharedProjectPanel orchestrator={orchestrator} sessions={[orchestrator, quietWork]} />);
 		expect(screen.queryByRole("button")).toBeNull();
 		mocks.projectPRs = [{ number: 501, url: "https://github.com/owner/repo/pull/501", headSha: "head-6" }];
 		rerender(<SharedProjectPanel orchestrator={orchestrator} sessions={[orchestrator, quietWork]} />);
-		expect(screen.getByRole("button", { name: "Shared project: 1 pull request" })).toHaveAttribute("aria-expanded", "false");
+		expect(screen.getByRole("button", { name: "Shared project: 1 merge request" })).toHaveAttribute("aria-expanded", "false");
 		expect(document.querySelector("[data-shared-project-list]")).toBeNull();
 	});
 
-	it("lists who opened each pull request and in which session, and lets the owner approve or reject a request", () => {
+	it("lists who opened each merge request and in which session, and lets the owner approve or reject a request", () => {
 		mocks.requests = [request];
 		render(<SharedProjectPanel orchestrator={orchestrator} sessions={[orchestrator, guestWork]} />);
-		expect(screen.getByRole("button", { expanded: false }).textContent).toContain("1 pull request · 1 to approve");
+		expect(screen.getByRole("button", { expanded: false }).textContent).toContain("1 merge request · 1 to approve");
 		fireEvent.click(screen.getByRole("button", { expanded: false }));
 		expect(screen.getByText("Opened by Vaanya in Login flow")).toBeTruthy();
 		expect(screen.getByTestId("pr-card").textContent).toBe("#412");
@@ -152,12 +152,12 @@ describe("SharedProjectPanel", () => {
 		expect(mocks.reject).toHaveBeenCalledWith("request-1");
 	});
 
-	it("shows a pull request a session claimed once, under the project, and matches one seen under another address", () => {
+	it("shows a merge request a session claimed once, under the project, and matches one seen under another address", () => {
 		const claimedURL = "https://github.com/owner/repo/pull/500";
 		mocks.workerPRs = [{ number: 412, url: prUrl, headSha: "head-1" }, { number: 500, url: claimedURL, headSha: "head-5" }];
 		mocks.projectPRs = [{ number: 412, url: `${prUrl}?notification_referrer_id=1`, headSha: "head-1" }, { number: 500, url: claimedURL, headSha: "head-5" }];
 		render(<SharedProjectPanel orchestrator={orchestrator} sessions={[orchestrator, guestWork]} />);
-		expect(screen.getByRole("button", { expanded: false }).textContent).toContain("2 pull requests");
+		expect(screen.getByRole("button", { expanded: false }).textContent).toContain("2 merge requests");
 		fireEvent.click(screen.getByRole("button", { expanded: false }));
 		expect(screen.getAllByTestId("pr-card").map((card) => card.textContent)).toEqual(["#412", "#500"]);
 		expect(mocks.card.mock.calls.map(([props]) => [props.pr.number, props.sessionId])).toEqual([[412, "guest-work"], [500, "orch"]]);
@@ -176,12 +176,12 @@ describe("SharedProjectPanel", () => {
 	it.each([
 		{ who: "the owner", shared: false },
 		{ who: "a guest", shared: true },
-	])("shows $who every pull request in the project, even one opened in a session they were not given", ({ shared }) => {
+	])("shows $who every merge request in the project, even one opened in a session they were not given", ({ shared }) => {
 		const viewer = shared ? { ...orchestrator, cloud: { orgId: "org-1", shared: true } } : orchestrator;
 		const elsewhereURL = "https://github.com/owner/repo/pull/500";
 		mocks.projectPRs = [{ number: 412, url: prUrl, headSha: "head-1" }, { number: 500, url: elsewhereURL, headSha: "head-5" }];
 		render(<SharedProjectPanel orchestrator={viewer} sessions={[viewer, guestWork]} />);
-		expect(screen.getByRole("button", { expanded: false }).textContent).toContain("2 pull requests");
+		expect(screen.getByRole("button", { expanded: false }).textContent).toContain("2 merge requests");
 		fireEvent.click(screen.getByRole("button", { expanded: false }));
 		expect(screen.getAllByTestId("pr-card").map((card) => card.textContent)).toEqual(["#412", "#500"]);
 		expect(screen.getByText("Opened by Vaanya in Login flow")).toBeTruthy();

@@ -86,7 +86,7 @@ func ValidateChatFileReference(ref ChatFileReference) error {
 	case "workspace", "artifact":
 	case "pull_request":
 		if ref.Source.Number < 1 {
-			return errors.Errorf("invalid pull request source")
+			return errors.Errorf("invalid merge request source")
 		}
 	default:
 		return errors.Errorf("invalid file reference source")

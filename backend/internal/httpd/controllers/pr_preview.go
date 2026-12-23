@@ -46,8 +46,8 @@ func (c *PRPreviewController) preview(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if errors.Is(err, prpreview.ErrFetchFailed) {
-			envelope.CaptureError(r, apierr.Internal("PR_PREVIEW_FETCH_FAILED", "Pull request preview read failed"))
-			envelope.WriteAPIError(w, r, http.StatusBadGateway, "bad_gateway", "PR_PREVIEW_FETCH_FAILED", "The pull request could not be read", nil)
+			envelope.CaptureError(r, apierr.Internal("PR_PREVIEW_FETCH_FAILED", "Merge request preview read failed"))
+			envelope.WriteAPIError(w, r, http.StatusBadGateway, "bad_gateway", "PR_PREVIEW_FETCH_FAILED", "The merge request could not be read", nil)
 			return
 		}
 		envelope.WriteError(w, r, err)

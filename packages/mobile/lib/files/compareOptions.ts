@@ -30,7 +30,7 @@ export function branchOptions(branches: readonly WorkspaceBranch[], query: strin
 		: branches;
 	return rows.map((row) => {
 		const title = row.kind === "pull_request"
-			? `PR #${row.prNumber ?? 0}${row.prTitle ? ` · ${row.prTitle}` : ""}`
+			? `MR #${row.prNumber ?? 0}${row.prTitle ? ` · ${row.prTitle}` : ""}`
 			: row.detached ? "Detached HEAD" : row.name;
 		const kind = row.checkedOut ? "Checked out"
 			: row.kind === "pull_request" ? row.name

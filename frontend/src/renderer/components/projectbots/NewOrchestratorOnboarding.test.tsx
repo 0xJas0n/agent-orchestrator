@@ -89,13 +89,13 @@ vi.mock("../bots/BotColorPicker", () => ({ BotColorPicker: () => <span>colours</
 
 import { NewOrchestratorDialog, NewOrchestratorOnboarding, nextOrchestratorName, uniqueOrchestratorName } from "./NewOrchestratorOnboarding";
 
-const QA_TEXT = "Test every PR I open end to end, record the run, and report what passed or failed.";
+const QA_TEXT = "Test every MR I open end to end, record the run, and report what passed or failed.";
 const renderOnboarding = () => render(<TooltipProvider><NewOrchestratorOnboarding /></TooltipProvider>);
 const next = () => userEvent.click(screen.getByRole("button", { name: "Continue" }));
 /** Opens it and picks PR Reviewer, which brings the violet Listener. */
 const start = async () => {
 	renderOnboarding();
-	await userEvent.click(screen.getByRole("radio", { name: /PR Reviewer/ }));
+	await userEvent.click(screen.getByRole("radio", { name: /MR Reviewer/ }));
 };
 
 describe("NewOrchestratorOnboarding", () => {
@@ -125,7 +125,7 @@ describe("NewOrchestratorOnboarding", () => {
 		const objectives = screen.getByRole("radiogroup", { name: "Objective" });
 		expect(within(objectives).getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
 			expect.stringContaining("Start from scratch"),
-			expect.stringContaining("PR Reviewer"),
+			expect.stringContaining("MR Reviewer"),
 			expect.stringContaining("QA Engineer"),
 			expect.stringContaining("Security Engineer"),
 			expect.stringContaining("Latency Optimizer"),
@@ -176,12 +176,12 @@ describe("NewOrchestratorOnboarding", () => {
 		await start();
 		await next();
 		const objective = () => screen.getByRole("textbox", { name: "Objective" });
-		expect(objective()).toHaveValue("Keep my PR review queue clear and tell me which reviews need me.");
+		expect(objective()).toHaveValue("Keep my MR review queue clear and tell me which reviews need me.");
 		await userEvent.clear(objective());
-		await userEvent.type(objective(), "Review only the API PRs");
+		await userEvent.type(objective(), "Review only the API MRs");
 		await userEvent.click(screen.getByRole("button", { name: "Back" }));
 		await next();
-		expect(objective()).toHaveValue("Review only the API PRs");
+		expect(objective()).toHaveValue("Review only the API MRs");
 		await userEvent.click(screen.getByRole("button", { name: "Back" }));
 		await userEvent.click(screen.getByRole("radio", { name: /QA Engineer/ }));
 		await next();
@@ -305,7 +305,7 @@ describe("NewOrchestratorOnboarding", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Connect GitHub" }));
 		expect(screen.getByRole("checkbox", { name: "api" })).toBeChecked();
 		await next();
-		expect(createCloud).toHaveBeenCalledWith({ name: "PR Reviewer", color: "violet.listener", objective: expect.stringContaining("Keep my PR review queue clear"), objectiveTemplate: "pr-reviewer" });
+		expect(createCloud).toHaveBeenCalledWith({ name: "MR Reviewer", color: "violet.listener", objective: expect.stringContaining("Keep my MR review queue clear"), objectiveTemplate: "pr-reviewer" });
 		expect(addRepos).toHaveBeenCalledWith("cloud-orchestrator", true, ["https://github.com/acme/api"]);
 		expect(create).not.toHaveBeenCalled();
 	});

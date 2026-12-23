@@ -209,7 +209,7 @@ function detailFor(state: OrchestratorState, workers: DashboardSession[], zones:
 	const ready = readyPullRequests(workers);
 	if (needsInput) parts.push(countPhrase(needsInput, "worker needs input", "workers need input"));
 	if (needsReview) parts.push(countPhrase(needsReview, "worker needs review", "workers need review"));
-	if (ready) parts.push(countPhrase(ready, "pull request is ready", "pull requests are ready"));
+	if (ready) parts.push(countPhrase(ready, "merge request is ready", "merge requests are ready"));
 	if (parts.length) return parts.join(" · ");
 	if (workers.length) return countPhrase(workers.length, "active worker", "active workers");
 	return "Ready for coordinated work";

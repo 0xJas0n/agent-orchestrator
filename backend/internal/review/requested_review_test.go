@@ -36,8 +36,8 @@ func TestTriggerRejectReviewedHeadReportsRunningReview(t *testing.T) {
 	if !errors.Is(err, ErrReviewAlreadyRunning) || !errors.Is(err, ErrConflict) {
 		t.Fatalf("err = %v, want ErrReviewAlreadyRunning", err)
 	}
-	if !strings.Contains(err.Error(), "claude-code is already reviewing PR #1 head sha1") || !strings.Contains(err.Error(), "--rerun") {
-		t.Fatalf("err = %q, want reviewer, PR, head, and the --rerun hint", err)
+	if !strings.Contains(err.Error(), "claude-code is already reviewing MR #1 head sha1") || !strings.Contains(err.Error(), "--rerun") {
+		t.Fatalf("err = %q, want reviewer, MR, head, and the --rerun hint", err)
 	}
 	if launcher.spawnCount != 0 || launcher.notified || len(store.runs) != 1 {
 		t.Fatalf("a rejected trigger must start nothing: launcher=%+v runs=%+v", launcher, store.runs)
@@ -60,7 +60,7 @@ func TestTriggerRejectReviewedHeadReportsAnyCompletedReview(t *testing.T) {
 	if !errors.Is(err, ErrHeadAlreadyReviewed) {
 		t.Fatalf("err = %v, want ErrHeadAlreadyReviewed", err)
 	}
-	if !strings.Contains(err.Error(), "PR #1 head sha1 was already reviewed") || !strings.Contains(err.Error(), "push new commits, or pass --rerun") {
+	if !strings.Contains(err.Error(), "MR #1 head sha1 was already reviewed") || !strings.Contains(err.Error(), "push new commits, or pass --rerun") {
 		t.Fatalf("err = %q, want the already-reviewed explanation", err)
 	}
 	if launcher.spawnCount != 0 || len(store.runs) != 2 {
@@ -427,10 +427,10 @@ func TestTriggerPRURLReviewsOnlyTheNamedPR(t *testing.T) {
 		t.Fatalf("TriggerWithOptions: %v", err)
 	}
 	if len(res.CreatedRuns) != 1 || res.CreatedRuns[0].PRURL != "https://api/pr/2" {
-		t.Fatalf("created = %+v, want only PR #2", res.CreatedRuns)
+		t.Fatalf("created = %+v, want only MR #2", res.CreatedRuns)
 	}
 	if _, err := eng.TriggerWithOptions(context.Background(), "mer-1", TriggerOptions{Source: domain.ReviewTriggerAgent, PRURL: "https://github.com/o/r/pull/7"}); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("untracked PR: err = %v, want ErrNotFound", err)
+		t.Fatalf("untracked MR: err = %v, want ErrNotFound", err)
 	}
 }
 
@@ -441,14 +441,14 @@ func TestTriggerWithNoTrackedPRPointsAtThePRFlag(t *testing.T) {
 	worker.Metadata.Branch = "ao/mer-1/fix"
 	eng := newEngineForTest(&fakeStore{}, fakeSessions{rec: worker, ok: true}, fakePRs{}, fakeProjects{}, &fakeLauncher{})
 	_, err := eng.TriggerWithOptions(context.Background(), "mer-1", TriggerOptions{Source: domain.ReviewTriggerAgent, BranchPRLookupFoundNone: true})
-	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "`ao review trigger mer-1 --pr <url>`") || !strings.Contains(err.Error(), `found no open PR from its branch "ao/mer-1/fix"`) {
-		t.Fatalf("err = %v, want the branch and the exact --pr retry for a PR AO has not picked up", err)
+	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "`ao review trigger mer-1 --pr <url>`") || !strings.Contains(err.Error(), `found no open MR from its branch "ao/mer-1/fix"`) {
+		t.Fatalf("err = %v, want the branch and the exact --pr retry for an MR AO has not picked up", err)
 	}
 
 	// Without a lookup (an automatic pass, or no branch listing) the error
 	// does not claim the branch has no open PR.
 	_, err = eng.TriggerWithOptions(context.Background(), "mer-1", TriggerOptions{Source: domain.ReviewTriggerAgent})
-	if !errors.Is(err, ErrInvalid) || strings.Contains(err.Error(), "found no open PR") || !strings.Contains(err.Error(), "`ao review trigger mer-1 --pr <url>`") {
+	if !errors.Is(err, ErrInvalid) || strings.Contains(err.Error(), "found no open MR") || !strings.Contains(err.Error(), "`ao review trigger mer-1 --pr <url>`") {
 		t.Fatalf("err = %v, want the exact --pr retry without a claim about the branch", err)
 	}
 }
@@ -461,8 +461,8 @@ func TestTriggerWithOnlyAClosedTrackedPRPointsAtThePRFlag(t *testing.T) {
 	prs := fakePRs{prs: []domain.PullRequest{{URL: "https://github.com/o/r/pull/8", Number: 8, HeadSHA: "abc", Closed: true}}}
 	eng := newEngineForTest(&fakeStore{}, fakeSessions{rec: worker, ok: true}, prs, fakeProjects{}, &fakeLauncher{})
 	_, err := eng.TriggerWithOptions(context.Background(), "mer-1", TriggerOptions{Source: domain.ReviewTriggerAgent, RejectReviewedHead: true})
-	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "not tracking an open PR") || !strings.Contains(err.Error(), "`ao review trigger mer-1 --pr <url>`") {
-		t.Fatalf("err = %v, want the no-open-PR explanation with the exact --pr retry", err)
+	if !errors.Is(err, ErrInvalid) || !strings.Contains(err.Error(), "not tracking an open MR") || !strings.Contains(err.Error(), "`ao review trigger mer-1 --pr <url>`") {
+		t.Fatalf("err = %v, want the no-open-MR explanation with the exact --pr retry", err)
 	}
 }
 

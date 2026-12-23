@@ -146,7 +146,7 @@ function menuSummary(overrides: Partial<SessionPRSummary> = {}): SessionPRSummar
 		htmlUrl: "https://github.com/org/repo/pull/42",
 		number: 42,
 		state: "open",
-		title: "feat(sidebar): add PR menus",
+		title: "feat(sidebar): add MR menus",
 		provider: "github",
 		repo: "org/repo",
 		sourceBranch: "ao/sess-1/pr-menus",
@@ -296,7 +296,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(onOpenInspectorView).toHaveBeenCalledWith("canvas");
 	});
 
-	it("counts only uncommitted work once every PR of the session is merged or closed", () => {
+	it("counts only uncommitted work once every MR of the session is merged or closed", () => {
 		const mergedPR = (number: number, state: "merged" | "closed") => ({
 			url: `https://github.com/org/repo/pull/${number}`,
 			number,
@@ -428,7 +428,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(within(row).getByText("—")).toBeInTheDocument();
 	});
 
-	it("shows project, diff stats, PR, artifact previews, and quick links without Browser or an agent/model row", () => {
+	it("shows project, diff stats, MR, artifact previews, and quick links without Browser or an agent/model row", () => {
 		const session = makeSession();
 		const queryClient = makeQueryClient();
 		const filesData: WorkspaceFilesResponse = {
@@ -473,7 +473,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(screen.getByTestId("quick-details-link-summary")).toBeInTheDocument();
 	});
 
-	it("caps PRs and artifact previews like the board's cards, expanding each in place", () => {
+	it("caps MRs and artifact previews like the board's cards, expanding each in place", () => {
 		const onOpenInspectorView = vi.fn();
 		const session = makeSession({
 			prs: Array.from({ length: 5 }, (_, index) => ({
@@ -703,7 +703,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(onOpenInspectorView).toHaveBeenLastCalledWith("summary");
 	});
 
-	it("lists all PRs with status and opens each in the right sidebar's PR tab", () => {
+	it("lists all MRs with status and opens each in the right sidebar's MR tab", () => {
 		useUiStore.setState({ developerMode: true });
 		const session = makeSession({
 			prs: [
@@ -770,7 +770,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(openExternalMock).not.toHaveBeenCalled();
 	});
 
-	it("says a just-opened PR's checks are starting instead of a bare Open", () => {
+	it("says a just-opened MR's checks are starting instead of a bare Open", () => {
 		const queryClient = makeQueryClient();
 		const now = Date.now();
 		const summary = (number: number, updatedAt: number) => ({
@@ -862,7 +862,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(row).not.toHaveTextContent("Open");
 	});
 
-	it("says how far a PR's checks have got once the session's PR summary lists them", () => {
+	it("says how far an MR's checks have got once the session's MR summary lists them", () => {
 		const queryClient = makeQueryClient();
 		const pr = (number: number, statuses: string[], title?: string) => ({
 			url: `https://github.com/org/repo/pull/${number}`,
@@ -948,7 +948,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(quickChecksRingArcs({ passed: 0, failed: 0, running: 0, skipped: 0 })).toEqual([]);
 	});
 
-	it("shows the avatars of people who reviewed or commented on a PR, not those only asked to", () => {
+	it("shows the avatars of people who reviewed or commented on an MR, not those only asked to", () => {
 		const queryClient = makeQueryClient();
 		const review = (reviewerId: string, verdict: string, submittedAt: string, isBot = false) => ({ reviewerId, verdict, submittedAt, isBot });
 		queryClient.setQueryData(sessionScmSummaryQueryKey("sess-1", undefined), {
@@ -1034,7 +1034,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(avatars[1].querySelector("[data-review-badge]")).toBeNull();
 	});
 
-	it("opens a PR in the browser on Cmd/Ctrl-click instead of the sidebar", () => {
+	it("opens an MR in the browser on Cmd/Ctrl-click instead of the sidebar", () => {
 		useUiStore.setState({ developerMode: true });
 		renderWithProviders(
 			<SessionQuickDetailsPanel
@@ -1050,7 +1050,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(useUiStore.getState().inspectorSessions["sess-1"]?.isOpen).not.toBe(true);
 	});
 
-	it("opens a Cloud session's PR in the sidebar's PR view, as a local one", () => {
+	it("opens a Cloud session's MR in the sidebar's MR view, as a local one", () => {
 		useUiStore.setState({ developerMode: true });
 		const session = makeSession({
 			cloud: { orgId: "org-1" } as WorkspaceSession["cloud"],
@@ -1080,7 +1080,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(useUiStore.getState().inspectorSessions["sess-1"]?.openTabs).toContain("pr:https://github.com/org/repo/pull/141");
 	});
 
-	it("right-clicking a ready PR's row offers open, Merge, copy and Close, words only", async () => {
+	it("right-clicking a ready MR's row offers open, Merge, copy and Close, words only", async () => {
 		useUiStore.setState({ developerMode: true });
 		const queryClient = makeQueryClient();
 		queryClient.setQueryData(sessionScmSummaryQueryKey("sess-1", undefined), { prs: [menuSummary()], linkedPrs: [] });
@@ -1096,7 +1096,7 @@ describe("SessionQuickDetailsPanel", () => {
 			["Open", "O"], ["Open on GitHub", "G"],
 			["Merge", "M"],
 			["Copy link", "C"], ["Copy branch name", "B"],
-			["Close pull request", null],
+			["Close merge request", null],
 		]);
 		// The row stays lit while its menu is open.
 		expect(row).toHaveAttribute("data-state", "open");
@@ -1113,7 +1113,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(tabs.result.current.sidebar?.url).toBe("https://github.com/org/repo/pull/42");
 	});
 
-	it("merges a ready PR from its menu with the repository's method, pinned to its head", async () => {
+	it("merges a ready MR from its menu with the repository's method, pinned to its head", async () => {
 		const queryClient = makeQueryClient();
 		queryClient.setQueryData(sessionScmSummaryQueryKey("sess-1", undefined), { prs: [menuSummary()], linkedPrs: [] });
 		renderWithProviders(
@@ -1131,7 +1131,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(queryClient.getQueryData<{ prs: SessionPRSummary[] }>(sessionScmSummaryQueryKey("sess-1", undefined))?.prs[0]?.state).toBe("merged");
 	});
 
-	it("offers a blocked GitHub PR Bypass and merge when the account may bypass its rules, only after a confirmation that starts on Cancel", async () => {
+	it("offers a blocked GitHub MR Bypass and merge when the account may bypass its rules, only after a confirmation that starts on Cancel", async () => {
 		const queryClient = makeQueryClient();
 		seedMergeAccess(queryClient, true);
 		queryClient.setQueryData(sessionScmSummaryQueryKey("sess-1", undefined), { prs: [menuSummary({ ci: { state: "failing", autoInjectCI: false, failingChecks: [], checks: [] } as unknown as SessionPRSummary["ci"] })], linkedPrs: [] });
@@ -1142,13 +1142,13 @@ describe("SessionQuickDetailsPanel", () => {
 		fireEvent.contextMenu(screen.getByTestId("quick-details-pr-row"));
 		const menu = await screen.findByRole("menu");
 		// Bypass and merge takes Merge's place, with no letter, and says what blocks the PR.
-		expect(menuRows(menu).map(([label]) => label)).toEqual(["Open", "Open on GitHub", "Bypass and merge", "Copy link", "Copy branch name", "Close pull request"]);
+		expect(menuRows(menu).map(([label]) => label)).toEqual(["Open", "Open on GitHub", "Bypass and merge", "Copy link", "Copy branch name", "Close merge request"]);
 		const anyway = within(menu).getByRole("menuitem", { name: "Bypass and merge" });
 		expect(anyway).not.toHaveAttribute("aria-keyshortcuts");
 		expect(anyway).toHaveAttribute("title", "Merging opens once the failing checks pass.");
 		fireEvent.click(anyway);
 		const dialog = await screen.findByRole("dialog");
-		expect(dialog).toHaveTextContent("Bypass rules and merge PR #42?");
+		expect(dialog).toHaveTextContent("Bypass rules and merge MR #42?");
 		expect(dialog).toHaveTextContent("GitHub only allows it if your account can bypass the rules");
 		expect(postMock).not.toHaveBeenCalled();
 		// A repeated Enter from the menu lands on Cancel, not the bypass.
@@ -1161,9 +1161,9 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 
-	it.each(["Merge", "Bypass and merge"])("pins %s to the head at menu open across a PR refresh", async (action) => {
+	it.each(["Merge", "Bypass and merge"])("pins %s to the head at menu open across an MR refresh", async (action) => {
 		const bypass = action === "Bypass and merge";
-		const message = "PR head changed; refresh before merging";
+		const message = "MR head changed; refresh before merging";
 		postMock.mockResolvedValue({ error: { code: "PR_HEAD_CHANGED", message } });
 		const queryClient = makeQueryClient();
 		const key = sessionScmSummaryQueryKey("sess-1", undefined);
@@ -1182,7 +1182,7 @@ describe("SessionQuickDetailsPanel", () => {
 		if (bypass) fireEvent.click(item);
 		const dialog = bypass ? await screen.findByRole("dialog") : null;
 
-		const refreshed = { ...pr, headSha: "b".repeat(40), title: "Updated PR" };
+		const refreshed = { ...pr, headSha: "b".repeat(40), title: "Updated MR" };
 		queryClient.setQueryData(key, { prs: [refreshed], linkedPrs: [] });
 		await waitFor(() => expect(screen.getByTestId("quick-details-pr-row")).toHaveTextContent(refreshed.title));
 		fireEvent.click(dialog ? within(dialog).getByRole("button", { name: action }) : item);
@@ -1192,7 +1192,7 @@ describe("SessionQuickDetailsPanel", () => {
 		if (dialog) expect(await within(dialog).findByText(message)).toBeInTheDocument();
 	});
 
-	it("greys out a blocked GitHub PR's Merge with the reason when the account can't bypass its rules", async () => {
+	it("greys out a blocked GitHub MR's Merge with the reason when the account can't bypass its rules", async () => {
 		const queryClient = makeQueryClient();
 		queryClient.setQueryData(sessionScmSummaryQueryKey("sess-1", undefined), { prs: [menuSummary({ ci: { state: "failing", autoInjectCI: false, failingChecks: [], checks: [] } as unknown as SessionPRSummary["ci"] })], linkedPrs: [] });
 		renderWithProviders(
@@ -1244,7 +1244,7 @@ describe("SessionQuickDetailsPanel", () => {
 		}
 	});
 
-	it("never offers a conflicting PR Bypass and merge, since bypassing the rules can't resolve conflicts", async () => {
+	it("never offers a conflicting MR Bypass and merge, since bypassing the rules can't resolve conflicts", async () => {
 		const queryClient = makeQueryClient();
 		seedMergeAccess(queryClient, true, "passing");
 		queryClient.setQueryData(sessionScmSummaryQueryKey("sess-1", undefined), { prs: [menuSummary({ mergeability: { state: "conflicting" } as unknown as SessionPRSummary["mergeability"] })], linkedPrs: [] });
@@ -1259,7 +1259,7 @@ describe("SessionQuickDetailsPanel", () => {
 		expect(getMock).not.toHaveBeenCalledWith("/api/v1/prs/{id}/merge-access", expect.anything());
 	});
 
-	it("does not ask about bypassing the rules for a PR that can merge", async () => {
+	it("does not ask about bypassing the rules for an MR that can merge", async () => {
 		const queryClient = makeQueryClient();
 		queryClient.setQueryData(sessionScmSummaryQueryKey("sess-1", undefined), { prs: [menuSummary()], linkedPrs: [] });
 		renderWithProviders(
@@ -1297,13 +1297,13 @@ describe("SessionQuickDetailsPanel", () => {
 			view.unmount();
 			return labels;
 		};
-		expect(await actionRows({ state: "draft" })).toEqual(["Open", "Open on GitHub", "Ready for review", "Copy link", "Copy branch name", "Close pull request"]);
-		expect(await actionRows({ state: "closed" })).toEqual(["Open", "Open on GitHub", "Reopen pull request", "Copy link", "Copy branch name"]);
+		expect(await actionRows({ state: "draft" })).toEqual(["Open", "Open on GitHub", "Ready for review", "Copy link", "Copy branch name", "Close merge request"]);
+		expect(await actionRows({ state: "closed" })).toEqual(["Open", "Open on GitHub", "Reopen merge request", "Copy link", "Copy branch name"]);
 		expect(await actionRows({ state: "merged" })).toEqual(["Open", "Open on GitHub", "Copy link", "Copy branch name"]);
-		expect(await actionRows({ mergeQueue: { state: "queued", position: 2 } } as Partial<SessionPRSummary>)).toEqual(["Open", "Open on GitHub", "Copy link", "Copy branch name", "Close pull request"]);
+		expect(await actionRows({ mergeQueue: { state: "queued", position: 2 } } as Partial<SessionPRSummary>)).toEqual(["Open", "Open on GitHub", "Copy link", "Copy branch name", "Close merge request"]);
 	});
 
-	it("a Cloud PR row's menu opens its PR view as well as the provider", async () => {
+	it("a Cloud MR row's menu opens its MR view as well as the provider", async () => {
 		renderWithProviders(
 			<SessionQuickDetailsPanel
 				onOpenInspectorView={vi.fn()}

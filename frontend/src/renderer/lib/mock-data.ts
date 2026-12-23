@@ -246,7 +246,7 @@ const prSummary = (sessionId: string, number: number, overrides: Partial<Session
 		url,
 		htmlUrl: url,
 		number,
-		title: session?.title ?? `PR #${number}`,
+		title: session?.title ?? `MR #${number}`,
 		state: facts?.state ?? "open",
 		provider: "github",
 		repo: "Untrivial-ai/agent-orchestrator",

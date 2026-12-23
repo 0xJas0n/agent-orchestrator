@@ -53,7 +53,7 @@ export type WorkerActionState = {
 export function workerContextActions(state: WorkerActionState): WorkerAction[] {
 	const actions: WorkerAction[] = [{ id: "open", title: "Open" }];
 	if (state.shared) {
-		if (state.hasPr) actions.push({ id: "openPr", title: "Review pull request" });
+		if (state.hasPr) actions.push({ id: "openPr", title: "Review merge request" });
 		return actions;
 	}
 
@@ -67,7 +67,7 @@ export function workerContextActions(state: WorkerActionState): WorkerAction[] {
 	actions.push({ id: "rename", title: "Rename" });
 
 	// A cloud worker's pull request has the same review page as a machine's.
-	if (state.hasPr) actions.push({ id: "openPr", title: "Review pull request" });
+	if (state.hasPr) actions.push({ id: "openPr", title: "Review merge request" });
 
 	// The internal id predates Archive and stays for action routing. Still
 	// destructive: archiving deletes a clean worktree folder.

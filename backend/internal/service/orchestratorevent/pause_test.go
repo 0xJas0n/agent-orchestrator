@@ -367,7 +367,7 @@ func TestPRWatchWakesOnceAndIsHeldWhilePaused(t *testing.T) {
 			t.Fatalf("tool disabled: %v", err)
 		}
 		f.editConfig(func(c *domain.ProjectConfig) {
-			c.Identity = &domain.OrchestratorIdentity{Objective: "Review PRs", PRWatch: true}
+			c.Identity = &domain.OrchestratorIdentity{Objective: "Review MRs", PRWatch: true}
 		})
 		if _, err := svc.Create(f.ctx, in); !errors.As(err, &api) || api.Code != "PR_WATCH_UNAVAILABLE" {
 			t.Fatalf("watcher unavailable: %v", err)
@@ -476,12 +476,12 @@ func TestPRWatchOrchestratorLimit(t *testing.T) {
 	if second != nil || !errors.As(first, &api) || api.Code != "PR_WATCH_LIMIT_REACHED" {
 		t.Fatalf("expected one success and PR_WATCH_LIMIT_REACHED, got %v and %v", first, second)
 	}
-	if !strings.Contains(api.Message, "up to 5 PRs") || !strings.Contains(api.Message, "--pr-watch-limit") {
+	if !strings.Contains(api.Message, "up to 5 MRs") || !strings.Contains(api.Message, "--pr-watch-limit") {
 		t.Fatalf("limit message = %q", api.Message)
 	}
 	// Another event on a PR it already watches is not a new PR.
 	if err := create("acme/web#1", "new_commits"); err != nil {
-		t.Fatalf("second event on a watched PR: %v", err)
+		t.Fatalf("second event on a watched MR: %v", err)
 	}
 	f.editConfig(func(c *domain.ProjectConfig) { c.Identity.PRWatchLimit = 6 })
 	if err := create("acme/web#92", "closed"); err != nil {
@@ -495,7 +495,7 @@ func TestPRWatchOrchestratorLimit(t *testing.T) {
 func TestPRWatchLimitsCountWatchesThatFiredButAreNotDelivered(t *testing.T) {
 	f := newFlow(t)
 	f.editConfig(func(c *domain.ProjectConfig) {
-		c.Identity = &domain.OrchestratorIdentity{Objective: "Review PRs", PRWatch: true, PRWatchLimit: 1}
+		c.Identity = &domain.OrchestratorIdentity{Objective: "Review MRs", PRWatch: true, PRWatchLimit: 1}
 	})
 	svc := f.followUps()
 	svc.SetPRWatching(func(context.Context, domain.PRWatchRef, domain.FollowUpEvent) (string, error) { return "", nil })
@@ -515,13 +515,13 @@ func TestPRWatchLimitsCountWatchesThatFiredButAreNotDelivered(t *testing.T) {
 	other := in
 	other.PR = "acme/web#2"
 	if _, err := svc.Create(f.ctx, other); !errors.As(err, &api) || api.Code != "PR_WATCH_LIMIT_REACHED" {
-		t.Fatalf("second PR over a limit of 1: %v", err)
+		t.Fatalf("second MR over a limit of 1: %v", err)
 	}
 }
 
 func TestTurningPRWatchOffStopsItsWatches(t *testing.T) {
 	f := newFlow(t)
-	identity := domain.OrchestratorIdentity{Objective: "Review PRs", PRWatch: true}
+	identity := domain.OrchestratorIdentity{Objective: "Review MRs", PRWatch: true}
 	f.editConfig(func(c *domain.ProjectConfig) { c.Identity = &identity })
 	svc := f.followUps()
 	svc.SetPRWatching(func(context.Context, domain.PRWatchRef, domain.FollowUpEvent) (string, error) { return "", nil })
@@ -543,7 +543,7 @@ func TestTurningPRWatchOffStopsItsWatches(t *testing.T) {
 	// A config written without the identity service still stops the polling.
 	f.editConfig(func(c *domain.ProjectConfig) { c.Identity.PRWatch = false })
 	if open() != 0 {
-		t.Fatal("a watch is polled for an orchestrator without PR Watch")
+		t.Fatal("a watch is polled for an orchestrator without MR Watch")
 	}
 	f.editConfig(func(c *domain.ProjectConfig) { c.Identity.PRWatch = true })
 	identity.PRWatch = false
@@ -551,7 +551,7 @@ func TestTurningPRWatchOffStopsItsWatches(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := f.followUp(watch.ID); got.Status != domain.FollowUpCanceled {
-		t.Fatalf("watch = %s after PR Watch was turned off, want canceled", got.Status)
+		t.Fatalf("watch = %s after MR Watch was turned off, want canceled", got.Status)
 	}
 }
 
@@ -559,7 +559,7 @@ func TestANewObjectiveOrArchivingEndsTheWatches(t *testing.T) {
 	for _, how := range []string{"new objective", "archive"} {
 		t.Run(how, func(t *testing.T) {
 			f := newFlow(t)
-			identity := domain.OrchestratorIdentity{Objective: "Review PRs", PRWatch: true}
+			identity := domain.OrchestratorIdentity{Objective: "Review MRs", PRWatch: true}
 			f.editConfig(func(c *domain.ProjectConfig) { c.Identity = &identity })
 			svc := f.followUps()
 			svc.SetPRWatching(func(context.Context, domain.PRWatchRef, domain.FollowUpEvent) (string, error) { return "", nil })

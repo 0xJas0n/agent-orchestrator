@@ -78,7 +78,7 @@ export function PullRequestPicker({ rows, onChoose }: { rows: readonly PullReque
 	return (
 		<ScrollView
 			testID="pull-request-picker"
-			accessibilityLabel="Pull requests"
+			accessibilityLabel="Merge requests"
 			scrollEnabled={scrolls}
 			// The half row already says there is more.
 			showsVerticalScrollIndicator={false}
@@ -92,7 +92,7 @@ export function PullRequestPicker({ rows, onChoose }: { rows: readonly PullReque
 					testID={`pull-request-${row.number}`}
 					accessibilityRole="button"
 					accessibilityLabel={row.accessibilityLabel}
-					accessibilityHint="Opens the pull request review"
+					accessibilityHint="Opens the merge request review"
 					onPress={() => {
 						haptics.select();
 						onChoose(row.pr);

@@ -127,7 +127,7 @@ func TestNumericClaimNestedNamespace(t *testing.T) {
 
 func TestNumericPRRefOnAnotherMachineNeedsTheURL(t *testing.T) {
 	_, err := (&commandContext{host: "h_b"}).resolvePRRef(context.Background(), "12", projectDetails{Path: "/remote/checkout"})
-	if err == nil || !strings.Contains(err.Error(), "full PR URL") {
-		t.Fatalf("err = %v, want a request for the full PR URL", err)
+	if err == nil || !strings.Contains(err.Error(), "full MR URL") {
+		t.Fatalf("err = %v, want a request for the full MR URL", err)
 	}
 }

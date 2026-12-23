@@ -23,10 +23,10 @@ describe("conversationMenuGroups", () => {
 	});
 
 	// Only these seven, each in its group, on both platforms.
-	it("offers Terminal, Preview, Artifacts, Pin, PR Review, Compact and Archive in four groups", () => {
+	it("offers Terminal, Preview, Artifacts, Pin, MR Review, Compact and Archive in four groups", () => {
 		expect(layout({ ...base, artifactCount: 2, hasPullRequest: true })).toEqual([
 			["Open", ["Shell", "Preview", "Artifacts"]],
-			["Worker", ["Pin", "PR Review"]],
+			["Worker", ["Pin", "MR Review"]],
 			["Context", ["Compact"]],
 			["Session", ["Archive"]],
 		]);
@@ -34,13 +34,13 @@ describe("conversationMenuGroups", () => {
 
 	// PR Review draws the app's pull-request glyph on both platforms, as the
 	// board's header does; nothing else replaces its symbol.
-	it("marks PR Review, and only it, for the app's pull-request glyph", () => {
+	it("marks MR Review, and only it, for the app's merge-request glyph", () => {
 		const items = conversationMenuGroups({ ...base, artifactCount: 2, hasPullRequest: true }).flatMap((group) => group.items);
-		expect(items.filter((item) => item.glyph).map((item) => [item.label, item.glyph])).toEqual([["PR Review", "pullRequest"]]);
+		expect(items.filter((item) => item.glyph).map((item) => [item.label, item.glyph])).toEqual([["MR Review", "pullRequest"]]);
 	});
 
 	// On an empty session both led to an empty page.
-	it("offers Artifacts and PR Review only once there is something to open", () => {
+	it("offers Artifacts and MR Review only once there is something to open", () => {
 		expect(layout(base)).toEqual([
 			["Open", ["Shell", "Preview"]],
 			["Worker", ["Pin"]],
@@ -65,7 +65,7 @@ describe("conversationMenuGroups", () => {
 		]);
 		expect(layout({ ...base, canPin: false, canCompact: false, canDelete: false, hasPullRequest: true })).toEqual([
 			["Open", ["Shell", "Preview"]],
-			["Worker", ["PR Review"]],
+			["Worker", ["MR Review"]],
 		]);
 	});
 

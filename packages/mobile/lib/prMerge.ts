@@ -45,8 +45,8 @@ const queueState: Record<PRMergeQueueEntry["state"], string> = {
  */
 export function mergeReadiness(pr: MergeFacts, now = Date.now()): MergeReadiness {
 	const into = pr.targetBranch ? ` into ${pr.targetBranch}` : "";
-	if (pr.state === "merged") return { canMerge: false, tone: "purple", label: "Merged", reason: `This pull request was merged${into}.` };
-	if (pr.state === "closed") return { canMerge: false, tone: "muted", label: "Closed", reason: "This pull request was closed without merging." };
+	if (pr.state === "merged") return { canMerge: false, tone: "purple", label: "Merged", reason: `This merge request was merged${into}.` };
+	if (pr.state === "closed") return { canMerge: false, tone: "muted", label: "Closed", reason: "This merge request was closed without merging." };
 	const facts = { ...pr, author: pr.author ?? "" };
 	const queued = prMergeQueueEntry(facts);
 	if (queued) {
@@ -56,7 +56,7 @@ export function mergeReadiness(pr: MergeFacts, now = Date.now()): MergeReadiness
 	const blockReason = prSummaryBlockReason(facts, now);
 	if (blockReason) return { canMerge: false, ...blocked[blockReason], blockReason };
 	if (!prCanMerge(facts, { noChecks: prHasNoChecks(facts, now) })) {
-		return { canMerge: false, tone: "amber", label: "Blocked", reason: "GitHub doesn't allow merging this pull request yet." };
+		return { canMerge: false, tone: "amber", label: "Blocked", reason: "GitHub doesn't allow merging this merge request yet." };
 	}
 	if (!pr.url || !pr.headSha) return { canMerge: false, ...blocked.checking, blockReason: "checking" };
 	return { canMerge: true, tone: "green", label: "Ready to merge", reason: "No merge conflict, checks are passing, and the review requirement is satisfied." };

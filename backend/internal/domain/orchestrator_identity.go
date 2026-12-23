@@ -105,7 +105,7 @@ func (i OrchestratorIdentity) Validate() error {
 		return errors.Errorf("orchestrator objective must be %d KB or less", MaxOrchestratorObjectiveBytes>>10)
 	}
 	if i.PRWatchLimit < 0 || i.PRWatchLimit > MaxWatchedPRs {
-		return errors.Errorf("PR watch limit must be between 1 and %d", MaxWatchedPRs)
+		return errors.Errorf("MR watch limit must be between 1 and %d", MaxWatchedPRs)
 	}
 	if len(i.ObjectiveRules) > MaxOrchestratorObjectiveRules {
 		return errors.Errorf("orchestrator objective rules must be %d KB or less", MaxOrchestratorObjectiveRules>>10)

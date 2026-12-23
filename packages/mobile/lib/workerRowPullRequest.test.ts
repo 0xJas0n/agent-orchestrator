@@ -4,7 +4,7 @@ import { workerRowAccessibilityLabel, workerRowPullRequest } from "./workerRowPu
 const pr = (number: number, state: "open" | "merged" | "closed", isDraft = false) => ({ number, state, isDraft });
 
 describe("workerRowPullRequest", () => {
-	it("is null without a real pull request", () => {
+	it("is null without a real merge request", () => {
 		expect(workerRowPullRequest({} as never)).toBeNull();
 		expect(workerRowPullRequest({ pr: { number: 0 } } as never)).toBeNull();
 	});
@@ -39,16 +39,16 @@ describe("workerRowPullRequest", () => {
 });
 
 describe("workerRowAccessibilityLabel", () => {
-	const base = { title: "Fix login", project: "web", displayStatus: null, statusLabel: "PR open", pr: null, updated: "5m", unreachable: false };
+	const base = { title: "Fix login", project: "web", displayStatus: null, statusLabel: "MR open", pr: null, updated: "5m", unreachable: false };
 
 	it("says the mark's state rather than the raw status", () => {
 		expect(workerRowAccessibilityLabel({ ...base, indicator: "review" })).toBe("Fix login. Review next. web. Updated 5 minutes ago.");
 		expect(workerRowAccessibilityLabel({ ...base, indicator: "attention", displayStatus: "Changes requested" })).toContain(". Changes requested.");
 		expect(workerRowAccessibilityLabel({ ...base, indicator: "attention" })).toContain(". Needs you.");
-		expect(workerRowAccessibilityLabel({ ...base, indicator: null })).toContain(". PR open.");
+		expect(workerRowAccessibilityLabel({ ...base, indicator: null })).toContain(". MR open.");
 	});
 
-	it("names the pull request, the machine and an unreachable machine", () => {
+	it("names the merge request, the machine and an unreachable machine", () => {
 		const label = workerRowAccessibilityLabel({
 			...base,
 			indicator: "ready",
@@ -57,12 +57,12 @@ describe("workerRowAccessibilityLabel", () => {
 			updated: "1h",
 			unreachable: true,
 		});
-		expect(label).toBe("Fix login. Ready to merge. Pull request 15, open, and 1 more closed. web on Studio. Updated 1 hour ago. Last known; its machine can't be reached.");
+		expect(label).toBe("Fix login. Ready to merge. Merge request 15, open, and 1 more closed. web on Studio. Updated 1 hour ago. Last known; its machine can't be reached.");
 	});
 
 	it("says what a mixed +N counts, since its colour says nothing to a screen reader", () => {
 		const pr = workerRowPullRequest({ prs: [{ number: 15, state: "open" }, { number: 9, state: "closed" }, { number: 12, state: "merged" }, { number: 11, state: "merged" }] } as never);
-		expect(workerRowAccessibilityLabel({ ...base, indicator: null, pr })).toContain(". Pull request 15, open, and 3 more: 2 merged, 1 closed.");
+		expect(workerRowAccessibilityLabel({ ...base, indicator: null, pr })).toContain(". Merge request 15, open, and 3 more: 2 merged, 1 closed.");
 	});
 
 	// A row reading "Ready to merge. Pull request 15, merging" contradicts itself.
@@ -70,7 +70,7 @@ describe("workerRowAccessibilityLabel", () => {
 		const prs = [{ number: 15, state: "open", url: "u15" }];
 		const merging = workerRowPullRequest({ prs } as never, () => "merging");
 		expect(merging).toMatchObject({ label: "#15", lifecycle: "open", tone: "merged", glyph: "git-merge", merging: true });
-		expect(workerRowAccessibilityLabel({ ...base, indicator: "ready", pr: merging })).toBe("Fix login. Merging. Pull request 15, merging. web. Updated 5 minutes ago.");
+		expect(workerRowAccessibilityLabel({ ...base, indicator: "ready", pr: merging })).toBe("Fix login. Merging. Merge request 15, merging. web. Updated 5 minutes ago.");
 		expect(workerRowPullRequest({ prs } as never, () => "merged")).toMatchObject({ label: "#15", lifecycle: "merged", tone: "merged", glyph: "git-merge" });
 		// A failed merge, or none, leaves the pull request as the board reports it.
 		expect(workerRowPullRequest({ prs } as never, () => "failed")).toEqual(workerRowPullRequest({ prs } as never));
@@ -79,7 +79,7 @@ describe("workerRowAccessibilityLabel", () => {
 	});
 
 	// #15 leads, but the merge running is #12's: the pill names #12 while it runs.
-	it("leads with a pull request being merged, without calling the other one merging", () => {
+	it("leads with a merge request being merged, without calling the other one merging", () => {
 		const prs = [{ number: 15, state: "open", url: "u15" }, { number: 12, state: "open", url: "u12" }];
 		const pill = workerRowPullRequest({ prs } as never, (pr) => (pr.url === "u12" ? "merging" : undefined));
 		expect(pill).toMatchObject({ number: 12, label: "#12 +1", merging: true, tone: "merged", more: 1, moreTone: "success" });

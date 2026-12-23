@@ -566,5 +566,5 @@ export function setCloudSessionPinned(context: SessionEditContext, id: string, p
 
 /** Board actions Orchestrator Cloud has no route for yet. */
 export function unsupportedCloudAction(action: "merge"): never {
-	throw new Error(action === "merge" ? "Merge cloud pull requests on GitHub for now." : "Not available for cloud sessions yet.");
+	throw new Error(action === "merge" ? "Merge cloud merge requests on GitHub for now." : "Not available for cloud sessions yet.");
 }

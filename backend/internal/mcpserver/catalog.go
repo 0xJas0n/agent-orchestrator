@@ -630,7 +630,7 @@ var catalog = []catalogTool{
 		required: []string{"sessionId"},
 		call:     callPendingList,
 	},
-	routed("pr_status", "Get a session's pull requests", "Returns the pull requests a session owns, with state, CI and review.", false,
+	routed("pr_status", "Get a session's merge requests", "Returns the pull requests a session owns, with state, CI and review.", false,
 		map[string]any{"sessionId": sessionProp}, nil,
 		routeTool{method: http.MethodGet, path: "sessions/{sessionId}/pr", pick: func(m map[string]any) any {
 			return map[string]any{"prs": each(m["prs"], func(pr map[string]any) map[string]any {
@@ -753,7 +753,7 @@ var catalog = []catalogTool{
 		}, nil,
 		routeTool{method: http.MethodPost, path: "sessions/{sessionId}/move-request",
 			pick: func(map[string]any) any { return map[string]any{"state": "proposed"} }})),
-	ownSession(routed("pr_claim", "Attach a pull request to this session", "Attaches an existing pull request to this session, by number or URL. It changes ownership only and checks out nothing. "+
+	ownSession(routed("pr_claim", "Attach a merge request to this session", "Attaches an existing pull request to this session, by number or URL. It changes ownership only and checks out nothing. "+
 		"It does not take a pull request from a session that owns it; use ao session claim-pr for that.", true,
 		map[string]any{"pr": stringProp("Pull request number or URL.")}, []string{"pr"},
 		routeTool{method: http.MethodPost, path: "sessions/{sessionId}/pr/claim",

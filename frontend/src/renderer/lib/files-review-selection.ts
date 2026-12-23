@@ -227,7 +227,7 @@ export function buildReviewTarget({
 		workspaceVersion: branch.kind === "checked_out" ? manifest?.workspaceVersion : undefined,
 		selectionKey: workspaceSelectionKey(view, shas),
 		openable: true,
-  source: changes.kind === "commits" ? { kind: "snapshot" as const, view: { ...view, expectedTipSha: history?.view?.tipSha ?? view?.expectedTipSha, expectedBaseSha: history?.view?.baseSha || undefined }, commitShas: [...shas], label: `${branch.kind === "branch" ? branch.name.replace(/^refs\/remotes\//, "") : branch.kind === "pull_request" ? `PR #${branch.number}` : "Committed"} · ${shas.length===1 ? shas[0].slice(0,7) : shas.length>1 ? `${shas.length} commits` : history?.view?.tipSha?.slice(0,7) ?? "all"}` } : undefined,
+  source: changes.kind === "commits" ? { kind: "snapshot" as const, view: { ...view, expectedTipSha: history?.view?.tipSha ?? view?.expectedTipSha, expectedBaseSha: history?.view?.baseSha || undefined }, commitShas: [...shas], label: `${branch.kind === "branch" ? branch.name.replace(/^refs\/remotes\//, "") : branch.kind === "pull_request" ? `MR #${branch.number}` : "Committed"} · ${shas.length===1 ? shas[0].slice(0,7) : shas.length>1 ? `${shas.length} commits` : history?.view?.tipSha?.slice(0,7) ?? "all"}` } : undefined,
 	};
 	const awaitingHistory = (): ReviewTarget => (historyError ? { ...base, state: "error", error: historyError } : { ...base, state: "pending" });
 
@@ -278,7 +278,7 @@ export function scopeFiles(manifest: WorkspaceFilesResponse, scope: ScopeKind, l
 /** Names the branch a review comment is about, for the agent. */
 export function annotationSource(branch: FilesBranchTarget): string {
 	if (branch.kind === "branch") return `Branch ${branch.name}`;
-	if (branch.kind === "pull_request") return `PR #${branch.number} (${branch.url})`;
+	if (branch.kind === "pull_request") return `MR #${branch.number} (${branch.url})`;
 	return "Workspace";
 }
 

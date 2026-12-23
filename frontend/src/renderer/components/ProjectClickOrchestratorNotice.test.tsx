@@ -293,7 +293,7 @@ describe("ArchiveOnMergeNotice", () => {
 
 		const dialog = await screen.findByRole("dialog", { name: "Worker sessions now archive on merge" });
 		expect(dialog).toBeInTheDocument();
-		expect(screen.getByRole("img", { name: /archiving automatically after all of its pull requests merge/i })).toBeInTheDocument();
+		expect(screen.getByRole("img", { name: /archiving automatically after all of its merge requests merge/i })).toBeInTheDocument();
 		expect(useUiStore.getState().archiveOnMergeNoticeOpen).toBe(true);
 
 		const overlay = document.querySelector('[data-slot="dialog-overlay"]');

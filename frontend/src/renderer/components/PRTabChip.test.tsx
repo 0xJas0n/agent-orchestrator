@@ -19,8 +19,8 @@ function renderChip(active: boolean) {
 describe("PRTabChip", () => {
 	it("keeps the state icon and shows close over the title's end", () => {
 		renderChip(true);
-		const tab = screen.getByRole("tab", { name: "Loading pull request…" });
-		const slot = screen.getByRole("button", { name: "Close Loading pull request…" }).closest("[data-terminal-tab-action]");
+		const tab = screen.getByRole("tab", { name: "Loading merge request…" });
+		const slot = screen.getByRole("button", { name: "Close Loading merge request…" }).closest("[data-terminal-tab-action]");
 		expect(slot?.previousElementSibling).toBe(tab);
 		expect(slot).toHaveClass("absolute", "right-2");
 		expect(slot).not.toHaveClass("opacity-0");
@@ -29,7 +29,7 @@ describe("PRTabChip", () => {
 
 	it("shows an unselected tab's close on hover, and closes without selecting", () => {
 		const { onActivate, onClose } = renderChip(false);
-		const close = screen.getByRole("button", { name: "Close Loading pull request…" });
+		const close = screen.getByRole("button", { name: "Close Loading merge request…" });
 		expect(close.closest("[data-terminal-tab-action]")).toHaveClass("opacity-0", "group-hover:opacity-100");
 		fireEvent.click(close);
 		expect(onClose).toHaveBeenCalledOnce();
@@ -38,7 +38,7 @@ describe("PRTabChip", () => {
 
 	it("closes on a middle-click", () => {
 		const { onClose } = renderChip(false);
-		const frame = screen.getByRole("tab", { name: "Loading pull request…" }).closest("[data-terminal-tab-frame]")!;
+		const frame = screen.getByRole("tab", { name: "Loading merge request…" }).closest("[data-terminal-tab-frame]")!;
 		fireEvent(frame, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
 		expect(onClose).toHaveBeenCalledOnce();
 	});

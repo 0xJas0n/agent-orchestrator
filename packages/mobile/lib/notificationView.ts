@@ -89,7 +89,7 @@ export function notificationVisual(t: Theme, type: string): NotificationVisual {
 		case "agent_completed":
 			return { icon: "bell", color: t.green, label: "Completed" };
 		case "pr_opened":
-			return { icon: "git-pull-request-arrow", color: t.blue, label: "PR opened" };
+			return { icon: "git-pull-request-arrow", color: t.blue, label: "MR opened" };
 		case "review_feedback":
 			return { icon: "message-square-dot", color: t.amber, label: "Review feedback" };
 		case "merge_requested":

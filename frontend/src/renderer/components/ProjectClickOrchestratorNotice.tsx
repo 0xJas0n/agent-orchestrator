@@ -142,7 +142,7 @@ const PREVIEW_CHAT_BULLETS = [
 	},
 ] as const;
 
-const PREVIEW_CHAT_CLOSING = "Want me to merge the ready PR or start the next task?";
+const PREVIEW_CHAT_CLOSING = "Want me to merge the ready MR or start the next task?";
 
 /**
  * True top-left crop of a dummy 1024×680 desktop window rendered at real 1:1

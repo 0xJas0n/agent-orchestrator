@@ -377,7 +377,7 @@ describe("orchestratorProjectSections", () => {
 
 		const sections = orchestratorProjectSections(projects, sessions, orchestrators);
 
-		expect(rowByProject(sections, "many").detail).toBe("2 workers need input · 1 pull request is ready");
+		expect(rowByProject(sections, "many").detail).toBe("2 workers need input · 1 merge request is ready");
 		expect(rowByProject(sections, "single").detail).toBe("1 worker needs input");
 		expect(rowByProject(sections, "healthy").detail).toBe("3 active workers");
 		expect(rowByProject(sections, "missing").detail).toBe("Start one to coordinate work for this project");
@@ -455,7 +455,7 @@ describe("orchestratorWorkerPreviews", () => {
 		const previews = orchestratorWorkerPreviews([
 			session({ id: "older", displayName: "Older audit", status: "idle", lastActivityAt: "2026-09-04T08:00:00Z" }),
 			session({ id: "newest", displayName: "Fix search", status: "working", lastActivityAt: "2026-09-04T12:00:00Z" }),
-			session({ id: "middle", issueId: "Review PR 4854", status: "needs_input", lastActivityAt: "2026-09-04T10:00:00Z" }),
+			session({ id: "middle", issueId: "Review MR 4854", status: "needs_input", lastActivityAt: "2026-09-04T10:00:00Z" }),
 			session({ id: "second", userPrompt: "Polish workers", status: "starting", lastActivityAt: "2026-09-04T11:00:00Z" }),
 			session({ id: "archived", displayName: "Old worker", status: "working", isTerminated: true, lastActivityAt: "2026-09-04T13:00:00Z" }),
 		]);
@@ -463,7 +463,7 @@ describe("orchestratorWorkerPreviews", () => {
 		expect(previews).toEqual([
 			{ id: "newest", name: "Fix search", status: "working" },
 			{ id: "second", name: "Polish workers", status: "spawning" },
-			{ id: "middle", name: "Review PR 4854", status: "needs_input" },
+			{ id: "middle", name: "Review MR 4854", status: "needs_input" },
 		]);
 	});
 
@@ -471,8 +471,8 @@ describe("orchestratorWorkerPreviews", () => {
 		expect(orchestratorWorkerAccessibilityLabel({ id: "worker-1", name: "Fix search", status: "working" }, "Working")).toBe(
 			"Open worker Fix search, Working",
 		);
-		expect(orchestratorWorkerAccessibilityLabel({ id: "worker-2", name: "Review PR", status: "needs_input" }, "Needs input")).toBe(
-			"Open worker Review PR, Needs input",
+		expect(orchestratorWorkerAccessibilityLabel({ id: "worker-2", name: "Review MR", status: "needs_input" }, "Needs input")).toBe(
+			"Open worker Review MR, Needs input",
 		);
 	});
 });

@@ -231,7 +231,7 @@ describe("AutomationsView", () => {
 		await user.click(screen.getByRole("button", { name: "New automation" }));
 		expect(await screen.findByRole("menuitem", { name: "Start from scratch" })).toBeInTheDocument();
 		const starters = screen.getByRole("group", { name: "Templates" });
-		for (const name of ["PR review inbox", "Daily issue triage", "Weekly release notes"]) {
+		for (const name of ["MR review inbox", "Daily issue triage", "Weekly release notes"]) {
 			expect(within(starters).getByRole("menuitem", { name })).toBeInTheDocument();
 		}
 		await user.click(screen.getByRole("menuitem", { name: "Weekly release notes" }));
@@ -250,7 +250,7 @@ describe("AutomationsView", () => {
 		const { unmount } = renderView();
 		expect(screen.getByRole("heading", { name: "Start with a template" })).toBeInTheDocument();
 		expect(screen.getByText("Pick a starting point, make it yours, and let your agent take it from there.")).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "PR review inbox" })).toHaveTextContent("Weekdays at 9:00 AM");
+		expect(screen.getByRole("button", { name: "MR review inbox" })).toHaveTextContent("Weekdays at 9:00 AM");
 		expect(screen.getByRole("button", { name: "Daily issue triage" })).toHaveTextContent("Daily at 9:15 AM");
 		expect(screen.getByRole("button", { name: "Weekly release notes" })).toHaveTextContent("Every Friday at 4:00 PM");
 		unmount();
@@ -948,7 +948,7 @@ describe("AutomationsView", () => {
 	it("offers Weekdays as a schedule with one time field", async () => {
 		const user = userEvent.setup();
 		renderView();
-		await user.click(screen.getByRole("button", { name: "PR review inbox" }));
+		await user.click(screen.getByRole("button", { name: "MR review inbox" }));
 		const dialog = screen.getByRole("dialog", { name: "New automation" });
 		expect(within(dialog).getByRole("combobox", { name: "Schedule" })).toHaveTextContent("Weekdays");
 		expect(within(dialog).getByLabelText("Time")).toHaveValue("09:00");
@@ -1289,7 +1289,7 @@ describe("AutomationsView", () => {
 describe("automation starters", () => {
 	beforeEach(() => { mocks.automations = []; mocks.create.mockReset(); mocks.update.mockReset(); mocks.capture.mockReset(); });
 	it.each([
-		["PR review inbox", 0], ["Daily issue triage", 1], ["Weekly release notes", 2],
+		["MR review inbox", 0], ["Daily issue triage", 1], ["Weekly release notes", 2],
 	] as const)("prefills %s and saves only the edited form", async (label, index) => {
 		const user = userEvent.setup();
 		renderView();
@@ -1344,7 +1344,7 @@ describe("automation starters", () => {
 	it("can cancel a starter, choose another, then reopen a blank custom form", async () => {
 		const user = userEvent.setup();
 		renderView();
-		await user.click(screen.getByRole("button", { name: "PR review inbox" }));
+		await user.click(screen.getByRole("button", { name: "MR review inbox" }));
 		let dialog = screen.getByRole("dialog");
 		await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
 		await user.click(screen.getByRole("button", { name: "Daily issue triage" }));
@@ -1376,7 +1376,7 @@ describe("automation starters", () => {
 	it("sends a long prompt as written", async () => {
 		const user = userEvent.setup();
 		renderView();
-		await user.click(screen.getByRole("button", { name: "PR review inbox" }));
+		await user.click(screen.getByRole("button", { name: "MR review inbox" }));
 		const dialog = screen.getByRole("dialog");
 		await user.click(within(dialog).getByRole("button", { name: /^Project:/ }));
 		await user.click(screen.getByRole("menuitem", { name: "Demo" }));

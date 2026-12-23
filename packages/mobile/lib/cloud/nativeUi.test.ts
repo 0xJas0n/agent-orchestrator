@@ -18,18 +18,18 @@ const connection = (provider: string, validationState: CloudProviderConnection["
 describe("cloud session actions sheet", () => {
 	const titles = (groups: ReturnType<typeof cloudSessionMenuGroups>) => groups.map((group) => [group.title, group.items.map((item) => item.label)]);
 
-	it("offers the shell, browser, pin, PR Review and Archive, in the local sheet's sections", () => {
+	it("offers the shell, browser, pin, MR Review and Archive, in the local sheet's sections", () => {
 		const groups = cloudSessionMenuGroups({ terminated: false, pinned: false, canShowAgentTerminal: false, pullRequest: { number: 42 }, projectName: "web" });
 		expect(titles(groups)).toEqual([
 			["Open", ["Shell", "Browser", "Project"]],
-			["Worker", ["Pin", "PR Review"]],
+			["Worker", ["Pin", "MR Review"]],
 			["Session", ["Archive"]],
 		]);
 		const archive = groups.at(-1)!.items[0];
 		expect(archive).toMatchObject({ action: "delete", destructive: true });
 		expect(groups[0].items[1]).toMatchObject({ action: "browser" });
 		expect(groups[0].items[2].subtitle).toBe("web");
-		expect(groups[1].items[1]).toMatchObject({ action: "pull_requests", subtitle: "Pull request #42" });
+		expect(groups[1].items[1]).toMatchObject({ action: "pull_requests", subtitle: "Merge request #42" });
 	});
 
 	it("offers no browser once the session has ended", () => {

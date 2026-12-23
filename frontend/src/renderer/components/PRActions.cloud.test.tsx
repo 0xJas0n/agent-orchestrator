@@ -31,12 +31,12 @@ describe("PRActionButton in AO Cloud", () => {
 	it("merges with local AO's default method through the control plane", async () => {
 		cloudCp.mergeSessionPullRequest.mockReset().mockResolvedValue({ status: "merge_accepted" });
 		renderButton("open");
-		fireEvent.click(screen.getByRole("button", { name: "Squash and merge: PR #7" }));
+		fireEvent.click(screen.getByRole("button", { name: "Squash and merge: MR #7" }));
 		await waitFor(() => expect(cloudCp.mergeSessionPullRequest).toHaveBeenCalledWith("org-1", "s-1", 7, { prUrl: "https://github.com/o/r/pull/7", expectedHeadSha: "abc" }));
 	});
 
 	// A local session may have read the same PR's stack: a Cloud merge never takes that path.
-	it("merges a Cloud PR on its own even when a local stack is cached for it", async () => {
+	it("merges a Cloud MR on its own even when a local stack is cached for it", async () => {
 		cloudCp.mergeSessionPullRequest.mockReset().mockResolvedValue({ status: "merge_accepted" });
 		const queryClient = new QueryClient();
 		// An open stack of two ready layers: read, it would make this button merge through the stack on the local daemon.
@@ -46,7 +46,7 @@ describe("PRActionButton in AO Cloud", () => {
 			number: 1, url: "https://github.com/o/r/pull/6", baseBranch: "main", open: true, layers: [layer(6, "a6"), layer(7, "abc")],
 		} });
 		renderButton("open", queryClient);
-		fireEvent.click(screen.getByRole("button", { name: "Squash and merge: PR #7" }));
+		fireEvent.click(screen.getByRole("button", { name: "Squash and merge: MR #7" }));
 		await waitFor(() => expect(cloudCp.mergeSessionPullRequest).toHaveBeenCalledTimes(1));
 		expect(screen.queryByText(/Merge through/)).not.toBeInTheDocument();
 	});

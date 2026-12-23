@@ -778,7 +778,7 @@ describe("SessionFileExplorer review pickers", () => {
 		rectSpy.mockRestore();
 	});
 
-	it("keeps the pickers for a session with no changes that has a pull request", async () => {
+	it("keeps the pickers for a session with no changes that has a merge request", async () => {
 		const clean = { ...manifest, files: [], sections: { uncommitted: [], committed: [], staged: [], unstaged: [], untracked: [] }, summary: { additions: 0, deletions: 0, files: 0 } };
 		const titlebar = document.createElement("div");
 		document.body.append(titlebar);
@@ -816,7 +816,7 @@ describe("SessionFileExplorer review pickers", () => {
 		expect(rows.map((row) => row.textContent)).toEqual([
 			expect.stringMatching(/^feature\/login.*Checked out · Updated/),
 			expect.stringMatching(/^main.*Updated/),
-			expect.stringMatching(/^fix\/crash.*Pull request #42 · Updated/),
+			expect.stringMatching(/^fix\/crash.*Merge request #42 · Updated/),
 		]);
 		expect(rows[0]).toHaveAttribute("aria-checked", "true");
 	});

@@ -154,7 +154,7 @@ func (w *Watcher) Start(ctx context.Context) <-chan struct{} {
 func (w *Watcher) Baseline(ctx context.Context, ref domain.PRWatchRef, event domain.FollowUpEvent) (string, error) {
 	now := w.d.Now().UTC()
 	if !w.allowed(ctx, now, 1) {
-		return "", errors.New("PR watching is temporarily paused")
+		return "", errors.New("MR watching is temporarily paused")
 	}
 	ctx, cancel := context.WithTimeout(ctx, passTimeout)
 	defer cancel()
@@ -168,7 +168,7 @@ func (w *Watcher) Baseline(ctx context.Context, ref domain.PRWatchRef, event dom
 	}
 	pr := prs[ref.Key()]
 	if pr.Read != ports.WatchedPRFound || pr.HeadSHA == "" {
-		return "", errors.New("GitHub did not return the PR head")
+		return "", errors.New("GitHub did not return the MR head")
 	}
 	base := seen{Looked: true, Head: pr.HeadSHA, ReviewRequest: pr.ReviewRequestID}
 	if event == domain.PRWatchAddressed && w.allowed(ctx, now, 1) {
@@ -420,7 +420,7 @@ func (w *Watcher) judge(ctx context.Context, f watch, pr ports.WatchedPR, thread
 	if pr.Read != ports.WatchedPRFound {
 		f.seen.Misses++
 		if (pr.Read == ports.WatchedPRNotFound && !before.Looked) || f.seen.Misses >= maxMisses {
-			return w.d.Store.MatchPRWatch(ctx, f.ID, "GitHub does not show this PR to the user's account, so it is no longer watched.", now)
+			return w.d.Store.MatchPRWatch(ctx, f.ID, "GitHub does not show this MR to the user's account, so it is no longer watched.", now)
 		}
 		return false, w.save(ctx, f, before)
 	}
@@ -517,7 +517,7 @@ func (w *Watcher) save(ctx context.Context, f watch, before seen) error {
 	}
 	text, err := json.Marshal(f.seen)
 	if err != nil {
-		return errors.Errorf("encode PR watch %s: %w", f.ID, err)
+		return errors.Errorf("encode MR watch %s: %w", f.ID, err)
 	}
 	return w.d.Store.SetPRWatchSeen(ctx, f.ID, string(text))
 }
