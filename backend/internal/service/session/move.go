@@ -445,6 +445,7 @@ func (s *Service) ImportMove(ctx context.Context, in MoveImportInput) (MoveImpor
 	if chat && cfg.Transfer != nil {
 		cfg.RequestedMode = domain.SessionModeTUI
 	}
+	cfg.Publishing = m.Publishing
 	sess, _, _, err := s.Spawn(ctx, cfg)
 	if err != nil && cfg.RequestedMode == domain.SessionModeChat && chatUnavailable(err) {
 		// An explicit Chat this computer cannot run costs nothing, so the
@@ -486,13 +487,6 @@ func (s *Service) ImportMove(ctx context.Context, in MoveImportInput) (MoveImpor
 		func() error { _, err := s.SetTerminateOnPRMerge(ctx, sess.ID, m.TerminateOnPRMerge); return err },
 		func() error { _, err := s.SetAutoInjectReview(ctx, sess.ID, m.AutoInjectReview); return err },
 		func() error { _, err := s.SetAutoInjectCI(ctx, sess.ID, m.AutoInjectCI); return err },
-		func() error {
-			if !m.Publishing.Paused() {
-				return nil
-			}
-			_, err := s.SetPublishing(ctx, sess.ID, m.Publishing)
-			return err
-		},
 	} {
 		if err := set(); err != nil {
 			s.moveLog().WarnContext(ctx, "move: copy a session setting", "session", sess.ID, "err", err)

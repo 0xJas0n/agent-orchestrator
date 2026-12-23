@@ -1376,7 +1376,7 @@ func (r *SetSessionAutoReviewRequest) UnmarshalJSON(data []byte) error {
 
 // SetSessionPublishingRequest says whether a session may push and open a draft PR.
 type SetSessionPublishingRequest struct {
-	Publishing domain.PublishingState `json:"publishing" enum:"on,off,review"`
+	Publishing domain.PublishingState `json:"publishing" enum:"on,off,review,review_off"`
 }
 
 // SetSessionPreviewRequest is the body of POST /api/v1/sessions/{sessionId}/preview.

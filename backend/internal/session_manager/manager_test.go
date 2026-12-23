@@ -167,6 +167,15 @@ func (f *fakeStore) SetSessionPRFooter(_ context.Context, id domain.SessionID, f
 	f.prFooter[id] = footer
 	return nil
 }
+func (f *fakeStore) SetSessionPublishing(_ context.Context, id domain.SessionID, state domain.PublishingState, _ time.Time) (bool, error) {
+	rec, ok := f.sessions[id]
+	rec.Publishing = state
+	if ok {
+		f.sessions[id] = rec
+	}
+	return ok, nil
+}
+
 func (f *fakeStore) SessionPRFooter(_ context.Context, id domain.SessionID) (footer, recorded bool, err error) {
 	f.commitAttributionMu.Lock()
 	defer f.commitAttributionMu.Unlock()
@@ -8386,6 +8395,21 @@ func TestSpawnWorker_ArtifactOutputRequiresArtifactDir(t *testing.T) {
 	}
 	if agent.lastLaunch.SystemPrompt != "" {
 		t.Fatal("rejected spawn launched an agent")
+	}
+}
+
+func TestSpawnWorker_CarriedPublishingRestrictionReachesLaunchPrompt(t *testing.T) {
+	st := newFakeStore()
+	st.projects["mer"] = domain.ProjectRecord{ID: "mer", Config: testRoleAgents()}
+	agent := &recordingAgent{}
+	lookPath := func(string) (string, error) { return "/bin/true", nil }
+	m := New(Deps{Runtime: &fakeRuntime{}, Agents: singleAgent{agent: agent}, Workspace: &fakeWorkspace{}, Store: st, Messenger: &fakeMessenger{}, Lifecycle: &fakeLCM{store: st}, DataDir: t.TempDir(), LookPath: lookPath})
+
+	if _, _, _, err := m.Spawn(ctx, ports.SpawnConfig{ProjectID: "mer", Kind: domain.KindWorker, Publishing: domain.PublishingReview}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(agent.lastLaunch.SystemPrompt, "## Publishing Off While Reviewing") {
+		t.Fatalf("launch system prompt missing the restriction:\n%s", agent.lastLaunch.SystemPrompt)
 	}
 }
 

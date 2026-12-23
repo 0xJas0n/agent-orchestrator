@@ -2547,7 +2547,7 @@ func (c *SessionsController) setPublishing(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if !in.Publishing.Valid() {
-		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PUBLISHING", "publishing must be on, off or review", nil)
+		envelope.WriteAPIError(w, r, http.StatusBadRequest, "bad_request", "INVALID_PUBLISHING", "publishing must be on, off, review or review_off", nil)
 		return
 	}
 	sess, err := c.Svc.SetPublishing(r.Context(), sessionID(r), in.Publishing)

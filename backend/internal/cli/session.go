@@ -656,7 +656,7 @@ func (c *commandContext) setSessionReview(ctx context.Context, id string, review
 		return err
 	}
 	// Taking a PR over lifts the review claim's block, not a switch the user turned off.
-	if current.Session.Publishing == "review" {
+	if current.Session.Publishing == "review" || current.Session.Publishing == "review_off" {
 		return c.setSessionPublishing(ctx, id, "on")
 	}
 	return nil

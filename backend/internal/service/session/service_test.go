@@ -7115,4 +7115,17 @@ func TestSetPublishingTellsTheRunningAgent(t *testing.T) {
 	if len(commander.sentMessages) != 1 {
 		t.Fatalf("a review claim messaged the agent: %q", commander.sentMessages)
 	}
+
+	st.sessions["mer-1"] = domain.SessionRecord{ID: "mer-1", ProjectID: "mer", Publishing: domain.PublishingOff}
+	for _, step := range []struct{ set, want domain.PublishingState }{
+		{domain.PublishingReview, domain.PublishingReviewOff},
+		{domain.PublishingOn, domain.PublishingOff},
+	} {
+		if _, err := svc.SetPublishing(context.Background(), "mer-1", step.set); err != nil {
+			t.Fatal(err)
+		}
+		if got := st.sessions["mer-1"].Publishing; got != step.want {
+			t.Fatalf("set %s: publishing = %q, want %q", step.set, got, step.want)
+		}
+	}
 }

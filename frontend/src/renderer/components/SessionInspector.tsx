@@ -1970,7 +1970,7 @@ function PublishingPolicyControl({ session, hostId }: { session: WorkspaceSessio
 		},
 		onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceQueryKeyForHost(hostId) }),
 	});
-	const reviewing = session.publishing === "review";
+	const reviewing = session.publishing === "review" || session.publishing === "review_off";
 	const pending = save.isPending ? save.variables : undefined;
 	return (
 		<>

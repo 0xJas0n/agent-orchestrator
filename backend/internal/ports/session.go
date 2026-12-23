@@ -48,6 +48,8 @@ type SpawnConfig struct {
 	CreatedBy domain.SessionCreator
 	// MovedHere marks a session that continues one from another computer or Cloud, whose starter is unknown here.
 	MovedHere bool
+	// Publishing is a restriction carried into a new session, stored before its prompt is built.
+	Publishing domain.PublishingState
 	// TrackerProvider is the issue-tracker provider hint from the CLI's
 	// --tracker-provider flag (defaults to "github"). It is used as a fallback
 	// when the project's SCM origin cannot be classified by the configured

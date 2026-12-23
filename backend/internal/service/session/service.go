@@ -2000,6 +2000,12 @@ func (s *Service) SetPublishing(ctx context.Context, id domain.SessionID, state 
 	if err != nil {
 		return domain.Session{}, err
 	}
+	switch {
+	case state == domain.PublishingReview && (before.Publishing == domain.PublishingOff || before.Publishing == domain.PublishingReviewOff):
+		state = domain.PublishingReviewOff
+	case state == domain.PublishingOn && before.Publishing == domain.PublishingReviewOff:
+		state = domain.PublishingOff
+	}
 	if before.Publishing == state {
 		return before, nil
 	}
@@ -2013,7 +2019,7 @@ func (s *Service) SetPublishing(ctx context.Context, id domain.SessionID, state 
 	// A review claim is made by the agent itself, so it needs no message. A
 	// stopped agent reads the state from its instructions when it is restored.
 	running := !before.IsTerminated && before.Activity.State != domain.ActivityExited
-	if running && state != domain.PublishingReview && before.Publishing != domain.PublishingReview {
+	if running && !state.InReview() && !before.Publishing.InReview() {
 		message := publishingOnMessage
 		if state == domain.PublishingOff {
 			message = publishingOffMessage

@@ -98,20 +98,24 @@ const (
 // PublishingState says whether a session may push its branch and open a draft PR.
 type PublishingState string
 
-// Publishing states. Review is set by a review claim, which never publishes.
+// Publishing states. Review is set by a review claim; ReviewOff is that claim over a switch the user turned off.
 const (
-	PublishingOn     PublishingState = "on"
-	PublishingOff    PublishingState = "off"
-	PublishingReview PublishingState = "review"
+	PublishingOn        PublishingState = "on"
+	PublishingOff       PublishingState = "off"
+	PublishingReview    PublishingState = "review"
+	PublishingReviewOff PublishingState = "review_off"
 )
 
 // Valid reports whether s is a storable publishing state.
 func (s PublishingState) Valid() bool {
-	return s == PublishingOn || s == PublishingOff || s == PublishingReview
+	return s == PublishingOn || s == PublishingOff || s.InReview()
 }
 
 // Paused reports whether publishing is blocked. A record not yet read back from storage is on.
-func (s PublishingState) Paused() bool { return s == PublishingOff || s == PublishingReview }
+func (s PublishingState) Paused() bool { return s == PublishingOff || s.InReview() }
+
+// InReview reports whether a review claim holds the switch.
+func (s PublishingState) InReview() bool { return s == PublishingReview || s == PublishingReviewOff }
 
 // RequestedOutput is the deliverable a spawn asks for. Empty is the ordinary
 // task flow; it does not change derived status or the Kanban column.
@@ -526,7 +530,7 @@ type SessionRecord struct {
 	ReviewerHarness   ReviewerHarness `json:"reviewerHarness,omitempty" enum:"claude-code,codex,copilot,cursor,kilocode,opencode,opencode-v2,kiro,pi,agy,devin,droid,kimi,kimchi,muse,amp,aider,grok,crush,auggie,cline,autohand"`
 	ReviewerConfig    AgentConfig     `json:"reviewerConfig,omitempty"`
 	AutoReviewEnabled bool            `json:"autoReviewEnabled"`
-	Publishing        PublishingState `json:"publishing,omitempty" enum:"on,off,review"`
+	Publishing        PublishingState `json:"publishing,omitempty" enum:"on,off,review,review_off"`
 	DisplayName       string          `json:"displayName,omitempty"`
 	// DisplayNameExplicit marks a name a person or caller chose, which outranks
 	// a terminal program's title. Generated and prompt-derived names do not.

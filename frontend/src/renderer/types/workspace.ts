@@ -178,7 +178,7 @@ export type WorkspaceSession = {
 	/** Whether the daemon may automatically review this session after it becomes idle. */
 	autoReviewEnabled?: boolean;
 	/** Whether the session may push and open a draft PR; "review" is locked off. Absent on Cloud and older hosts. */
-	publishing?: "on" | "off" | "review";
+	publishing?: "on" | "off" | "review" | "review_off";
 	kind?: SessionKind;
 	/**
 	 * Which controller is currently committed for this session. The session

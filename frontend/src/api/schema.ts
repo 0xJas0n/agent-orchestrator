@@ -10087,7 +10087,7 @@ export interface components {
             provisionSteps?: components["schemas"]["SessionProvisionStep"][];
             prs: components["schemas"]["SessionPRFacts"][];
             /** @enum {string} */
-            publishing?: "on" | "off" | "review";
+            publishing?: "on" | "off" | "review" | "review_off";
             /** Format: date-time */
             readAt?: null | string;
             /** Format: date-time */
@@ -12752,7 +12752,7 @@ export interface components {
             provisionState?: "provisioning" | "ready" | "failed";
             provisionSteps?: components["schemas"]["SessionProvisionStep"][];
             /** @enum {string} */
-            publishing?: "on" | "off" | "review";
+            publishing?: "on" | "off" | "review" | "review_off";
             /** @enum {string} */
             requestedOutput?: "artifact" | "onboarding";
             reviewerConfig?: components["schemas"]["AgentConfig"];
@@ -13485,7 +13485,7 @@ export interface components {
         };
         SetSessionPublishingRequest: {
             /** @enum {string} */
-            publishing: "on" | "off" | "review";
+            publishing: "on" | "off" | "review" | "review_off";
         };
         SetSessionReviewerRequest: {
             agentConfig?: components["schemas"]["AgentConfig"];
